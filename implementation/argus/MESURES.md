@@ -15,3 +15,14 @@ Protocole commun, sauf mention contraire :
 ### Étape 1 : ouverture de `/?rooms=20`
 
 La page affiche 20 cartes (5 salles de démo dupliquées `#6` à `#20`). Aucune erreur de page.
+
+### Étape 2 : compteurs `Render RoomCard` par tick (10 s)
+
+| Scénario | Commits relevés | `Render RoomCard` par tick | Salles ayant reçu un événement par tick | Total `RoomCard` en 10 s | `estimateCompletion` en 10 s |
+|---|---|---|---|---|---|
+| `/?rooms=20` | montage + 6 ticks | **20** à chaque tick | **1** | 140 (7 par carte) | 140 |
+| `/` (5 salles) | montage + 6 ticks | **5** à chaque tick | **1** | 35 (7 par carte : 7, 7, 7, 7, 7) | 35 |
+
+Chronologie brute (5 salles) : t = 41, 1563, 3058, 4559, 6058, 7558, 9059 ms, chaque fois `RoomCard x5`
+et `estimateCompletion x5`. Un tick = une salle reçoit un événement (simulateur), mais toutes les cartes
+se rendent.
