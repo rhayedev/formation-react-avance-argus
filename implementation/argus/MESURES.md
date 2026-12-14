@@ -50,3 +50,20 @@ parcourt l'arbre de fibres avec la même règle que DevTools (sous-arbre sauté 
 composant rendu si le drapeau `PerformedWork` est posé) et déduit la raison : props modifiées (lesquelles),
 hook modifié, contexte lu, parent rendu. Serveur de développement (noms non minifiés), 5 salles.
 Ce substitut ne mesure pas les durées de rendu (vue Ranked) : les durées viennent de l'étape 9.
+
+#### Étape 5 : sans salle sélectionnée, un commit de tick du simulateur
+
+```
+App              [hooks: 0]                     <- setRooms du simulateur
+GameSessionProvider [parent rendu]              <- nouvelle `value` (objet littéral)
+Console          [props: rooms ; parent rendu]
+Dashboard        [props: rooms ; contexte lu ; parent rendu]
+Sidebar          [props: rooms ; parent rendu]
+RoomList         [props: rooms ; parent rendu]
+RoomCard x1      [props: room ; contexte lu ; parent rendu]   <- la salle qui a reçu l'événement
+RoomCard x4      [contexte lu ; parent rendu]                 <- aucune prop changée
+```
+
+Carte sans événement : raison = **parent rendu** (`RoomList`) **et contexte changé** (`value` du provider
+recréée parce que `App` se rend à chaque tick). Composant le plus coûteux du commit : `RoomCard`
+(il appelle `estimateCompletion`, voir étape 9).
