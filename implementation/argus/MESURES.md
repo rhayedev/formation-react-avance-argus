@@ -40,3 +40,13 @@ se rendent.
 changent pendant la plupart de ces secondes. Remarque : dans mon projet, `EventFeed` reçoit en plus un
 tableau `room.events + indices` recréé à chaque rendu (choix de fusion du jour 2), ce qui ne change rien
 au compte ici (il se rendait déjà à chaque seconde par son parent).
+
+### Étapes 4 à 7 : Profiler React (substitut scripté)
+
+L'extension React Developer Tools ne se pilote pas depuis un agent (installation d'extension, réglages,
+lecture du panneau). **Étape 4 non exécutable telle quelle.** Substitut : un faux
+`__REACT_DEVTOOLS_GLOBAL_HOOK__` injecté par Playwright (`why.mjs`, hors projet) reçoit chaque commit,
+parcourt l'arbre de fibres avec la même règle que DevTools (sous-arbre sauté si `child` inchangé,
+composant rendu si le drapeau `PerformedWork` est posé) et déduit la raison : props modifiées (lesquelles),
+hook modifié, contexte lu, parent rendu. Serveur de développement (noms non minifiés), 5 salles.
+Ce substitut ne mesure pas les durées de rendu (vue Ranked) : les durées viennent de l'étape 9.
