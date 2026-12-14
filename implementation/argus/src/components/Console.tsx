@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from "react";
+import { ErrorBoundary } from "react-error-boundary";
 import type { Room } from "../types";
 import { Dashboard } from "./Dashboard";
 
@@ -39,10 +40,17 @@ export function Console({ rooms }: ConsoleProps) {
       </div>
 
       {view === "supervision" && <Dashboard rooms={rooms} />}
-      <Suspense fallback={<p className="console__placeholder" role="status">Chargement de la vue...</p>}>
-        {view === "stats" && <StatsView rooms={rooms} />}
-        {view === "debug" && <DebugView rooms={rooms} />}
-      </Suspense>
+      {/* Un échec de chargement reste local à la vue ; changer d'onglet (resetKeys) efface
+          l'erreur, pour que la vue en échec n'empêche pas d'ouvrir les autres. */}
+      <ErrorBoundary
+        resetKeys={[view]}
+        fallback={<p className="console__placeholder" role="alert">Impossible de charger cette vue.</p>}
+      >
+        <Suspense fallback={<p className="console__placeholder" role="status">Chargement de la vue...</p>}>
+          {view === "stats" && <StatsView rooms={rooms} />}
+          {view === "debug" && <DebugView rooms={rooms} />}
+        </Suspense>
+      </ErrorBoundary>
     </div>
   );
 }
