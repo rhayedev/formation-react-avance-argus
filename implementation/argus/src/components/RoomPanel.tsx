@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useSendHintMutation } from "../api/roomMutations";
 import { useCountdown } from "../hooks/useCountdown";
-import type { GameEvent, Room } from "../types";
+import type { Room } from "../types";
 import { EventFeed } from "./EventFeed";
 import { HintForm } from "./HintForm";
 import { ProgressBar } from "./ProgressBar";
@@ -20,16 +20,8 @@ export function RoomPanel({ room }: RoomPanelProps) {
   const solvedCount = room.puzzles.filter((p) => p.status === "solved").length;
   const progress = room.puzzles.length === 0 ? 0 : solvedCount / room.puzzles.length;
 
-  // Indices encore locaux à cette étape : envoyés au serveur à l'étape 4.
-  const [hints, setHints] = useState<GameEvent[]>([]);
-  const events = [...room.events, ...hints].sort((a, b) => a.timestamp - b.timestamp);
-
-  function handleHintSubmit(message: string) {
-    setHints((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), message: `Indice : ${message}`, timestamp: Date.now() },
-    ]);
-  }
+  // Les indices sont envoyés au serveur : ils reviennent dans room.events après invalidation.
+  const sendHint = useSendHintMutation(room.id);
 
   // Résolution d'énigme : branchée sur l'API à l'étape 5.
   function handleSolve(puzzleId: string) {
@@ -41,8 +33,9 @@ export function RoomPanel({ room }: RoomPanelProps) {
       <RoomHeader name={room.name} remainingSeconds={secondsLeft} />
       <ProgressBar value={progress} />
       <PuzzleList puzzles={room.puzzles} onSolve={handleSolve} />
-      <EventFeed events={events} />
-      <HintForm onSubmit={handleHintSubmit} />
+      <EventFeed events={room.events} />
+      <HintForm onSubmit={sendHint.mutate} />
+      {sendHint.isError && <p role="alert">L'indice n'a pas pu être envoyé.</p>}
     </section>
   );
 }

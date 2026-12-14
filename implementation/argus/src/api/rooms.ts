@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { Room } from "../types";
+import type { GameEvent, Room } from "../types";
 
 /**
  * fetch ne rejette que sur une panne réseau : une réponse 404 ou 500 est un « succès » pour lui.
@@ -41,5 +41,13 @@ export function roomQueryOptions(roomId: string) {
     queryKey: ["rooms", roomId],
     queryFn: () => fetchRoom(roomId),
     refetchInterval: 3000,
+  });
+}
+
+export function postHint(roomId: string, message: string): Promise<GameEvent> {
+  return request<GameEvent>(`/api/rooms/${encodeURIComponent(roomId)}/hints`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
   });
 }
