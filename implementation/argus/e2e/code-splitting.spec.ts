@@ -26,7 +26,6 @@ test.describe("Code splitting (TP6)", () => {
     await page.getByRole("tab", { name: "Statistiques" }).click();
 
     await expect(page.getByRole("alert")).toHaveText("Impossible de charger cette vue.");
-    // Le reste de la console reste utilisable.
     await page.getByRole("tab", { name: "Supervision" }).click();
     await expect(page.getByRole("button", { name: /Le Tombeau Maudit/ })).toBeVisible();
   });

@@ -263,3 +263,66 @@ sur la garde `<= 0` a été corrigée dans le rapport.)
   starter.
 - **Synthèse de la correction** : « Cette base est exactement celle du starter `argus-starter-jour3-tp8` »
   (vérifié à l'import du jour 3).
+
+## Import du starter du jour 3 (fusion à trois voies)
+
+base = `starters/jour2-tp4`, ours = `implementation/argus`, theirs = `starters/jour3-tp8`, `git merge-file -p`
+fichier par fichier, lockfile régénéré par npm (identique octet pour octet à celui du starter).
+
+### Repris du starter
+
+- Nouveaux : `server/mockApi.ts`, `e2e/tp8.spec.ts`, `e2e/console.spec.ts`, `src/hooks/usePuzzles.test.ts`.
+- Modifiés par le starter seulement : `package.json` (`@tanstack/react-query`), `package-lock.json`,
+  `README.md`, `tsconfig.node.json` (inclut `server`), `e2e/code-splitting.spec.ts` (commentaire retiré).
+- Identiques des deux côtés (même correction) : `ProgressBar.tsx`, `PuzzleList.tsx` ; `HintForm.tsx` fusionne
+  proprement et redonne exactement mon fichier.
+- Non repris : `src/context/GameSessionContext.tsx` (je ne l'ai jamais importé, voir jour 2).
+
+### Conflits et décisions
+
+| # | Fichier | Conflit | Décision |
+|---|---|---|---|
+| 1 | `vite.config.ts` | 2 blocs : React Compiler (moi) contre API mock sans compiler (starter) | mon code + `argusMockApi()` ; **le compiler reste actif** chez moi, il est désactivé dans le starter |
+| 2 | `Console.tsx` | 2 blocs : `Dashboard`, préchargement, `resetKeys` (moi) contre `RoomList`/`RoomDetail` en ligne, `key={view}` (starter) | mon code (même découpage TP6 sur le fond) |
+| 3 | `EventFeed.tsx` | 1 bloc : nom de la ref | mon code |
+| 4 | `RoomCard.tsx` | 2 blocs : sans `useMemo` (compiler) contre `useMemo` | mon code |
+| 5 | `RoomDetail.tsx` | 2 blocs **et une fusion silencieuse cassante** : le résultat contient deux déclarations de `handleHintSubmit` (la mienne et le `useCallback` du starter, inséré hors conflit) | mon code ; sans relecture, erreur de compilation « Cannot redeclare » |
+| 6 | `RoomList.tsx` | 3 blocs : chemin d'import, commentaire, ordre de l'égalité | mon code |
+| 7 | `usePuzzles.ts` | 1 bloc **et une fusion silencieuse cassante** : la fermeture `}, []);` du `useCallback` du starter est reprise hors conflit sous ma `function solve` | mon code ; sans relecture, erreur de syntaxe |
+| 8 | `HintForm.test.tsx`, `RoomCard.test.tsx`, `useCountdown.test.ts`, `src/test/setup.ts` | ajout des deux côtés (4, 3, 5 et 1 blocs) : mêmes tests, libellés et requêtes un peu différents | mes fichiers |
+| 9 | `e2e/supervision.spec.ts` (moi) / `e2e/console.spec.ts` (starter) | même scénario, deux fichiers | **le mien est supprimé**, celui du starter gardé : il remet l'API à zéro (`/api/_reset`) avant le test, indispensable dès que la résolution d'énigme est enregistrée côté serveur (TP8) et que les tests tournent en parallèle |
+
+Vérifications après import : type-check OK, lint OK, build OK, Vitest **10/10** (le starter ajoute les
+2 tests de `usePuzzles`), e2e complet 5 réussis et 2 échecs.
+
+### État de départ du TP8 : écart avec l'état annoncé
+
+`npm run e2e -- e2e/tp8.spec.ts` :
+
+| Test | Annoncé (README du starter) | Starter brut (copie dans le scratchpad) | Mon projet |
+|---|---|---|---|
+| chargement puis liste | rouge | rouge | rouge |
+| indice envoyé visible dans le fil | rouge | rouge | **vert** |
+| mise à jour optimiste | vert | vert | vert |
+| échec serveur, retour arrière et message | rouge | rouge | rouge |
+| **Total** | 3 rouges, 1 vert | 3 rouges, 1 vert | **2 rouges, 2 verts** |
+
+Le test d'indice passe chez moi parce que j'ai gardé l'envoi d'indice local au jour 2 (le starter et la
+correction l'ont remplacé par un `console.log`). Il passe pour une mauvaise raison : l'indice n'est pas
+envoyé au serveur. Aucun autre test n'est cassé par mon code du jour 2.
+
+### Ce que révèlent ces conflits
+
+- Le starter du jour 3 correspond bien à la correction du jour 2 (mêmes fichiers que les extraits de la
+  correction). Mes écarts de fond : React Compiler laissé actif avec mémoïsation manuelle retirée (le
+  starter revient à la mémoïsation manuelle sans compiler), indices locaux, contexte en trois fichiers,
+  `Dashboard`/`Sidebar` conservés.
+- **La fiche TP5 palier 3 ne dit pas dans quel état laisser le projet** : retirer les `useMemo` et
+  `useCallback` (étape 7) puis découvrir le lendemain un starter sans compiler et avec la mémoïsation
+  manuelle. Proposition pour la fiche : « À la fin du palier 3, remettez le projet dans l'état du
+  palier 2 (compiler désactivé, `useMemo`/`useCallback` en place) : c'est la base du jour 3. »
+- `git merge-file` produit deux fois une fusion « propre » qui ne compile pas (conflits 5 et 7) : un
+  stagiaire qui fusionne son projet sans relire voit des erreurs dans des lignes qu'il n'a pas écrites.
+- Le starter du jour 3 apporte `e2e/console.spec.ts`, le test que les stagiaires ont écrit avec le
+  formateur au TP7 : un stagiaire qui garde son propre fichier aura le même test en double (et le sien,
+  sans `/api/_reset`, deviendra fragile après le TP8).

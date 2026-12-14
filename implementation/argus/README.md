@@ -1,56 +1,41 @@
-# Argus : starter jour 2 (point de départ TP4)
+# Argus : starter jour 3 (point de départ TP8)
 
-Console de Game Master d'escape game, fil rouge de la formation React Avancé.
-
-Ce starter correspond à l'état du projet **après les corrections du jour 1** (TP1a à TP3 : typage, hooks personnalisés, contexte, refs), étendu pour le jour 2 :
-
-- plusieurs salles et un **simulateur de capteurs** (TP4, TP5) ;
-- un **calcul coûteux** par salle (`estimateCompletion`) ;
-- trois **vues** (Supervision, Statistiques, Debug capteurs), dont la vue Statistiques utilise `recharts` (TP6) ;
-- l'outillage de **tests** installé (Vitest, React Testing Library, jsdom, Playwright), non configuré (TP7).
+Ce projet correspond à l'état d'Argus **après les corrections du jour 2** (mémoization, code splitting, tests Vitest et Playwright). Les corrections du jour 2 sont appliquées pour que tout le groupe reparte de la même base.
 
 ## Installation
 
 ```bash
 npm install
-npx playwright install chromium   # une seule fois, à faire avant le TP7
+npx playwright install chromium
 npm run dev
+```
+
+## Nouveauté du jour 3 : une vraie API
+
+`npm run dev` démarre aussi une **API mock** (`server/mockApi.ts`, branchée sur le serveur Vite : aucun second processus à lancer).
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/api/rooms` | liste des salles |
+| GET | `/api/rooms/:id` | une salle |
+| POST | `/api/rooms/:id/hints` | envoie un indice, corps `{ "message": "..." }` |
+| PATCH | `/api/rooms/:id/puzzles/:puzzleId` | change le statut d'une énigme, corps `{ "status": "solved" }` |
+| GET | `/api/_chaos?rate=0.5` | fait échouer 50 % des écritures (POST/PATCH), pour tester les erreurs |
+| GET | `/api/_reset` | remet les données à zéro et le taux d'échec à 0 |
+
+- Latence artificielle de 300 à 700 ms sur chaque appel, pour rendre les états de chargement visibles.
+- Un faux capteur ajoute un événement à une salle aléatoire toutes les 1,5 s, côté serveur.
+- `ROOMS=20 npm run dev` démarre l'API avec 20 salles.
+- `@tanstack/react-query` est déjà installé, mais **rien n'est encore branché** : l'application utilise toujours l'état local et le simulateur de capteurs du jour 2.
+
+## Test d'acceptation du TP8
+
+`e2e/tp8.spec.ts` décrit le résultat attendu du TP8 (4 tests Playwright). Au départ, **3 tests échouent** (chargement, envoi d'indice, échec serveur) ; le test de mise à jour optimiste passe déjà, car l'état local est instantané, et doit continuer à passer. À la fin du TP, les 4 passent.
+
+```bash
+npm run e2e -- e2e/tp8.spec.ts
 ```
 
 ## Scripts
 
-| Commande | Rôle |
-|---|---|
-| `npm run dev` | serveur de développement |
-| `npm run build` | build de production (`tsc -b && vite build`), affiche la taille des bundles |
-| `npm run type-check` | vérification TypeScript seule |
-| `npm run lint` | oxlint (inclut `react/rules-of-hooks`) |
-| `npm test` / `npm run test:run` | Vitest (en continu / une seule fois) |
-| `npm run e2e` | tests end-to-end Playwright (lance `npm run dev` si besoin) |
-
-## Ce qui est déjà en place (jour 1)
-
-- `src/context/GameSessionContext.tsx` : contexte de session (salle sélectionnée), syntaxe React 19 (`<Context value={...}>`)
-- `src/hooks/useCountdown.ts` : minuteur, avec `useEffectEvent`
-- `src/hooks/usePuzzles.ts` : progression des énigmes
-- `src/components/RoomHeader.tsx`, `HintForm.tsx` : typés (props, event handlers)
-- `src/components/EventFeed.tsx` : auto-scroll ; `HintForm.tsx` : focus auto
-
-## Ce qui est spécifique au jour 2
-
-- `src/data/mockRooms.ts`, `generateRooms.ts` : 5 salles par défaut ; **`/?rooms=20`** dans l'URL en affiche 20 (jusqu'à 200) pour amplifier le problème de performance
-- `src/sensors/useSensorSimulator.ts` : génère un événement aléatoire toutes les 1,5 s sur une salle aléatoire ; met à jour tout le tableau `rooms` de façon immutable
-- `src/components/RoomCard.tsx` : **volontairement non mémoïsé**, appelle `estimateCompletion` (`src/lib/estimateCompletion.ts`, calcul volontairement lent)
-- `src/views/StatsView.tsx` (graphique `recharts`) et `DebugView.tsx` : importés statiquement dans `Console.tsx` (TP6)
-- `e2e/code-splitting.spec.ts` : tests d'acceptation du TP6 (rouges au départ)
-- `vite.config.ts` : **React Compiler désactivé** (fiche de cours jour 2, §2.2). `babel-plugin-react-compiler` et `@rolldown/plugin-babel` sont déjà installés, la fiche du TP5 indique comment l'activer.
-
-## Le problème de performance à observer (TP4)
-
-Ouvrir la console du navigateur : `Render RoomCard: <nom>` s'incrémente pour **toutes** les salles à chaque tick du simulateur, alors qu'une seule salle reçoit réellement un nouvel événement. Une fois une salle ouverte, `Render EventFeed` et `Render PuzzleList` s'incrémentent chaque seconde. C'est le point de départ du profiling (TP4) puis de la mémoization (TP5).
-
-## Notes
-
-- Pas d'ESLint séparé : oxlint (fourni par le scaffold Vite) couvre déjà `react/rules-of-hooks`.
-- Les compteurs `console.count` sont des témoins pédagogiques, à ne pas retirer avant la fin du TP5.
-- Aucune donnée ne vient d'une API pour l'instant : l'API arrive au jour 3 avec TanStack Query.
+`npm run dev`, `build`, `type-check`, `lint`, `test` / `test:run` (Vitest), `e2e` (Playwright).
