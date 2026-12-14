@@ -261,3 +261,16 @@ après l'étape 2 seule ; `react-error-boundary` ajoute 1,7 kB.
 
 Sous « Slow 4G » émulé par CDP (latence 562,5 ms, 1,4 Mbit/s) : fallback « Chargement de la vue... »
 visible, vue affichée 1 350 ms après le clic.
+
+### Étape 6 : échec de chargement (requête `StatsView-*.js` bloquée)
+
+| Contrôle | Résultat |
+|---|---|
+| Message affiché | `role="alert"` « Impossible de charger cette vue. » |
+| Onglet Debug capteurs ensuite | s'affiche |
+| Supervision, sélection d'une salle | fonctionne |
+| Erreurs de page non interceptées | aucune |
+| Retour sur Statistiques **après rétablissement du réseau** | toujours « Impossible de charger cette vue. » |
+
+La dernière ligne n'est pas demandée par la fiche : `React.lazy` met en cache la promesse rejetée, la
+vue ne peut plus être chargée sans recharger la page.
