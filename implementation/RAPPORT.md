@@ -151,3 +151,56 @@ Autres constats sur le starter du jour 2 :
 - npm signale **2 vulnérabilités hautes** (vite 8.2.0 à 8.2.2, source-map-js) dans les dépendances de
   développement verrouillées par le lockfile. 0 en production (`npm audit --omit=dev`).
 - Le texte d'en-tête de `App.tsx` contient un tiret cadratin (« Poste de supervision — N salles »).
+
+## Jour 2 : bilan avant comparaison
+
+| TP | Étapes | Fait | type-check | lint | build | tests | Remarques |
+|---|---|---|---|---|---|---|---|
+| TP4 | 1 à 10 | oui (4 et 7 par substitut) | OK | OK | OK | | aucun code modifié ; mesures dans `argus/MESURES.md` |
+| TP5 | 1 à 7 | oui | OK | OK | OK | | paliers 1, 2, 3 ; compiler activé et conservé |
+| TP6 | 1 à 7 + bonus | oui | OK | OK | OK | e2e 2/2 | |
+| TP7 | 0 à 3, 5, 6 | oui | OK | OK | OK | Vitest 8/8, e2e 3/3 | test cassé : 3 échecs détectés |
+
+Points relevés pendant le jour 2 (avant toute lecture de correction) :
+
+- **TP4 étapes 4 à 7 (Profiler React DevTools) et 8, 9 (onglet Performance)** : non pilotables par un agent.
+  Substituts scriptés : relevé des commits par un faux hook DevTools (composants rendus et raison),
+  `PerformanceObserver` pour les tâches longues, profil CPU CDP pour le Bottom-Up. Pas de durée par
+  composant (vue Ranked). Pour un stagiaire humain, ces étapes sont faisables telles quelles.
+- **TP5 étape 2 nomme `GameSessionContext.tsx`** : vrai pour le starter, pas pour un stagiaire qui a
+  découpé son contexte autrement au TP2. Proposition : « dans le fichier qui définit le provider
+  (`GameSessionContext.tsx` dans le starter) ».
+- **TP5 étape 2 puis étape 3** : l'étape 2 (stabiliser `value`) suffit déjà à ramener les cartes à
+  1 rendu par tick (35 vers 11 en 10 s). L'étape 3 n'apporte un gain mesurable qu'au **changement de
+  sélection** (12 vers 8). La fiche dit pour l'étape 3 « Vérifier que le compteur d'une carte ne
+  s'incrémente plus que lorsque sa salle reçoit un événement », ce qui est déjà vrai après l'étape 2.
+  Proposition : « Vérifier qu'au changement de sélection, seules l'ancienne et la nouvelle carte se
+  re-rendent ».
+- **TP5 étape 2, `useCallback(selectRoom)`** (cours §2.8) : inutile, `setSelectedRoomId` est déjà stable
+  (setter de `useState`). Le cours pourrait le dire, c'est une erreur de compréhension fréquente.
+- **TP5 étape 4, « Fin estimée » ne change jamais** : résoudre une énigme modifie le state local de
+  `usePuzzles` (dans `RoomDetail`), jamais `room.puzzles`. Le `useMemo` sur `room.puzzles` est donc
+  correct mais ne sera jamais invalidé : l'exemple ne montre pas un cas où la dépendance change. Même
+  cause que la barre « Énigmes résolues » toujours à 0 dans `StatsView`.
+- **TP5 palier 3, code de la fiche** : compile et fonctionne tel quel (`reactCompilerPreset` exporté par
+  `@vitejs/plugin-react` 6.0.5). L'affirmation du cours §2.1 (pas de frontière `memo` sur les éléments
+  d'une liste) est vérifiée : sans `memo` sur `RoomCard`, 35 rendus au lieu de 11, mais
+  `estimateCompletion` reste à 5.
+- **TP6 étape 1 et le chiffre de 617 kB** : avec le compiler activé au TP5 palier 3 (et laissé actif),
+  le bundle fait 622,52 kB. La fiche ne dit pas s'il faut désactiver le compiler après le palier 3.
+- **TP6 étape 6, échec de chargement définitif** : `React.lazy` met en cache la promesse rejetée. Après
+  rétablissement du réseau, la vue Statistiques reste en échec jusqu'au rechargement de la page. Le
+  `resetKeys` de l'`ErrorBoundary` ne suffit pas. Proposition pour le cours §3.4 : le signaler, avec la
+  piste d'un `lazy` recréé dans `onReset`, ou un rechargement proposé dans le message de repli.
+- **TP6 bonus** : sous Slow 4G, 1 250 ms vers 344 ms. Le fallback flashe encore environ 300 ms même avec
+  le module en cache (React 19 garde un fallback affiché un temps minimum). Le résultat attendu de la
+  fiche (« le chargement soit déjà terminé au clic ») est atteint côté réseau, pas visuellement.
+- **TP7 étape 0, « Vérifier avec `npm test` »** : sans fichier de test, Vitest sort en erreur
+  (« No test files found, exiting with code 1 »), et `npm test` est en mode watch. Proposition :
+  « Vérifier avec `npm run test:run` : tant qu'aucun test n'existe, Vitest répond "No test files found",
+  c'est normal ; la configuration est validée par le premier test de l'étape 1. »
+- **TP7, numérotation** : les titres « Étape 0 » à « Étape 3 » coexistent avec une liste numérotée 1 à 6
+  (« Étape 1 » = point 2). Mes commits suivent les titres pour 0 à 3, puis les numéros de liste (5 et 6).
+  Proposition : numéroter les titres comme la liste, ou retirer la liste.
+- **TP7 étape 5** : casser `useCountdown` (`s - 2`) fait échouer les 3 tests du hook ; le décompte
+  passe même à -1, la garde `secondsLeft <= 0` ne protège que de la valeur exacte 0.
