@@ -326,3 +326,66 @@ envoyé au serveur. Aucun autre test n'est cassé par mon code du jour 2.
 - Le starter du jour 3 apporte `e2e/console.spec.ts`, le test que les stagiaires ont écrit avec le
   formateur au TP7 : un stagiaire qui garde son propre fichier aura le même test en double (et le sien,
   sans `/api/_reset`, deviendra fragile après le TP8).
+
+## Jour 3 : bilan avant comparaison
+
+| TP8 | Fait | Commit | type-check | lint | build | Vitest | e2e tp8 (parallèle) |
+|---|---|---|---|---|---|---|---|
+| Étape 0 (QueryClient) | oui | `79073bd` | OK | OK | OK | 10 | non lancé |
+| Étape 1 (liste, trois états) | oui | `849216b` | OK | OK | OK | 10 | 3/4 (reste l'échec serveur) |
+| Étape 2 (polling, `queryOptions`) | oui | `b9a01c7` | OK | OK | OK | 10 | non lancé |
+| Étape 3 (détail par `roomId`) | oui | `ed5d94b` | OK | OK | OK | **8** (`usePuzzles.test` supprimé, point 11) | 2/4, `console.spec` rouge (bouton non branché) |
+| Étape 4 (indice par mutation) | oui | `8be44c9` | OK | OK | OK | 8 | non lancé |
+| Étape 5 (optimiste) | oui | `3afec06` | OK | OK | OK | 8 | **3/4** à chaque run (voir ci-dessous) ; 4/4 en série |
+| Bonus 18 (`staleTime`) | oui | `e71b174` | OK | OK | OK | 8 | |
+| Bonus 19 (`prefetchQuery`) | oui | `ad32e1c` | OK | OK | OK | 8 | |
+
+État final : type-check sans erreur, lint 0 erreur et 0 avertissement, Vitest 8/8, e2e complet
+**6 réussis, 1 échec** (`npm run e2e`, 6 runs sur 6 depuis l'étape 5). En série (`--workers=1`) : 7/7.
+
+Choix d'implémentation :
+
+- `QueryClient` au niveau du module de `main.tsx` (créé dans un composant, il serait recréé à chaque rendu).
+- `src/api/rooms.ts` : `request<T>()` lève sur `!res.ok`, `roomsQueryOptions` (`["rooms"]`, polling 3 s),
+  `roomQueryOptions(id)` (`["rooms", id]`, polling 3 s, `staleTime` 3 s), `postHint`, `patchPuzzleStatus`.
+  `src/api/roomMutations.ts` : `useSendHintMutation`, `useSolvePuzzleMutation`.
+- `RoomDetail` (chargement, erreur) puis `RoomPanel` (affichage, `useCountdown`), comme le cours §2.10.
+- `Dashboard`, `Sidebar`, contexte en trois fichiers et React Compiler gardés depuis les jours 1 et 2.
+- Le détail se rafraîchit aussi toutes les 3 s : la fiche ne le demande que pour la liste, mais sans cela le
+  fil d'événements du détail reste figé alors que le compteur de la carte avance.
+- Polling du détail suspendu pendant une écriture (`useIsMutating` sur une `mutationKey` commune) :
+  `cancelQueries` dans `onMutate` n'annule que la relecture en cours au début de la mutation, une
+  relecture partie ensuite par le polling (toutes les 3 s, PATCH de 300 à 700 ms) peut ramener l'ancien
+  état par-dessus la valeur optimiste. Ni la fiche ni le cours §2.7 n'évoquent ce cas, qui n'existe que
+  parce que le TP combine polling et mise à jour optimiste sur la même clé.
+
+### Problèmes relevés pendant le jour 3 (avant toute lecture de correction)
+
+- **Les tests e2e du TP8 se gênent en parallèle.** `playwright.config.ts` a `fullyParallel: true`, l'API
+  mock garde un état global (taux d'échec `_chaos`, indices, énigmes résolues) et le test « en cas d'échec
+  serveur » met `_chaos?rate=1` pour tout le serveur. Le test « un indice envoyé apparaît » envoie son
+  POST pendant ce temps et reçoit une erreur : l'application affiche « L'indice n'a pas pu être
+  envoyé. », comportement attendu. Le `beforeEach` qui appelle `/api/_reset` ne protège que le début de
+  chaque test. Résultat : le critère « à la fin du TP, les 4 tests passent » n'est pas atteint avec la
+  commande de la fiche (`npm run e2e -- e2e/tp8.spec.ts`) sur une application correcte, et il l'est en
+  série. Tests non modifiés. Avant l'étape 5, le test d'échec serveur échouait et le test d'indice
+  passait : l'ordre des requêtes `_reset` et `_chaos` dépend du minutage, l'échec peut donc aussi être
+  intermittent chez d'autres stagiaires.
+- **Étape 1 point 5** (« arrêter l'API en renommant temporairement l'URL ») : avec `/api/roomz`, le
+  serveur de dev de Vite répond `index.html` en **200** ; l'erreur affichée vient de `res.json()` sur du
+  HTML (« Unexpected token '<' »), pas du test `res.ok` que l'étape veut faire vérifier. Pour voir une
+  vraie erreur HTTP, il faut une URL que l'API mock traite (`/api/rooms/salle-inconnue` : 404).
+  Dans les deux cas, le message n'apparaît qu'après **9,5 à 9,8 s** (3 nouvelles tentatives par défaut,
+  avec délai croissant) : un stagiaire peut croire que l'état d'erreur ne marche pas. La fiche ne parle
+  pas de `retry`.
+- **Étape 3 point 11** : supprimer `usePuzzles` et son test ramène Vitest de 10 à 8 tests. Le README du
+  starter du jour 3 compte 10 tests ; le chiffre de fin de formation (8 tests) suppose cette suppression.
+- **Étape 4** : `HintForm` vide le champ dès l'envoi ; en cas d'échec, le texte de l'indice est perdu
+  alors que le message d'erreur invite à recommencer. La fiche ne dit rien du formulaire en cas d'échec.
+- **Étape 2 point 8** : mesure conforme au cours §2.8, 11 à 12 rendus de cartes en 13 s avec `memo`,
+  20 sans (voir `MESURES.md`).
+- **Bonus 18** : avec `staleTime` à 0, le retour sur une salle déjà vue est déjà instantané (cache,
+  `gcTime`) : seule la requête en arrière-plan disparaît (5 requêtes contre 3). La consigne « n'entraîne
+  pas de rechargement inutile » est juste, mais l'effet n'est visible que dans l'onglet Réseau.
+- **Code mort laissé par le starter** : `src/data/mockRooms.ts` et `roomCountFromUrl` ne sont plus utilisés
+  côté client (`generateRooms` sert au serveur mock).
