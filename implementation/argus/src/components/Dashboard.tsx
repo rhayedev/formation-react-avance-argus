@@ -1,19 +1,19 @@
+import { useGameSession } from "../context/useGameSession";
 import type { Room } from "../types";
 import { RoomDetail } from "./RoomDetail";
 import { Sidebar } from "./Sidebar";
 
 interface DashboardProps {
   rooms: Room[];
-  selectedRoomId: string | null;
-  onSelectRoom: (id: string) => void;
 }
 
-export function Dashboard({ rooms, selectedRoomId, onSelectRoom }: DashboardProps) {
+export function Dashboard({ rooms }: DashboardProps) {
+  const { selectedRoomId } = useGameSession();
   const selectedRoom = rooms.find((room) => room.id === selectedRoomId) ?? null;
 
   return (
     <div className="console">
-      <Sidebar rooms={rooms} selectedRoomId={selectedRoomId} onSelectRoom={onSelectRoom} />
+      <Sidebar rooms={rooms} />
       {selectedRoom ? (
         <RoomDetail key={selectedRoom.id} room={selectedRoom} />
       ) : (

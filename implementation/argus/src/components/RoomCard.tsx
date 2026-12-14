@@ -1,17 +1,19 @@
+import { useGameSession } from "../context/useGameSession";
 import type { Room } from "../types";
 
 interface RoomCardProps {
   room: Room;
-  isSelected: boolean;
-  onSelect: (id: string) => void;
 }
 
-export function RoomCard({ room, isSelected, onSelect }: RoomCardProps) {
+export function RoomCard({ room }: RoomCardProps) {
+  const { selectedRoomId, selectRoom } = useGameSession();
+  const isSelected = room.id === selectedRoomId;
+
   return (
     <button
       type="button"
       className={`room-card ${isSelected ? "room-card--selected" : ""}`}
-      onClick={() => onSelect(room.id)}
+      onClick={() => selectRoom(room.id)}
     >
       <h3>{room.name}</h3>
       <p>{room.puzzles.length} énigme(s)</p>
