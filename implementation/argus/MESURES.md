@@ -100,3 +100,16 @@ Ralentissement par CDP `Emulation.setCPUThrottlingRate { rate: 4 }`, tâches lon
 
 Chaque tick du simulateur produit une tâche longue en CPU 4x : la page ne répond plus aux clics pendant
 environ 60 ms toutes les 1,5 s.
+
+### Étape 9 : Bottom-Up (profil CPU CDP, CPU 4x, `/?rooms=20`, 10 s)
+
+Temps propre par fonction (hors `(idle)` et `(program)`) :
+
+| Temps propre | Fonction (minifiée) | Identification |
+|---|---|---|
+| **416 ms** | `KB` (index-CGRSy9bO.js) | `estimateCompletion` (boucle de 60 000 `sin * cos`) |
+| 10 ms | `qB` | `RoomCard` |
+| < 6 ms | le reste | React, DOM |
+
+`estimateCompletion` concentre l'essentiel du temps JavaScript : 140 appels en 10 s, environ 3 ms
+chacun en CPU 4x, appelés depuis le corps de `RoomCard`.
