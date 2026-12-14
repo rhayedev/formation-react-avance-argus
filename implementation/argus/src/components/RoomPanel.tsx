@@ -1,4 +1,4 @@
-import { useSendHintMutation } from "../api/roomMutations";
+import { useSendHintMutation, useSolvePuzzleMutation } from "../api/roomMutations";
 import { useCountdown } from "../hooks/useCountdown";
 import type { Room } from "../types";
 import { EventFeed } from "./EventFeed";
@@ -23,16 +23,17 @@ export function RoomPanel({ room }: RoomPanelProps) {
   // Les indices sont envoyés au serveur : ils reviennent dans room.events après invalidation.
   const sendHint = useSendHintMutation(room.id);
 
-  // Résolution d'énigme : branchée sur l'API à l'étape 5.
-  function handleSolve(puzzleId: string) {
-    console.warn(`Résolution de ${puzzleId} pas encore branchée sur l'API (étape 5).`);
-  }
+  // Résolution d'énigme : mise à jour optimiste du cache, retour arrière en cas d'échec.
+  const solvePuzzle = useSolvePuzzleMutation(room.id);
 
   return (
     <section className="room-detail">
       <RoomHeader name={room.name} remainingSeconds={secondsLeft} />
       <ProgressBar value={progress} />
-      <PuzzleList puzzles={room.puzzles} onSolve={handleSolve} />
+      <PuzzleList puzzles={room.puzzles} onSolve={solvePuzzle.mutate} />
+      {solvePuzzle.isError && (
+        <p role="alert">L'énigme n'a pas pu être enregistrée : la modification a été annulée.</p>
+      )}
       <EventFeed events={room.events} />
       <HintForm onSubmit={sendHint.mutate} />
       {sendHint.isError && <p role="alert">L'indice n'a pas pu être envoyé.</p>}
