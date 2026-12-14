@@ -1,14 +1,17 @@
 import { useState } from "react";
 
-// Typage volontairement absent : à corriger dans le TP1a.
-export function HintForm({ onSubmit }) {
+interface HintFormProps {
+  onSubmit: (message: string) => void;
+}
+
+export function HintForm({ onSubmit }: HintFormProps) {
   const [message, setMessage] = useState("");
 
-  function handleChange(e) {
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     setMessage(e.target.value);
   }
 
-  function handleSubmit(e) {
+  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!message.trim()) return;
     onSubmit(message);
