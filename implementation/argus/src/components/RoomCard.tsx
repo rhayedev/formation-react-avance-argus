@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { estimateCompletion } from "../lib/estimateCompletion";
 import type { Room } from "../types";
 
@@ -11,7 +11,9 @@ interface RoomCardProps {
 // Composant pur (TP5) : ne lit plus le contexte, tout arrive en props, donc memo est efficace
 // tant que `room` et `onSelect` gardent la même référence.
 export const RoomCard = memo(function RoomCard({ room, isSelected, onSelect }: RoomCardProps) {
-  const estimatedMinutes = estimateCompletion(room.puzzles);
+  // Dépendance : room.puzzles, pas room. Le simulateur recrée `room` à chaque événement
+  // mais garde la même référence de `puzzles` : le calcul n'est refait que si les énigmes changent.
+  const estimatedMinutes = useMemo(() => estimateCompletion(room.puzzles), [room.puzzles]);
 
   // Sert à observer les re-renders dans la console avant même d'ouvrir le Profiler.
   console.count(`Render RoomCard: ${room.name}`);

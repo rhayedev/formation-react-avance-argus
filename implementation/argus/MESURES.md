@@ -169,3 +169,15 @@ Contrôle « une carte ne se rend que quand sa salle reçoit un événement » (
 | Le Manoir des Secrets | 2 | 1 |
 
 Rendus = 1 (montage) + événements reçus, pour chaque carte.
+
+### Palier 2, étape 4 : `useMemo(() => estimateCompletion(room.puzzles), [room.puzzles])`
+
+| Mesure | TP4 | Étape 3 | Étape 4 |
+|---|---|---|---|
+| `estimateCompletion` en 10 s | 35 | 11 | **5** (montage seulement) |
+| `estimateCompletion` 10 s après sélection | 40 | 8 | **0** |
+| `RoomCard` en 10 s | 35 | 11 | 11 |
+
+Dépendance `room.puzzles` et non `room` : le simulateur recrée l'objet `room` à chaque événement mais
+garde le même tableau `puzzles`. Avec `[room]`, le calcul serait refait à chaque événement de la salle
+(11 au lieu de 5).
