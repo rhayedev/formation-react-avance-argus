@@ -274,3 +274,13 @@ visible, vue affichée 1 350 ms après le clic.
 
 La dernière ligne n'est pas demandée par la fiche : `React.lazy` met en cache la promesse rejetée, la
 vue ne peut plus être chargée sans recharger la page.
+
+### Étape 7 : tests d'acceptation `npm run e2e` (serveur de dev lancé par Playwright)
+
+| Code | `e2e/code-splitting.spec.ts` |
+|---|---|
+| `Console.tsx` de l'étape 1 (imports statiques, remis temporairement) | 2 échecs (`toHaveLength` ; second test : page blanche, timeout 30 s sur le clic) |
+| Après étapes 2 et 3 | **2 réussis** (1,7 s) |
+
+Dans le second test, sans `ErrorBoundary`, le blocage de `StatsView` fait planter tout l'arbre : la
+page est blanche et le test attend 30 s un onglet qui n'existe plus.
