@@ -139,3 +139,14 @@ Référence TP4 : `RoomCard` 7, 7, 7, 7, 7 (35) ; `estimateCompletion` 35 ; apr�
 
 Aucun gain. Raison (relevé des commits de l'étape 5 du TP4) : la carte lit le contexte et la `value` du
 provider est un nouvel objet à chaque rendu d'`App` ; `memo` ne protège pas d'un changement de contexte.
+
+### Palier 1, étape 2 : `value` du contexte stabilisée (`useMemo`)
+
+| Mesure | TP4 | Étape 1 | Étape 2 |
+|---|---|---|---|
+| `RoomCard` en 10 s | 35 (7 par carte) | 35 | **11** (2, 2, 1, 2, 4 : 5 au montage + 1 par tick) |
+| `estimateCompletion` en 10 s | 35 | 35 | 11 |
+| `RoomCard` 10 s après sélection | 40 | 40 | 12 (5 au clic + 7 ticks) |
+
+Chronologie : montage `RoomCard x5`, puis `RoomCard x1` à chacun des 6 ticks. Les compteurs par carte
+dépendent du tirage aléatoire du simulateur (une carte touchée 3 fois monte à 4).
