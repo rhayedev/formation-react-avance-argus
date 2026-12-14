@@ -195,12 +195,71 @@ Points relevés pendant le jour 2 (avant toute lecture de correction) :
 - **TP6 bonus** : sous Slow 4G, 1 250 ms vers 344 ms. Le fallback flashe encore environ 300 ms même avec
   le module en cache (React 19 garde un fallback affiché un temps minimum). Le résultat attendu de la
   fiche (« le chargement soit déjà terminé au clic ») est atteint côté réseau, pas visuellement.
-- **TP7 étape 0, « Vérifier avec `npm test` »** : sans fichier de test, Vitest sort en erreur
-  (« No test files found, exiting with code 1 »), et `npm test` est en mode watch. Proposition :
+- **TP7 étape 0, « Vérifier avec `npm test` »** : sans fichier de test, `npm run test:run` sort en erreur
+  (« No test files found, exiting with code 1 »). `npm test` (watch) attend dans un vrai terminal, mais
+  sort aussi en code 1 hors terminal interactif (Vitest ne passe en watch que si l'entrée est un TTY).
+  Proposition :
   « Vérifier avec `npm run test:run` : tant qu'aucun test n'existe, Vitest répond "No test files found",
   c'est normal ; la configuration est validée par le premier test de l'étape 1. »
 - **TP7, numérotation** : les titres « Étape 0 » à « Étape 3 » coexistent avec une liste numérotée 1 à 6
   (« Étape 1 » = point 2). Mes commits suivent les titres pour 0 à 3, puis les numéros de liste (5 et 6).
   Proposition : numéroter les titres comme la liste, ou retirer la liste.
 - **TP7 étape 5** : casser `useCountdown` (`s - 2`) fait échouer les 3 tests du hook ; le décompte
-  passe même à -1, la garde `secondsLeft <= 0` ne protège que de la valeur exacte 0.
+  passe à -1 : la garde `secondsLeft <= 0` arrête le minuteur mais n'empêche pas une valeur négative.
+
+## Jour 2 : comparaison avec la correction (`docs/formation-react-avance-jour2-corrections-tp.md`)
+
+Aucun bug réel trouvé dans mon code du jour 2 : pas de commit `fix:`. (Une phrase fausse de mon bilan
+sur la garde `<= 0` a été corrigée dans le rapport.)
+
+### Écarts de fond entre mon code et la correction
+
+| TP | Point | Mon code | Correction | Commentaire |
+|---|---|---|---|---|
+| TP5 ét. 2 | stabilisation du contexte | `useMemo` seul, setter passé tel quel | `useCallback(selectRoom)` + `useMemo` | équivalent : le setter de `useState` est déjà stable |
+| TP5 ét. 3 | `onSelect` | `selectRoom` passé tel quel, carte appelle `onSelect(room.id)` | idem | je n'ai pas eu le piège du callback inline que la correction décrit (palier « 6, 6, 6, 6, 6 ») |
+| TP5 ét. 5 | indices | state local `hints` fusionné à `room.events` (`useMemo`) | `handleHintSubmit` = `console.log` | la référence a abandonné l'envoi d'indice depuis le starter du jour 2 |
+| TP5 ét. 5 | `usePuzzles` | garde division par zéro | sans garde | `NaN` pour une salle sans énigme |
+| TP5 ét. 7 | état final | `useMemo`/`useCallback` retirés, compiler **actif** | la solution écrite garde la mémoïsation manuelle | la fiche ne dit pas quel état garder après le palier 3 ; voir l'import du jour 3 |
+| TP6 | reset de la frontière d'erreur | `resetKeys={[view]}`, `Suspense` toujours monté | `key={view}`, monté seulement pour stats/debug | équivalent pour les tests |
+| TP6 | bonus | préchargement au survol et au focus | non montré | |
+| TP7 | tests | 8 tests (3 + 3 + 2) | annonce **10 tests sur 4 fichiers** avec un `usePuzzles.test.ts` « supplémentaire » | le README du dépôt annonce 8 tests Vitest : la correction et le README se contredisent |
+| TP7 | mutation `s - 2` | 3 tests rouges | 2 tests rouges | mon 3e test avance d'une seconde avant le `rerender`, il voit donc la mutation |
+| TP7 | test e2e | `e2e/supervision.spec.ts` | `e2e/console.spec.ts`, vérifie aussi `aria-valuenow="0"` avant le clic | |
+
+### Écarts de chiffres avec la correction
+
+| Mesure | Correction | Mes mesures | Explication |
+|---|---|---|---|
+| `RoomCard` au départ | 6, 6, 6, 6, 6 « après 8 s » | 7, 7, 7, 7, 7 après 10 s | **la fiche TP4 dit 10 s**, la correction mesure à 8 s (montage + 5 ticks). Même comportement. |
+| `RoomCard` après correction | somme 10 | 11 en 10 s | idem, 1 tick de plus |
+| `estimateCompletion` | 30 vers 5 | 35 vers 5 | idem |
+| `EventFeed` salle ouverte | 9 vers 1 « en 5 secondes » | 17 vers 2 en 10 s | fenêtre double ; le 2 vient d'un événement reçu par la salle ouverte |
+| tâches longues CPU 4x, 20 salles | « environ 8 sur 10 s, 1,5 s cumulé, max 240 ms » | 7 sur 10 s, 451 ms cumulé, max 78 ms | dépend de la machine (la correction le dit) ; 8 tâches en 10 s n'est pas possible avec un tick toutes les 1,5 s (montage + 6 ticks = 7) sauf tâches de chargement |
+| bundle principal | 617 vers 202 kB | 622,52 vers 206,91 kB | compiler laissé actif depuis le TP5 (+ 5 kB) ; `react-error-boundary` compté dans les deux |
+| `DebugView` | 0,8 kB | 1,01 kB | |
+| fallback sous Slow 4G | « visible plusieurs secondes » | 1,35 s | dépend des réglages de limitation |
+
+### Défauts de la correction et des fiches du jour 2
+
+- **Durée d'observation incohérente** : fiche TP4 étape 2 « Laisser tourner 10 secondes », correction
+  « 8 secondes d'observation ». Un stagiaire trouvera 7 et non 6. Proposition : écrire 8 secondes dans
+  la fiche, ou « 6 ou 7 selon le moment où on lit les compteurs ».
+- **TP5, piège du callback inline** : la correction en fait un palier entier, mais la fiche (étape 3)
+  ne donne pas la signature de `onSelect`. Proposition : rien à changer si le piège est voulu ; sinon
+  « `onSelect: (id: string) => void`, appelé par la carte avec `room.id` ».
+- **TP5 étape 5, `EventFeed` 9 vers 1** : vrai seulement si la salle ouverte ne reçoit aucun événement
+  pendant la fenêtre (la correction le précise entre parenthèses). Avec 5 salles et un tick toutes les
+  1,5 s, c'est rare au-delà de 5 s.
+- **TP6, `key={view}`** : la correction dit qu'il faut une clé pour sortir de l'erreur en changeant
+  d'onglet, mais pas qu'un retour sur l'onglet en échec reste en échec même réseau rétabli (cache de
+  `lazy`). À ajouter aux « erreurs fréquentes » ou au cours §3.4.
+- **TP7, nombre de tests** : 10 dans la correction, 8 dans le README du dépôt et dans la consigne de
+  vérification. Proposition : « 8 tests (10 avec l'exercice supplémentaire `usePuzzles.test.ts`) ».
+- **TP7, test « dernier callback »** : la correction l'intitule « sans relancer le minuteur » mais
+  n'assert rien sur le minuteur (pas de vérification de la valeur après le `rerender`). Proposition :
+  ajouter `expect(result.current).toBe(1)` après le `rerender` et la première seconde.
+- **Préparation, plan B Playwright `channel: "chrome"`** : pertinent ; à ajouter aussi au README du
+  starter.
+- **Synthèse de la correction** : « Cette base est exactement celle du starter `argus-starter-jour3-tp8` »
+  (vérifié à l'import du jour 3).
