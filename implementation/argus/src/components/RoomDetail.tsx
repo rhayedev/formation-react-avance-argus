@@ -25,7 +25,9 @@ export function RoomDetail({ roomId }: RoomDetailProps) {
       </section>
     );
   }
-  if (isError) {
+  // Écran d'erreur seulement sans aucune donnée. Un échec du polling garde la salle en cache
+  // (isError vrai, room présent) : RoomPanel reste monté (minuteur et saisie conservés).
+  if (!room) {
     return (
       <section className="room-detail" role="alert">
         <p>Impossible de charger cette salle.</p>
@@ -35,5 +37,5 @@ export function RoomDetail({ roomId }: RoomDetailProps) {
       </section>
     );
   }
-  return <RoomPanel room={room} />;
+  return <RoomPanel room={room} isStale={isError} />;
 }

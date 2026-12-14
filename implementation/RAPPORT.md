@@ -610,3 +610,43 @@ quantité de travail et les temps d'attente mesurés, pas sur un chronomètre.
 5. **Les chiffres de fin de formation ne sont plus tous justes** : bundle de 236 kB et non 202 kB
    après TanStack Query, 10 tests Vitest annoncés au jour 2 contre 8 ailleurs, état d'erreur du TP8 à
    10 s et non « quelques secondes ».
+
+## Relecture indépendante avant le push (2026-12-14)
+
+Cinq relecteurs neufs, en lecture seule, qui n'ont pas écrit le code (pack architecte, skill `relecture-equipe`).
+
+| Relecteur | Verdict | Points |
+|---|---|---|
+| Vérificateur (conformité aux fiches TP) | APPROUVÉ | rien de manquant ni de contraire à la consigne ; suspension du polling et préchargement au focus jugés « en trop, justifiés » ; e2e 6/7 (défaut connu des tests), 7/7 en série |
+| UX | À CORRIGER | 1. échec du polling : la console et le détail sont remplacés par l'écran d'erreur ; 2. indice perdu si l'envoi échoue |
+| Simplicité | APPROUVÉ | mineur : le `3000` du polling est répété dans `RoomDetail.tsx` et `rooms.ts` |
+| Cas limites | À CORRIGER (point 1) | même point 1 que l'UX ; indice perdu ; clignotement possible si deux énigmes sont résolues coup sur coup (l'invalidation de la première relit le détail pendant que la seconde est en vol) |
+| Sécurité | APPROUVÉ | rien |
+
+### Bug réel corrigé : un échec du polling démontait l'écran
+
+- **Reproduction** (script Playwright, lectures `GET /api/rooms*` en 500 après le chargement) : au bout
+  de **9,1 s** (3 nouvelles tentatives), la liste, le détail et la saisie en cours disparaissent au profit
+  de « Impossible de charger les salles » ; au retour du réseau, le détail est remonté et le minuteur
+  repart de 45:00.
+- **Cause** : en TanStack Query v5, une relecture en échec passe `isError` à vrai **en gardant `data`**.
+  `App.tsx` et `RoomDetail.tsx` testaient `isError` avant les données.
+- **Correction** (commit `fix:` séparé, plan validé par Romain) : écran d'erreur seulement sans aucune
+  donnée ; sinon console et détail restent montés avec un bandeau `role="alert"` (« les données
+  affichées peuvent être anciennes »). Après correction, même script : rien ne disparaît, saisie
+  conservée, minuteur continu (44:36 après 24 s), deux bandeaux affichés.
+- **Solution officielle** : `App.tsx` n'a pas le défaut (erreur et console rendues côte à côte),
+  `RoomDetail.tsx` l'a (`if (isError) return <p role="alert">…`). Le cours §2.10 donne le même modèle
+  (`if (isError) return …` avant les données) : à corriger dans le cours et la solution en
+  `if (!room)` (ou `isError && !data`).
+
+### Écartés (consignés, code inchangé)
+
+- **Indice perdu en cas d'échec** : `HintForm` vide le champ dès l'envoi. La fiche ne demande rien et la
+  correction officielle fait de même : écart de consigne, déjà noté au bilan du jour 3.
+- **Deux énigmes résolues coup sur coup** : l'`onSettled` de la première invalide `["rooms"]` pendant
+  que la seconde est en vol ; la relecture peut ramener la seconde à « non résolue » jusqu'à son propre
+  `onSettled`. Se corrige seul en moins d'une seconde ; la solution officielle a le même comportement.
+  Piste pour la correction : n'invalider que si `queryClient.isMutating({ mutationKey }) === 1`.
+- **`3000` répété** : la suspension du polling dans `RoomDetail.tsx` redonne la valeur de
+  `roomQueryOptions`. Non bloquant.

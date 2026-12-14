@@ -9,9 +9,11 @@ import { RoomHeader } from "./RoomHeader";
 
 interface RoomPanelProps {
   room: Room;
+  /** Vrai quand la dernière relecture a échoué : la salle affichée vient du cache. */
+  isStale?: boolean;
 }
 
-export function RoomPanel({ room }: RoomPanelProps) {
+export function RoomPanel({ room, isStale = false }: RoomPanelProps) {
   const secondsLeft = useCountdown(room.durationSeconds, () => {
     console.log(`Temps écoulé pour ${room.name}`);
   });
@@ -29,6 +31,11 @@ export function RoomPanel({ room }: RoomPanelProps) {
   return (
     <section className="room-detail">
       <RoomHeader name={room.name} remainingSeconds={secondsLeft} />
+      {isStale && (
+        <p role="alert">
+          Mise à jour de la salle impossible : les données affichées peuvent être anciennes.
+        </p>
+      )}
       <ProgressBar value={progress} />
       <PuzzleList puzzles={room.puzzles} onSolve={solvePuzzle.mutate} />
       {solvePuzzle.isError && (

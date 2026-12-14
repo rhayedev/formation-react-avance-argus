@@ -23,15 +23,25 @@ function App() {
           <p className="console__placeholder" role="status">
             Chargement des salles…
           </p>
-        ) : roomsQuery.isError ? (
+        ) : !roomsQuery.data ? (
+          // Écran d'erreur seulement sans aucune donnée : un échec du polling garde les données
+          // en cache (isError vrai, data présent), la console doit alors rester affichée.
           <div className="console__placeholder" role="alert">
-            <p>Impossible de charger les salles : {roomsQuery.error.message}</p>
+            <p>Impossible de charger les salles : {roomsQuery.error?.message}</p>
             <button type="button" onClick={() => roomsQuery.refetch()}>
               Réessayer
             </button>
           </div>
         ) : (
-          <Console rooms={roomsQuery.data} />
+          <>
+            {roomsQuery.isError && (
+              <p role="alert">
+                Mise à jour des salles impossible : les données affichées peuvent être anciennes.
+                Nouvel essai automatique.
+              </p>
+            )}
+            <Console rooms={roomsQuery.data} />
+          </>
         )}
       </div>
     </GameSessionProvider>
