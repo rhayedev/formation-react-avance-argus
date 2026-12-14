@@ -650,3 +650,13 @@ Cinq relecteurs neufs, en lecture seule, qui n'ont pas écrit le code (pack arch
   Piste pour la correction : n'invalider que si `queryClient.isMutating({ mutationKey }) === 1`.
 - **`3000` répété** : la suspension du polling dans `RoomDetail.tsx` redonne la valeur de
   `roomQueryOptions`. Non bloquant.
+
+### Audit adversarial (agent `auditeur`, qui n'a pas écrit le code)
+
+Aucune faille critique ni haute. Une trouvaille moyenne, consignée sans correctif : pendant une panne des
+lectures, un clic « Marquer résolue » réécrit le cache (`setQueryData` remet `isError` à faux), ce qui
+masque le bandeau « données anciennes » du détail ; si le PATCH échoue aussi, le message « la
+modification a été annulée » n'apparaît qu'après la relecture d'`onSettled` et ses 3 nouvelles
+tentatives (environ 9 s). Pas de donnée corrompue ; la solution officielle a le même délai. Correctifs
+proposés : `isStale={isError || failureCount > 0}` dans `RoomDetail.tsx`, et une invalidation non
+attendue (`void queryClient.invalidateQueries(...)`) dans `onSettled`.
