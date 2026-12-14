@@ -35,12 +35,15 @@ export function fetchRoom(roomId: string): Promise<Room> {
 /**
  * Détail d'une salle. La clé commence par "rooms" : invalider ["rooms"] invalide aussi les détails.
  * Rafraîchi comme la liste, pour que le fil d'événements suive les capteurs.
+ * staleTime (bonus 18) : une donnée de moins d'une période de polling est jugée fraîche ; revenir
+ * sur une salle vue il y a moins de 3 s ne la recharge pas (par défaut, 0 : rechargée à chaque retour).
  */
 export function roomQueryOptions(roomId: string) {
   return queryOptions({
     queryKey: ["rooms", roomId],
     queryFn: () => fetchRoom(roomId),
     refetchInterval: 3000,
+    staleTime: 3000,
   });
 }
 

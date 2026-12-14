@@ -314,3 +314,19 @@ Lecture : 1 rendu initial + 3 rafraîchissements dans la fenêtre. Grâce au par
 inchangée garde la même référence d'objet entre deux réponses : `memo` saute son rendu. Sans `memo`,
 toutes les cartes se rendent à chaque rafraîchissement ; le compiler garde quand même
 `estimateCompletion` à 5 appels.
+
+## TP8 bonus 18 : `staleTime` du détail
+
+Serveur de dev, `/api/_reset`, cinq visites A, B, A, B, A (Tombeau Maudit, Vaisseau Fantôme),
+1 s entre les clics, requêtes `GET /api/rooms/:id` comptées pendant le scénario. 2 runs par valeur,
+identiques.
+
+| `staleTime` du détail | Requêtes de détail | A | B | Retours sur une salle déjà vue |
+|---|---|---|---|---|
+| 0 (défaut) | 5 | 3 | 2 | affichés tout de suite depuis le cache (38 à 48 ms), puis rechargés en arrière-plan |
+| 3 000 (retenu, = période de polling) | 3 | 2 | 1 | affichés tout de suite, rechargés seulement si la donnée a plus de 3 s |
+| 10 000 | 2 | 1 | 1 | affichés tout de suite, jamais rechargés au retour |
+
+Dans les trois cas, aucun écran « Chargement de la salle… » au retour : `gcTime` (5 min) garde le
+cache, `staleTime` ne décide que de la requête en arrière-plan. Premier affichage d'une salle :
+820 à 870 ms de chargement (latence de l'API mock), inchangé par `staleTime`.
