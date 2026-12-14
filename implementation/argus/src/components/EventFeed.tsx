@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { GameEvent } from "../types";
 
 interface EventFeedProps {
@@ -5,6 +6,15 @@ interface EventFeedProps {
 }
 
 export function EventFeed({ events }: EventFeedProps) {
+  const endRef = useRef<HTMLDivElement>(null);
+
+  // À chaque nouvel événement (et au montage), on amène la sentinelle en vue.
+  // block "nearest" : défile seulement le conteneur du fil, sans faire sauter la page
+  // (le défaut "start" alignerait la sentinelle en haut de la fenêtre).
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [events.length]);
+
   return (
     <div className="event-feed">
       {events.length === 0 && (
@@ -18,6 +28,7 @@ export function EventFeed({ events }: EventFeedProps) {
           <span>{event.message}</span>
         </div>
       ))}
+      <div ref={endRef} aria-hidden="true" />
     </div>
   );
 }
