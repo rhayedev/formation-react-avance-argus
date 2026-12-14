@@ -353,11 +353,12 @@ Choix d'implémentation :
 - `Dashboard`, `Sidebar`, contexte en trois fichiers et React Compiler gardés depuis les jours 1 et 2.
 - Le détail se rafraîchit aussi toutes les 3 s : la fiche ne le demande que pour la liste, mais sans cela le
   fil d'événements du détail reste figé alors que le compteur de la carte avance.
-- Polling du détail suspendu pendant une écriture (`useIsMutating` sur une `mutationKey` commune) :
-  `cancelQueries` dans `onMutate` n'annule que la relecture en cours au début de la mutation, une
-  relecture partie ensuite par le polling (toutes les 3 s, PATCH de 300 à 700 ms) peut ramener l'ancien
-  état par-dessus la valeur optimiste. Ni la fiche ni le cours §2.7 n'évoquent ce cas, qui n'existe que
-  parce que le TP combine polling et mise à jour optimiste sur la même clé.
+- Polling du détail suspendu pendant une écriture (`useIsMutating` sur une `mutationKey` commune).
+  **Corrigé après mesure (comparaison du jour 3)** : le bilan disait qu'avec un PATCH de 300 à 700 ms
+  le polling pouvait écraser la valeur optimiste. C'est faux : `setQueryData` relance le minuteur de
+  `refetchInterval`, aucune relecture ne part avant 3 s. La suspension ne sert que pour une écriture de
+  plus de 3 s (mesure ci-dessous, « Jour 3 : comparaison »). Le message du commit `3afec06` contient la
+  même affirmation inexacte ; l'historique n'est pas réécrit.
 
 ### Problèmes relevés pendant le jour 3 (avant toute lecture de correction)
 
@@ -389,3 +390,59 @@ Choix d'implémentation :
   pas de rechargement inutile » est juste, mais l'effet n'est visible que dans l'onglet Réseau.
 - **Code mort laissé par le starter** : `src/data/mockRooms.ts` et `roomCountFromUrl` ne sont plus utilisés
   côté client (`generateRooms` sert au serveur mock).
+
+## Jour 3 : comparaison avec la correction
+
+Lu après le bilan : `docs/formation-react-avance-jour3-corrections-tp.md`.
+
+| Étape | Correction | Mon implémentation | Écart |
+|---|---|---|---|
+| 0 | `QueryClient` au niveau du module de `main.tsx` | identique | aucun |
+| 1 | `request<T>()` avec `Content-Type` sur toutes les requêtes ; trois rendus conditionnels juxtaposés | `request<T>()` (en-tête seulement sur les écritures), ternaire | forme |
+| 1 (erreur) | URL `/api/rooms/inconnu` (404 JSON), `retry` présenté oralement | même constat fait à l'aveugle, plus le piège `/api/roomz` (200 HTML) | la fiche dit « renommer l'URL » sans dire laquelle (voir ci-dessous) |
+| 2 | `roomsQueryOptions`, `roomQueryOptions` avec polling, `useRoomsQuery`/`useRoomQuery` | identique, sans les deux hooks d'enrobage | forme |
+| 2 (mesure) | 11 à 12 rendus avec `memo`, 20 sans | 11, 11, 12 avec ; 20, 20, 20 sans | **conforme** |
+| 3 | `Console` passe `selectedRoomId` ; `RoomDetail` + `RoomPanel` dans le même fichier ; erreur sans bouton | `Dashboard` (gardé du jour 1) passe `selectedRoomId` ; `RoomPanel` dans son fichier (règle oxlint) ; bouton « Réessayer » | forme |
+| 3 (tests) | 10 vers 8 tests Vitest | 10 vers 8 | conforme |
+| 4 | `onSuccess` **retourne** la promesse d'invalidation (le bouton reste en attente jusqu'à la relecture) | `onSuccess: () => queryClient.invalidateQueries(...)` : retourne aussi la promesse | aucun |
+| 5 | `onMutate`/`onError`/`onSettled`, message « Impossible d'enregistrer l'énigme : la modification a été annulée. » | identique, plus la suspension du polling pendant l'écriture | voir mesure ci-dessous |
+| Bonus 18 | « Avec `staleTime: 30_000` sur le détail, repasser sur une salle déjà ouverte ne déclenche plus d'état de chargement. » | `staleTime: 3000` | **la correction se trompe sur l'effet** (ci-dessous) |
+| Bonus 19 | non détaillé | `prefetchQuery` au survol et au focus | |
+| Résultats | lint : 1 avertissement (`only-export-components`) ; e2e 7/7 | lint 0 avertissement ; e2e **6/7 en parallèle**, 7/7 en série | à vérifier sur la solution (phase finale) |
+
+### Écarts et erreurs de la correction
+
+- **Bonus 18, effet de `staleTime` mal décrit.** Mesure (`MESURES.md`, bonus 18) : avec `staleTime` à 0,
+  le retour sur une salle déjà ouverte n'affiche **pas** d'état de chargement (affichage en 38 à 48 ms
+  depuis le cache, conservé 5 min par `gcTime`). `isPending` ne vaut `true` que sans donnée en cache.
+  `staleTime` supprime seulement la requête en arrière-plan (5 requêtes contre 3 avec 3 s et 2 avec
+  10 s). La phrase de la correction confond `staleTime` et `gcTime`, précisément la confusion que le
+  cours §2.4 met en garde. Reformulation proposée : « Avec `staleTime: 30_000` sur le détail, repasser
+  sur une salle déjà ouverte n'envoie plus de requête : l'onglet Réseau le montre. L'affichage, lui, est
+  déjà instantané avec la valeur par défaut, grâce au cache (`gcTime`). »
+- **`cancelQueries` et polling : la correction a raison, mon bilan avait tort.** Mesure (6 essais par
+  cas, PATCH retardé par `page.route`, `aria-valuenow` relevé toutes les 100 ms) :
+
+  | PATCH | Polling suspendu pendant l'écriture (mon code) | `cancelQueries` seul (correction) |
+  |---|---|---|
+  | 2,5 s | 0 retour arrière sur 6 | 0 sur 6 (aucune relecture avant 2,9 s) |
+  | 4 s | 0 sur 6 | **6 sur 6** : 33 % puis 0 % à 3,3 s, puis 33 % à 4,6 à 5 s |
+
+  `setQueryData` relance le minuteur de `refetchInterval`, donc le polling ne frappe qu'après une
+  écriture de plus de 3 s. Pour l'API du TP (300 à 700 ms), la solution de la correction suffit ; ma
+  suspension n'est utile que sur un réseau lent. La correction (« Oublier `cancelQueries` » :
+  « la mise à jour optimiste est écrasée par un polling arrivé au même moment ») vise la relecture déjà
+  partie au moment du clic, que `cancelQueries` annule bien (vu dans l'essai 6 : réponse `0` ignorée).
+- **e2e « 7 tests passants »** : chez moi, 6/7 à chaque exécution parallèle, échec du test d'indice
+  pendant que le test chaos a mis `rate=1`. La cause est dans les tests (état global du serveur mock),
+  pas dans l'application : à confirmer sur `solutions/complete` en phase finale.
+- **Durée de l'étape 1** : la correction compte sur l'affichage de l'erreur « quelques secondes »
+  après ; mesuré à 9,5 à 9,8 s. Avec « 25 min » pour l'étape et 3 essais d'erreur, c'est 30 s
+  d'attente par essai (rechargement compris) : sans `retry: false`, le stagiaire croit son code faux.
+- **Consigne ambiguë, étape 1 point 5.** Phrase exacte : « arrêter l'API en renommant temporairement
+  l'URL dans votre fonction ». Avec `/api/roomz` (le renommage le plus probable), le serveur Vite répond
+  `index.html` en 200 et l'erreur vient de `res.json()`, pas de `res.ok`. Reformulation : « remplacer
+  temporairement l'URL par `/api/rooms/inconnu` (l'API répond 404) : l'erreur s'affiche après les
+  3 nouvelles tentatives par défaut, environ 10 s ; ajoutez `retry: false` le temps de l'essai ».
+
+Pas de bug réel dans mon code : rien à corriger.
