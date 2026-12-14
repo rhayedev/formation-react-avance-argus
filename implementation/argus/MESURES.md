@@ -81,3 +81,9 @@ HintForm     [props: onSubmit ; parent rendu]         <- `handleHintSubmit` recr
 
 Au clic de sélection, les 5 `RoomCard` se rendent aussi (`contexte lu ; parent rendu`), alors que
 seules 2 cartes changent d'apparence (l'ancienne et la nouvelle sélection).
+
+#### Étape 7 : « Highlight updates »
+
+Non exécutable (option de l'extension). Équivalent tiré du même relevé : à chaque tick, toute la colonne
+de cartes « clignoterait » (20 cadres sur 20 avec `?rooms=20`) ; salle ouverte, tout le panneau de détail
+clignoterait chaque seconde.
