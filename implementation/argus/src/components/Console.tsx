@@ -3,15 +3,24 @@ import { ErrorBoundary } from "react-error-boundary";
 import type { Room } from "../types";
 import { Dashboard } from "./Dashboard";
 
+type View = "supervision" | "stats" | "debug";
+
 // TP6 : vues secondaires chargées à la demande (StatsView embarque recharts).
-const StatsView = lazy(() => import("../views/StatsView"));
-const DebugView = lazy(() => import("../views/DebugView"));
+// Les fonctions d'import sont gardées à part pour pouvoir précharger (bonus) : le navigateur
+// met le module en cache, lazy le trouve déjà chargé au clic.
+const loadStatsView = () => import("../views/StatsView");
+const loadDebugView = () => import("../views/DebugView");
+const StatsView = lazy(loadStatsView);
+const DebugView = lazy(loadDebugView);
+
+const PRELOAD: Partial<Record<View, () => Promise<unknown>>> = {
+  stats: loadStatsView,
+  debug: loadDebugView,
+};
 
 interface ConsoleProps {
   rooms: Room[];
 }
-
-type View = "supervision" | "stats" | "debug";
 
 const VIEW_LABELS: Record<View, string> = {
   supervision: "Supervision",
@@ -33,6 +42,11 @@ export function Console({ rooms }: ConsoleProps) {
             aria-selected={view === key}
             className={`tabs__tab ${view === key ? "tabs__tab--active" : ""}`}
             onClick={() => setView(key)}
+            // Bonus TP6 : survol ou focus clavier lancent le téléchargement avant le clic.
+            // En cas d'échec ici, on se tait : lazy refera la requête au clic et l'ErrorBoundary
+            // affichera l'erreur.
+            onMouseEnter={() => PRELOAD[key]?.().catch(() => {})}
+            onFocus={() => PRELOAD[key]?.().catch(() => {})}
           >
             {VIEW_LABELS[key]}
           </button>

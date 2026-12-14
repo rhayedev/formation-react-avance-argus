@@ -284,3 +284,18 @@ vue ne peut plus être chargée sans recharger la page.
 
 Dans le second test, sans `ErrorBoundary`, le blocage de `StatsView` fait planter tout l'arbre : la
 page est blanche et le test attend 30 s un onglet qui n'existe plus.
+
+### Bonus : préchargement au survol (et au focus clavier) de l'onglet
+
+Build de production, temps entre le clic et l'apparition du titre de la vue (`requestAnimationFrame`),
+survol 6 s avant le clic quand il y a préchargement :
+
+| Réseau | Sans survol préalable | Avec survol préalable |
+|---|---|---|
+| normal (local) | 333 ms, 1 requête après le clic | 345 ms, 0 requête après le clic |
+| Slow 4G émulé | **1 250 ms**, 1 requête après le clic | **344 ms**, 0 requête après le clic |
+
+Le fallback « Chargement de la vue... » apparaît dans les 4 cas : même module déjà téléchargé,
+`lazy` appelle `import()` qui rend une promesse non résolue au premier rendu, React suspend et garde le
+fallback environ 300 ms (délai minimal d'affichage d'un fallback dans React 19). Pour l'éviter, il
+faudrait changer d'onglet dans une transition (`startTransition`), hors du périmètre du TP.
