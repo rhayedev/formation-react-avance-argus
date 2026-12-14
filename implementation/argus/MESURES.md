@@ -239,3 +239,14 @@ l'élément de liste `RoomCard`. Sans lui, le calcul coûteux reste mémoïsé (
 
 Avertissement Vite : « Some chunks are larger than 500 kB after minification ». Pour mémoire, le même code
 sans compiler (import du jour 2) faisait 617,16 kB : le compiler ajoute environ 5 kB.
+
+### Étape 4 : build après découpage (`lazy` + `Suspense` + `ErrorBoundary`)
+
+| Fichier | Avant | Après | gzip après |
+|---|---|---|---|
+| `index-*.js` (principal) | 622,52 kB | **206,91 kB** | 66,03 kB |
+| `StatsView-*.js` (recharts inclus) | | 417,56 kB | 119,07 kB |
+| `DebugView-*.js` | | 1,01 kB | 0,51 kB |
+
+Plus d'avertissement « larger than 500 kB » (StatsView fait 417,56 kB). Le principal passe à 205,23 kB
+après l'étape 2 seule ; `react-error-boundary` ajoute 1,7 kB.
