@@ -250,3 +250,14 @@ sans compiler (import du jour 2) faisait 617,16 kB : le compiler ajoute environ 
 
 Plus d'avertissement « larger than 500 kB » (StatsView fait 417,56 kB). Le principal passe à 205,23 kB
 après l'étape 2 seule ; `react-error-boundary` ajoute 1,7 kB.
+
+### Étape 5 : réseau (build de production, script `network-tp6.mjs`)
+
+| Moment | Fichiers `*View-*.js` demandés |
+|---|---|
+| Chargement de la page | aucun |
+| Premier clic sur Statistiques | `StatsView-Dr8ZOm21.js` |
+| Retour Supervision puis second clic | aucun de plus (module en cache) |
+
+Sous « Slow 4G » émulé par CDP (latence 562,5 ms, 1,4 Mbit/s) : fallback « Chargement de la vue... »
+visible, vue affichée 1 350 ms après le clic.
