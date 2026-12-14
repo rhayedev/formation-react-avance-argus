@@ -1,16 +1,16 @@
 import { memo } from "react";
-import { useGameSession } from "../context/useGameSession";
 import { estimateCompletion } from "../lib/estimateCompletion";
 import type { Room } from "../types";
 
 interface RoomCardProps {
   room: Room;
+  isSelected: boolean;
+  onSelect: (roomId: string) => void;
 }
 
-// TP5 : mémoïsé. Tant que la carte lit le contexte, memo ne suffit pas (voir MESURES.md).
-export const RoomCard = memo(function RoomCard({ room }: RoomCardProps) {
-  const { selectedRoomId, selectRoom } = useGameSession();
-  const isSelected = room.id === selectedRoomId;
+// Composant pur (TP5) : ne lit plus le contexte, tout arrive en props, donc memo est efficace
+// tant que `room` et `onSelect` gardent la même référence.
+export const RoomCard = memo(function RoomCard({ room, isSelected, onSelect }: RoomCardProps) {
   const estimatedMinutes = estimateCompletion(room.puzzles);
 
   // Sert à observer les re-renders dans la console avant même d'ouvrir le Profiler.
@@ -20,7 +20,7 @@ export const RoomCard = memo(function RoomCard({ room }: RoomCardProps) {
     <button
       type="button"
       className={`room-card ${isSelected ? "room-card--selected" : ""}`}
-      onClick={() => selectRoom(room.id)}
+      onClick={() => onSelect(room.id)}
     >
       <h3>{room.name}</h3>
       <p>{room.puzzles.length} énigme(s)</p>

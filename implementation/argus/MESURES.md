@@ -150,3 +150,22 @@ provider est un nouvel objet à chaque rendu d'`App` ; `memo` ne protège pas d'
 
 Chronologie : montage `RoomCard x5`, puis `RoomCard x1` à chacun des 6 ticks. Les compteurs par carte
 dépendent du tirage aléatoire du simulateur (une carte touchée 3 fois monte à 4).
+
+### Palier 1, étape 3 : `RoomCard` pur (`isSelected`, `onSelect` en props), `RoomList` lit le contexte
+
+| Mesure | TP4 | Étape 2 | Étape 3 |
+|---|---|---|---|
+| `RoomCard` en 10 s | 35 | 11 | **11** |
+| `RoomCard` 10 s après sélection | 40 | 12 | **8** (1 au clic + 7 ticks) |
+
+Contrôle « une carte ne se rend que quand sa salle reçoit un événement » (run séparé de 10 s) :
+
+| Salle | Rendus | Événements affichés sur la carte |
+|---|---|---|
+| Le Tombeau Maudit | 3 | 2 |
+| Le Vaisseau Fantôme | 2 | 1 |
+| Le Laboratoire Interdit | 3 | 2 |
+| La Bibliothèque Hantée | 1 | 0 |
+| Le Manoir des Secrets | 2 | 1 |
+
+Rendus = 1 (montage) + événements reçus, pour chaque carte.
