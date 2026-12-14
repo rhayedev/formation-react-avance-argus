@@ -227,3 +227,15 @@ Ce que le compiler a remplacé : les 5 mémoïsations manuelles (`value` du cont
 `solve`, tableau d'événements, `handleHintSubmit`). Ce qui reste utile à la main : `React.memo` sur
 l'élément de liste `RoomCard`. Sans lui, le calcul coûteux reste mémoïsé (5 appels) mais la fonction
 `RoomCard` tourne pour toutes les cartes à chaque tick (35 rendus), comme l'annonce le cours §2.1.
+
+## TP6 : code splitting
+
+### Étape 1 : build avant découpage (React Compiler actif depuis le TP5)
+
+| Fichier | Taille | gzip |
+|---|---|---|
+| `index-*.js` | **622,50 kB** | 183,56 kB |
+| `index-*.css` | 4,31 kB | 1,29 kB |
+
+Avertissement Vite : « Some chunks are larger than 500 kB after minification ». Pour mémoire, le même code
+sans compiler (import du jour 2) faisait 617,16 kB : le compiler ajoute environ 5 kB.
