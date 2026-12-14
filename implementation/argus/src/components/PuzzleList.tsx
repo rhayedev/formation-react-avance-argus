@@ -6,6 +6,7 @@ interface PuzzleListProps {
 }
 
 export function PuzzleList({ puzzles, onSolve }: PuzzleListProps) {
+  console.count("Render PuzzleList");
 
   return (
     <ul className="puzzle-list">

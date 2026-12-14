@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useCountdown } from "../hooks/useCountdown";
 import { usePuzzles } from "../hooks/usePuzzles";
-import type { Room } from "../types";
+import type { GameEvent, Room } from "../types";
 import { EventFeed } from "./EventFeed";
 import { HintForm } from "./HintForm";
 import { ProgressBar } from "./ProgressBar";
@@ -17,10 +17,13 @@ export function RoomDetail({ room }: RoomDetailProps) {
     console.log(`Temps écoulé pour ${room.name}`);
   });
   const { puzzles, solve, progress } = usePuzzles(room.puzzles);
-  const [events, setEvents] = useState(room.events);
+  // Les événements capteurs arrivent en direct par room.events (simulateur) ;
+  // les indices envoyés depuis le poste restent locaux à la salle ouverte.
+  const [hints, setHints] = useState<GameEvent[]>([]);
+  const events = [...room.events, ...hints].sort((a, b) => a.timestamp - b.timestamp);
 
   function handleHintSubmit(message: string) {
-    setEvents((prev) => [
+    setHints((prev) => [
       ...prev,
       { id: crypto.randomUUID(), message: `Indice : ${message}`, timestamp: Date.now() },
     ]);

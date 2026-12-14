@@ -8,6 +8,8 @@ interface EventFeedProps {
 export function EventFeed({ events }: EventFeedProps) {
   const endRef = useRef<HTMLDivElement>(null);
 
+  console.count("Render EventFeed");
+
   // À chaque nouvel événement (et au montage), on amène la sentinelle en vue.
   // block "nearest" : défile seulement le conteneur du fil, sans faire sauter la page
   // (le défaut "start" alignerait la sentinelle en haut de la fenêtre).
