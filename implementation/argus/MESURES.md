@@ -87,3 +87,16 @@ seules 2 cartes changent d'apparence (l'ancienne et la nouvelle sélection).
 Non exécutable (option de l'extension). Équivalent tiré du même relevé : à chaque tick, toute la colonne
 de cartes « clignoterait » (20 cadres sur 20 avec `?rooms=20`) ; salle ouverte, tout le panneau de détail
 clignoterait chaque seconde.
+
+### Étape 8 : Chrome Performance, CPU 4x, `/?rooms=20`, 10 s (build de production)
+
+Ralentissement par CDP `Emulation.setCPUThrottlingRate { rate: 4 }`, tâches longues relevées par
+`PerformanceObserver({ type: "longtask" })`.
+
+| CPU | Tâches longues (> 50 ms) en 10 s | Durées | Total |
+|---|---|---|---|
+| 4x | **7** (montage + 6 ticks) | 78, 66, 61, 61, 63, 61, … ms | 451 ms |
+| 1x (machine de développement) | 0 | | 0 |
+
+Chaque tick du simulateur produit une tâche longue en CPU 4x : la page ne répond plus aux clics pendant
+environ 60 ms toutes les 1,5 s.
