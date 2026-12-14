@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import "./App.css";
-import { fetchRooms } from "./api/rooms";
+import { roomsQueryOptions } from "./api/rooms";
 import { Console } from "./components/Console";
 import { GameSessionProvider } from "./context/GameSessionProvider";
 
 function App() {
   // Les salles sont du state serveur : plus de useState ni de simulateur côté client.
-  const roomsQuery = useQuery({ queryKey: ["rooms"], queryFn: fetchRooms });
+  // Rafraîchies toutes les 3 s par TanStack Query (refetchInterval), sans setInterval.
+  const roomsQuery = useQuery(roomsQueryOptions);
 
   return (
     <GameSessionProvider>

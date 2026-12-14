@@ -299,3 +299,18 @@ Le fallback « Chargement de la vue... » apparaît dans les 4 cas : même modul
 `lazy` appelle `import()` qui rend une promesse non résolue au premier rendu, React suspend et garde le
 fallback environ 300 ms (délai minimal d'affichage d'un fallback dans React 19). Pour l'éviter, il
 faudrait changer d'onglet dans une transition (`startTransition`), hors du périmètre du TP.
+
+## TP8 : polling de la liste (`refetchInterval: 3000`)
+
+Build de production, API mock servie par `vite preview` (5 salles), `/api/_reset` avant chaque run,
+13 s après `page.goto`. React Compiler actif (laissé depuis le TP5).
+
+| Variante | Run 1 | Run 2 | Run 3 | `estimateCompletion` |
+|---|---|---|---|---|
+| `RoomCard` avec `React.memo` | 11 (3, 2, 3, 1, 2) | 11 (3, 1, 2, 4, 1) | 12 (3, 3, 1, 3, 2) | 5 |
+| `RoomCard` **sans** `React.memo` (contrôle, non committé) | 20 (4 par carte) | 20 | 20 | 5 |
+
+Lecture : 1 rendu initial + 3 rafraîchissements dans la fenêtre. Grâce au partage structurel, une salle
+inchangée garde la même référence d'objet entre deux réponses : `memo` saute son rendu. Sans `memo`,
+toutes les cartes se rendent à chaque rafraîchissement ; le compiler garde quand même
+`estimateCompletion` à 5 appels.
