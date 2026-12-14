@@ -121,7 +121,7 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 
 **Intention.** Faire sentir les limites de l'approche naïve, sans la caricaturer.
 
-**À dire.** "Voici le code que tout le monde a écrit. Un `useState` pour les données, un `useState` pour le chargement, un `useEffect` avec un `fetch`. Ça marche pour un cas isolé. Regardons ce qui manque. Un : deux composants qui montent cette requête la déclenchent deux fois, rien ne partage. Deux : rien ne revalide une donnée devenue obsolète. Trois : chargement, erreur, nouvelles tentatives, annulation, tout est à réécrire à chaque appel. Et il y a un défaut qu'on a vu hier à la lecture : sans gestion d'erreur, une réponse 500 est silencieusement traitée comme si elle était réussie. Ce code ne gère ni l'erreur, ni l'annulation, ni le partage."
+**À dire.** "Voici le code que tout le monde a écrit. Un `useState` pour les données, un `useState` pour le chargement, un `useEffect` avec un `fetch`. Ça marche pour un cas isolé. Regardons ce qui manque. Un : deux composants qui montent cette requête la déclenchent deux fois, rien ne partage. Deux : rien ne revalide une donnée devenue obsolète. Trois : chargement, erreur, nouvelles tentatives, annulation, tout est à réécrire à chaque appel. Et il y a un défaut dont on a parlé au jour 1 : sans gestion d'erreur, une réponse 500 est silencieusement traitée comme si elle était réussie. Ce code ne gère ni l'erreur, ni l'annulation, ni le partage."
 
 **Montrer.** Le code de la slide. Pointer deux défauts précis : pas de `catch`, pas de test `res.ok`. Renvoyer au §1.5 du jour 1 (promesses, `res.ok`, effet qui ne peut pas être `async`). C'est le moment où la section ajoutée aujourd'hui sur les promesses prend son sens.
 
@@ -199,7 +199,7 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 
 ### Slide 14, `useMutation` : modifier des données (3 min)
 
-**À dire.** "`mutationFn` envoie l'écriture, `mutate` la déclenche. `onSuccess` invalide les requêtes concernées. Un détail utile : retourner la promesse d'invalidation garde la mutation en état 'en cours' jusqu'à ce que le rafraîchissement soit terminé. Le bouton d'envoi reste donc désactivé tant que l'écran n'est pas à jour. Le starter fournit une API mock : `POST /api/rooms/:id/hints`."
+**À dire.** "`mutationFn` envoie l'écriture, `mutate` la déclenche. `onSuccess` invalide les requêtes concernées. Un détail utile : retourner la promesse d'invalidation garde la mutation en état 'en cours' jusqu'à ce que le rafraîchissement soit terminé. La mutation reste donc en état `isPending` tant que l'écran n'est pas à jour. Le starter fournit une API mock : `POST /api/rooms/:id/hints`."
 
 **Montrer.** Le hook `useSendHintMutation` de la slide. Insister sur `return queryClient.invalidateQueries(...)` : c'est volontaire.
 
@@ -347,7 +347,7 @@ Poser ces quatre questions, une à la fois :
 1. "Qu'est-ce qui a **disparu** de votre code ?" (Le simulateur, le `useState` des salles, `usePuzzles`, les `console.log`.) Compter ensemble les lignes supprimées contre les lignes ajoutées : la plupart du temps, il y en a moins qu'avant.
 2. "Qu'est-ce que TanStack Query **ne** remplace **pas** ?" (`GameSessionContext` : la salle sélectionnée est du state client.)
 3. "Quand n'utiliseriez-vous **pas** la mise à jour optimiste ?" (Échec fréquent, effet externe irréversible : paiement, envoi d'un message.)
-4. "Quel chiffre retenez-vous ?" (11 à 12 rendus contre 20, ou 3 puis 4 tests verts.)
+4. "Quel chiffre retenez-vous ?" (11 à 12 rendus contre 20, ou les 4 tests verts.)
 
 Si le temps manque, garder uniquement les questions 2 et 3, qui sont les deux idées structurantes. Les deux autres peuvent se poser pendant la revue de code de 15h30.
 
