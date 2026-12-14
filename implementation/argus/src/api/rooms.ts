@@ -27,3 +27,19 @@ export const roomsQueryOptions = queryOptions({
   queryFn: fetchRooms,
   refetchInterval: 3000,
 });
+
+export function fetchRoom(roomId: string): Promise<Room> {
+  return request<Room>(`/api/rooms/${encodeURIComponent(roomId)}`);
+}
+
+/**
+ * Détail d'une salle. La clé commence par "rooms" : invalider ["rooms"] invalide aussi les détails.
+ * Rafraîchi comme la liste, pour que le fil d'événements suive les capteurs.
+ */
+export function roomQueryOptions(roomId: string) {
+  return queryOptions({
+    queryKey: ["rooms", roomId],
+    queryFn: () => fetchRoom(roomId),
+    refetchInterval: 3000,
+  });
+}

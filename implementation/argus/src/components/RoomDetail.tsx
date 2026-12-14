@@ -1,42 +1,32 @@
-import { useState } from "react";
-import { useCountdown } from "../hooks/useCountdown";
-import { usePuzzles } from "../hooks/usePuzzles";
-import type { GameEvent, Room } from "../types";
-import { EventFeed } from "./EventFeed";
-import { HintForm } from "./HintForm";
-import { ProgressBar } from "./ProgressBar";
-import { PuzzleList } from "./PuzzleList";
-import { RoomHeader } from "./RoomHeader";
+import { useQuery } from "@tanstack/react-query";
+import { roomQueryOptions } from "../api/rooms";
+import { RoomPanel } from "./RoomPanel";
 
 interface RoomDetailProps {
-  room: Room;
+  roomId: string;
 }
 
-export function RoomDetail({ room }: RoomDetailProps) {
-  const secondsLeft = useCountdown(room.durationSeconds, () => {
-    console.log(`Temps écoulé pour ${room.name}`);
-  });
-  const { puzzles, solve, progress } = usePuzzles(room.puzzles);
-  // Les événements capteurs arrivent en direct par room.events (simulateur) ;
-  // les indices envoyés depuis le poste restent locaux à la salle ouverte.
-  const [hints, setHints] = useState<GameEvent[]>([]);
-  // TP5 palier 3 : useMemo et useCallback retirés, le compiler les remplace.
-  const events = [...room.events, ...hints].sort((a, b) => a.timestamp - b.timestamp);
+// Chargement et erreur ici ; l'affichage (et ses hooks, dont useCountdown) dans RoomPanel,
+// qui reçoit une salle garantie présente : le minuteur démarre à la bonne valeur.
+export function RoomDetail({ roomId }: RoomDetailProps) {
+  const { data: room, isPending, isError, refetch } = useQuery(roomQueryOptions(roomId));
 
-  function handleHintSubmit(message: string) {
-    setHints((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), message: `Indice : ${message}`, timestamp: Date.now() },
-    ]);
+  if (isPending) {
+    return (
+      <section className="room-detail">
+        <p role="status">Chargement de la salle…</p>
+      </section>
+    );
   }
-
-  return (
-    <section className="room-detail">
-      <RoomHeader name={room.name} remainingSeconds={secondsLeft} />
-      <ProgressBar value={progress} />
-      <PuzzleList puzzles={puzzles} onSolve={solve} />
-      <EventFeed events={events} />
-      <HintForm onSubmit={handleHintSubmit} />
-    </section>
-  );
+  if (isError) {
+    return (
+      <section className="room-detail" role="alert">
+        <p>Impossible de charger cette salle.</p>
+        <button type="button" onClick={() => refetch()}>
+          Réessayer
+        </button>
+      </section>
+    );
+  }
+  return <RoomPanel room={room} />;
 }

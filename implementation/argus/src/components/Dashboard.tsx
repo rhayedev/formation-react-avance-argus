@@ -9,13 +9,13 @@ interface DashboardProps {
 
 export function Dashboard({ rooms }: DashboardProps) {
   const { selectedRoomId } = useGameSession();
-  const selectedRoom = rooms.find((room) => room.id === selectedRoomId) ?? null;
 
   return (
     <div className="console">
       <Sidebar rooms={rooms} />
-      {selectedRoom ? (
-        <RoomDetail key={selectedRoom.id} room={selectedRoom} />
+      {selectedRoomId ? (
+        // key : changer de salle remonte le détail (minuteur remis à zéro).
+        <RoomDetail key={selectedRoomId} roomId={selectedRoomId} />
       ) : (
         <p className="console__placeholder">Sélectionnez une salle pour afficher son détail.</p>
       )}
