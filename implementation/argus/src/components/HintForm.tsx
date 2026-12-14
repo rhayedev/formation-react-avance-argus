@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
 interface HintFormProps {
   onSubmit: (message: string) => void;
 }
 
-export function HintForm({ onSubmit }: HintFormProps) {
+export const HintForm = memo(function HintForm({ onSubmit }: HintFormProps) {
   const [message, setMessage] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -30,4 +30,4 @@ export function HintForm({ onSubmit }: HintFormProps) {
       <button type="submit">Envoyer</button>
     </form>
   );
-}
+});

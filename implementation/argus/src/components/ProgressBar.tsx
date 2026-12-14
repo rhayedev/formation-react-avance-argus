@@ -1,8 +1,10 @@
+import { memo } from "react";
+
 interface ProgressBarProps {
   value: number;
 }
 
-export function ProgressBar({ value }: ProgressBarProps) {
+export const ProgressBar = memo(function ProgressBar({ value }: ProgressBarProps) {
   const percent = Math.round(value * 100);
 
   return (
@@ -11,4 +13,4 @@ export function ProgressBar({ value }: ProgressBarProps) {
       <span className="progress-bar__label">{percent}%</span>
     </div>
   );
-}
+});

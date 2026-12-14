@@ -181,3 +181,20 @@ Rendus = 1 (montage) + événements reçus, pour chaque carte.
 Dépendance `room.puzzles` et non `room` : le simulateur recrée l'objet `room` à chaque événement mais
 garde le même tableau `puzzles`. Avec `[room]`, le calcul serait refait à chaque événement de la salle
 (11 au lieu de 5).
+
+### Palier 2, étape 5 : panneau de détail
+
+`memo` sur `EventFeed`, `PuzzleList`, `ProgressBar`, `HintForm` ; `useCallback` sur `solve` (`usePuzzles`)
+et `handleHintSubmit` ; `useMemo` sur le tableau d'événements fusionné (`room.events` + indices).
+
+| Mesure, 10 s après sélection | TP4 | Étape 4 | Étape 5 |
+|---|---|---|---|
+| `Render EventFeed` | 17 | 18 | **2** (montage + 1 événement reçu par la salle ouverte) |
+| `Render PuzzleList` | 17 | 18 | **1** (montage) |
+| `RoomCard` | 40 | 8 | 8 |
+| `estimateCompletion` | 40 | 0 | 0 |
+
+Relevé des commits (serveur de dev) : chaque seconde, seuls `RoomDetail [hooks: 0]` et
+`RoomHeader [props: remainingSeconds]` se rendent. À un tick, `RoomDetail` et `RoomHeader` se rendent
+aussi (parent rendu), les quatre enfants mémoïsés sautent leur rendu.
+Contrôle fonctionnel du jour 1 rejoué : OK (minuteur, focus, progression, indices, défilement).

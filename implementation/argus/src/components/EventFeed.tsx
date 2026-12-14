@@ -1,11 +1,11 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import type { GameEvent } from "../types";
 
 interface EventFeedProps {
   events: GameEvent[];
 }
 
-export function EventFeed({ events }: EventFeedProps) {
+export const EventFeed = memo(function EventFeed({ events }: EventFeedProps) {
   const endRef = useRef<HTMLDivElement>(null);
 
   console.count("Render EventFeed");
@@ -33,4 +33,4 @@ export function EventFeed({ events }: EventFeedProps) {
       <div ref={endRef} aria-hidden="true" />
     </div>
   );
-}
+});

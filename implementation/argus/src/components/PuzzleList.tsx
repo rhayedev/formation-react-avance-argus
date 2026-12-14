@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { Puzzle } from "../types";
 
 interface PuzzleListProps {
@@ -5,7 +6,7 @@ interface PuzzleListProps {
   onSolve: (id: string) => void;
 }
 
-export function PuzzleList({ puzzles, onSolve }: PuzzleListProps) {
+export const PuzzleList = memo(function PuzzleList({ puzzles, onSolve }: PuzzleListProps) {
   console.count("Render PuzzleList");
 
   return (
@@ -26,4 +27,4 @@ export function PuzzleList({ puzzles, onSolve }: PuzzleListProps) {
       ))}
     </ul>
   );
-}
+});

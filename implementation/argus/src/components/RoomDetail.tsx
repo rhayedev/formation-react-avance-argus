@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useCountdown } from "../hooks/useCountdown";
 import { usePuzzles } from "../hooks/usePuzzles";
 import type { GameEvent, Room } from "../types";
@@ -20,14 +20,18 @@ export function RoomDetail({ room }: RoomDetailProps) {
   // Les événements capteurs arrivent en direct par room.events (simulateur) ;
   // les indices envoyés depuis le poste restent locaux à la salle ouverte.
   const [hints, setHints] = useState<GameEvent[]>([]);
-  const events = [...room.events, ...hints].sort((a, b) => a.timestamp - b.timestamp);
+  // Tableau et callback stables entre deux secondes du minuteur (EventFeed et HintForm sont memo).
+  const events = useMemo(
+    () => [...room.events, ...hints].sort((a, b) => a.timestamp - b.timestamp),
+    [room.events, hints],
+  );
 
-  function handleHintSubmit(message: string) {
+  const handleHintSubmit = useCallback((message: string) => {
     setHints((prev) => [
       ...prev,
       { id: crypto.randomUUID(), message: `Indice : ${message}`, timestamp: Date.now() },
     ]);
-  }
+  }, []);
 
   return (
     <section className="room-detail">
