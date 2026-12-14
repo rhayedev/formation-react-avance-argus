@@ -67,3 +67,17 @@ RoomCard x4      [contexte lu ; parent rendu]                 <- aucune prop cha
 Carte sans événement : raison = **parent rendu** (`RoomList`) **et contexte changé** (`value` du provider
 recréée parce que `App` se rend à chaque tick). Composant le plus coûteux du commit : `RoomCard`
 (il appelle `estimateCompletion`, voir étape 9).
+
+#### Étape 6 : salle sélectionnée, commit d'une seconde du minuteur
+
+```
+RoomDetail   [hooks: 0]                               <- useCountdown (setSecondsLeft)
+RoomHeader   [props: remainingSeconds ; parent rendu] <- seul rendu légitime
+ProgressBar  [parent rendu]                           <- value identique
+PuzzleList   [props: onSolve ; parent rendu]          <- `solve` recréée à chaque rendu de usePuzzles
+EventFeed    [props: events ; parent rendu]           <- tableau fusionné recréé (mon RoomDetail)
+HintForm     [props: onSubmit ; parent rendu]         <- `handleHintSubmit` recréée
+```
+
+Au clic de sélection, les 5 `RoomCard` se rendent aussi (`contexte lu ; parent rendu`), alors que
+seules 2 cartes changent d'apparence (l'ancienne et la nouvelle sélection).
