@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface HintFormProps {
   onSubmit: (message: string) => void;
@@ -6,6 +6,12 @@ interface HintFormProps {
 
 export function HintForm({ onSubmit }: HintFormProps) {
   const [message, setMessage] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Le champ est prêt à recevoir un indice dès que le formulaire apparaît.
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     setMessage(e.target.value);
@@ -20,7 +26,7 @@ export function HintForm({ onSubmit }: HintFormProps) {
 
   return (
     <form className="hint-form" onSubmit={handleSubmit}>
-      <input value={message} onChange={handleChange} placeholder="Envoyer un indice..." />
+      <input ref={inputRef} value={message} onChange={handleChange} placeholder="Envoyer un indice..." />
       <button type="submit">Envoyer</button>
     </form>
   );
