@@ -330,3 +330,18 @@ identiques.
 Dans les trois cas, aucun écran « Chargement de la salle… » au retour : `gcTime` (5 min) garde le
 cache, `staleTime` ne décide que de la requête en arrière-plan. Premier affichage d'une salle :
 820 à 870 ms de chargement (latence de l'API mock), inchangé par `staleTime`.
+
+## TP8 bonus 19 : préchargement du détail au survol (`prefetchQuery`)
+
+Même scénario que le bonus 18 (`staleTime` 3 s), avec ou sans survol de 400 ms avant chaque clic.
+Premier affichage de chaque salle :
+
+| Variante | A (1re visite) | B (1re visite) | Requêtes de détail |
+|---|---|---|---|
+| clic direct (run 1 / run 2) | chargement 387 / 846 ms | chargement 839 / 840 ms | 3 / 3 |
+| survol 400 ms puis clic (run 1 / run 2) | **immédiat** 82 / 81 ms | chargement 226 / 302 ms | 4 / 3 |
+
+Le survol de 400 ms couvre une réponse de l'API mock sur deux (latence 300 à 700 ms) ; le reste
+du chargement est raccourci d'autant. Un clic direct survole aussi la carte, mais trop tard pour
+gagner quoi que ce soit. Polling vérifié après l'ajout de `onPrefetch` : 11 et 11 rendus de cartes
+en 13 s, le `memo` tient (la fonction de préchargement est stable).
