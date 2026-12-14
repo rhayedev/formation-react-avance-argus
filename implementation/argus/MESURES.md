@@ -198,3 +198,17 @@ Relevé des commits (serveur de dev) : chaque seconde, seuls `RoomDetail [hooks:
 `RoomHeader [props: remainingSeconds]` se rendent. À un tick, `RoomDetail` et `RoomHeader` se rendent
 aussi (parent rendu), les quatre enfants mémoïsés sautent leur rendu.
 Contrôle fonctionnel du jour 1 rejoué : OK (minuteur, focus, progression, indices, défilement).
+
+### Palier 3, étape 6 : React Compiler activé (mémoïsation manuelle conservée)
+
+Code de la fiche recopié tel quel dans `vite.config.ts` : il compile (`reactCompilerPreset` est bien
+exporté par `@vitejs/plugin-react` 6.0.5) et le bundle contient le cache du compiler
+(`react.memo_cache_sentinel`).
+
+| Mesure | Étape 5 | Étape 6 |
+|---|---|---|
+| `RoomCard` en 10 s | 11 | 11 |
+| `estimateCompletion` en 10 s | 5 | 5 |
+| `EventFeed` / `PuzzleList` 10 s après sélection | 2 / 1 | 1 / 1 |
+
+(`EventFeed` 1 ou 2 selon que le simulateur touche ou non la salle ouverte pendant la fenêtre.)

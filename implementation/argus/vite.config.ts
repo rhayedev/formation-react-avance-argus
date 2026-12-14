@@ -1,11 +1,8 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
 
-// https://vite.dev/config/
+// TP5 palier 3 : React Compiler activé (mémoïsation automatique à la compilation).
 export default defineConfig({
-  // Le React Compiler est volontairement DÉSACTIVÉ pour le TP5 (voir la fiche de cours
-  // jour 2, §2.2). Les dépendances nécessaires (babel-plugin-react-compiler,
-  // @rolldown/plugin-babel) sont déjà installées : la fiche de TP indique comment
-  // l'activer à la fin du TP5.
-  plugins: [react()],
-})
+  plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
+});
