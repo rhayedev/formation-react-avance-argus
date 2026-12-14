@@ -1,0 +1,28 @@
+import type { Puzzle } from "../types";
+
+interface PuzzleListProps {
+  puzzles: Puzzle[];
+  onSolve: (id: string) => void;
+}
+
+export function PuzzleList({ puzzles, onSolve }: PuzzleListProps) {
+
+  return (
+    <ul className="puzzle-list">
+      {puzzles.map((puzzle) => (
+        <li key={puzzle.id} className="puzzle-list__item">
+          <span>{puzzle.label}</span>
+          {puzzle.status === "solved" ? (
+            <span className="puzzle-list__solved" aria-label="Résolue">
+              ✅
+            </span>
+          ) : (
+            <button type="button" onClick={() => onSolve(puzzle.id)}>
+              Marquer résolue
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
