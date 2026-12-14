@@ -123,3 +123,19 @@ chacun en CPU 4x, appelés depuis le corps de `RoomCard`.
 | Calcul coûteux refait pour chaque carte à chaque tick | `console.count` : 140 `estimateCompletion` en 10 s ; Bottom-Up CPU 4x : 416 ms de temps propre, 7 tâches longues de 61 à 78 ms | `estimateCompletion(room.puzzles)` appelé dans le corps de `RoomCard` à chaque rendu | `useMemo(() => estimateCompletion(room.puzzles), [room.puzzles])` |
 | Le panneau de détail se rend entièrement chaque seconde | `console.count` : 17 `EventFeed` et 17 `PuzzleList` en 10 s ; relevé : `ProgressBar [parent rendu]`, `PuzzleList [props: onSolve]`, `HintForm [props: onSubmit]`, `EventFeed [props: events]` | `useCountdown` met à jour le state de `RoomDetail` chaque seconde ; callbacks et tableau d'événements recréés | `React.memo` sur les enfants, `useCallback` sur `solve` et `handleHintSubmit`, `useMemo` sur le tableau d'événements ; ou isoler le minuteur dans `RoomHeader` |
 | Changer de salle fait rendre toutes les cartes | relevé : 5 `RoomCard [contexte lu]` au clic | chaque carte lit `selectedRoomId` | carte pure avec `isSelected` en prop : seules 2 cartes changent |
+
+## TP5 : mémoïsation (compiler désactivé)
+
+Même protocole ; scénario standard : 5 salles, 10 s, puis clic sur « Le Tombeau Maudit » et 10 s.
+Référence TP4 : `RoomCard` 7, 7, 7, 7, 7 (35) ; `estimateCompletion` 35 ; après sélection `RoomCard` 40,
+`estimateCompletion` 40, `EventFeed` 17, `PuzzleList` 17.
+
+### Palier 1, étape 1 : `React.memo` sur `RoomCard`
+
+| Mesure | TP4 | Après étape 1 |
+|---|---|---|
+| `RoomCard` en 10 s | 7, 7, 7, 7, 7 (35) | 7, 7, 7, 7, 7 (35) |
+| `RoomCard` 10 s après sélection | 40 | 40 |
+
+Aucun gain. Raison (relevé des commits de l'étape 5 du TP4) : la carte lit le contexte et la `value` du
+provider est un nouvel objet à chaque rendu d'`App` ; `memo` ne protège pas d'un changement de contexte.
