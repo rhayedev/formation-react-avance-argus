@@ -197,7 +197,7 @@ Quelques cas fréquents au-delà des props simples :
 
 - **Children** : `children?: React.ReactNode` pour un composant qui enveloppe un contenu arbitraire (`?` si le composant reste utilisable sans rien à l'intérieur).
 - **Props optionnelles** : `?` après le nom de la prop (`remainingSeconds?: number`), à distinguer d'une prop requise. Une prop optionnelle doit avoir une valeur par défaut gérée dans le composant (déstructuration avec valeur par défaut, ou logique interne), pas laissée `undefined` en silence.
-- **Événements DOM** : TypeScript infère automatiquement le type d'un handler défini inline dans le JSX (`onChange={(e) => ...}`, `e` est déjà typé `React.ChangeEvent<HTMLInputElement>` sur un `<input>`). Une fois le handler extrait en fonction nommée à l'extérieur du JSX, le type doit être annoté explicitement : `function handleChange(e: React.ChangeEvent<HTMLInputElement>) { ... }`.
+- **Événements DOM** : TypeScript infère automatiquement le type d'un handler défini inline dans le JSX (`onChange={(e) => ...}`, `e` est déjà typé `React.ChangeEvent<HTMLInputElement>` sur un `<input>`). Une fois le handler extrait en fonction nommée à l'extérieur du JSX, le type doit être annoté explicitement : `function handleChange(e: React.ChangeEvent<HTMLInputElement>) { ... }`. Pour le handler de soumission d'un formulaire, le type est `React.SubmitEvent<HTMLFormElement>` : `React.FormEvent` est marqué déprécié dans `@types/react` 19.2 (l'éditeur le barre), même s'il apparaît encore dans beaucoup de tutoriels et de code généré.
 
 Un point de convention à connaître : `React.FC<Props>` (ou `React.FunctionComponent`) reste visible dans du code existant. Il n'est plus déconseillé pour la raison historique (jusqu'aux types React 17, il autorisait `children` implicitement, ce n'est plus le cas depuis les types React 18), mais il reste moins pratique que l'alternative : plus verbeux, il gère mal les composants génériques et n'apporte rien que l'inférence ne fasse déjà. Le support de `defaultProps` sur les composants fonction a de plus été supprimé en React 19, remplacé par les valeurs par défaut de déstructuration. Typer directement les props en paramètre de la fonction, comme dans l'exemple ci-dessus, est la forme à privilégier.
 
@@ -300,7 +300,11 @@ function usePuzzles(initialPuzzles: Puzzle[]) {
     );
   };
 
-  const progress = puzzles.filter((p) => p.status === "solved").length / puzzles.length;
+  // Garde : sans énigme, 0 / 0 donnerait NaN.
+  const progress =
+    puzzles.length === 0
+      ? 0
+      : puzzles.filter((p) => p.status === "solved").length / puzzles.length;
 
   return { puzzles, solve, progress };
 }
@@ -384,14 +388,15 @@ function HintInput() {
 
 ### 5.3 Cas d'usage courants (focus, scroll, mesure, intégrations tierces)
 
-**Auto-scroll du flux d'événements**, sur le panneau d'indices/événements d'une salle Argus :
+**Auto-scroll du flux d'événements**, sur le fil d'événements d'une salle Argus :
 
 ```tsx
 function EventFeed({ events }: { events: GameEvent[] }) {
   const feedEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    feedEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    // block: "nearest" : on ne fait défiler que le conteneur, pas toute la page
+    feedEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [events.length]); // se redéclenche à chaque nouvel événement
 
   return (

@@ -16,7 +16,7 @@ export const HintForm = memo(function HintForm({ onSubmit }: HintFormProps) {
     setMessage(e.target.value);
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!message.trim()) return;
     onSubmit(message);

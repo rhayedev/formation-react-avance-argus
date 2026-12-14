@@ -57,7 +57,7 @@ Les deux composants sont entièrement typés, sans régression visuelle ou fonct
 ### En cas de blocage
 
 - Convention `interface` vs `type`, typage des children et des props optionnelles → fiche de cours, §2.4
-- Typage d'un event handler extrait du JSX → fiche de cours, §2.4 (paragraphe sur les événements DOM)
+- Typage d'un event handler extrait du JSX → fiche de cours, §2.4 (paragraphe sur les événements DOM). Pour le `onSubmit` d'un formulaire, utiliser `React.SubmitEvent<HTMLFormElement>` (`React.FormEvent` est déprécié).
 
 ---
 
@@ -119,7 +119,7 @@ Plus aucune prop liée à la session ne transite par un composant qui ne la cons
 
 ### Point de départ
 
-`EventFeed.tsx` affiche la liste des événements/indices d'une salle (celle du *Tombeau Maudit* contient déjà 12 événements et dépasse la hauteur de la zone), mais ne scrolle pas automatiquement vers le bas quand un nouvel événement arrive. Pour en provoquer un, envoyer un indice : il s'ajoute à la liste. `HintForm.tsx` ne prend pas le focus automatiquement à l'ouverture du panneau d'indices.
+`EventFeed.tsx` affiche la liste des événements/indices d'une salle (celle du *Tombeau Maudit* contient déjà 12 événements et dépasse la hauteur de la zone), mais ne scrolle pas automatiquement vers le bas quand un nouvel événement arrive. Pour en provoquer un, envoyer un indice : il s'ajoute à la liste. `HintForm.tsx` ne prend pas le focus automatiquement : il est monté en même temps que le détail de la salle, donc le focus doit lui être donné dès son montage.
 
 ### Consigne
 
@@ -128,7 +128,7 @@ Plus aucune prop liée à la session ne transite par un composant qui ne la cons
 
 ### Résultat attendu
 
-Le flux d'événements reste toujours visible en bas de liste sans action de l'utilisateur ; le champ de saisie d'indice est prêt à recevoir du texte dès l'ouverture du panneau, sans clic préalable.
+Le flux d'événements reste toujours visible en bas de liste sans action de l'utilisateur ; le champ de saisie d'indice est prêt à recevoir du texte dès l'affichage du détail d'une salle, sans clic préalable.
 
 ### En cas de blocage
 

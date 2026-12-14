@@ -192,7 +192,7 @@ function Counter() {
 
 ### Slide 10, TypeScript : typer les événements (5 min)
 
-**À dire.** "Chaque événement DOM a un type générique qui dépend de l'élément. Pour un champ de saisie, c'est `React.ChangeEvent<HTMLInputElement>`, pour un formulaire `React.FormEvent<HTMLFormElement>`. Si vous confondez les deux, TypeScript refuse `e.target.value` : et c'est une bonne chose, ça vous dit que ce que vous croyez manipuler n'est pas ce que vous manipulez. Astuce : quand le handler est écrit directement dans le JSX, TypeScript infère le type tout seul. Survolez `e` dans `onChange={(e) => ...}` pour voir le type, puis copiez-le pour typer une fonction extraite. Dernier point, qui n'est pas du typage : oubliez `e.preventDefault()` dans `handleSubmit` et la page se recharge à chaque envoi du formulaire."
+**À dire.** "Chaque événement DOM a un type générique qui dépend de l'élément. Pour un champ de saisie, c'est `React.ChangeEvent<HTMLInputElement>`, pour la soumission d'un formulaire `React.SubmitEvent<HTMLFormElement>` (`React.FormEvent` est déprécié depuis `@types/react` 19.2, l'éditeur le barre). Si vous confondez les deux, TypeScript refuse `e.target.value` : et c'est une bonne chose, ça vous dit que ce que vous croyez manipuler n'est pas ce que vous manipulez. Astuce : quand le handler est écrit directement dans le JSX, TypeScript infère le type tout seul. Survolez `e` dans `onChange={(e) => ...}` pour voir le type, puis copiez-le pour typer une fonction extraite. Dernier point, qui n'est pas du typage : oubliez `e.preventDefault()` dans `handleSubmit` et la page se recharge à chaque envoi du formulaire."
 
 **Montrer.** Dans l'éditeur, écrire `<input onChange={(e) => ...} />`, survoler `e`. Puis extraire le handler en fonction nommée et laisser TypeScript râler : c'est l'exacte erreur du TP1a (FAQ J1 Q11).
 
@@ -219,7 +219,7 @@ function Counter() {
 
 **Posture.** Circuler en commençant par Jordan (typage), puis Antoine, puis Julien. Ne jamais taper à leur place. Questions à poser plutôt que des solutions : "Qu'est-ce que TypeScript te dit exactement ?", "Sur quelle ligne ?", "Quel est le type de `e` quand tu survoles le handler inline ?"
 
-**Erreurs attendues** (corrigé J1) : `React.FC<HintFormProps>` par réflexe, oubli de `e.preventDefault()`, `React.FormEvent` au lieu de `React.ChangeEvent<HTMLInputElement>`.
+**Erreurs attendues** (corrigé J1) : `React.FC<HintFormProps>` par réflexe, oubli de `e.preventDefault()`, `React.FormEvent` (déprécié, texte barré) à la place de `React.SubmitEvent`, ou au lieu de `React.ChangeEvent<HTMLInputElement>`.
 
 **Défi bonus** pour qui termine tôt (Julien en général) : ajouter `onExpire?: () => void` à `RoomHeader` et faire en sorte que TypeScript refuse un appel avec un mauvais type ; ou taper `GameEvent` en union discriminée. Autre option : relire le fichier `types.ts` et repérer ce qu'on pourrait rendre plus strict.
 

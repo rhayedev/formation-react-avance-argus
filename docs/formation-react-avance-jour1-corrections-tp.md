@@ -36,13 +36,16 @@ interface RoomHeaderProps {
   remainingSeconds: number;
 }
 
-function RoomHeader({ name, remainingSeconds }: RoomHeaderProps) {
+export function RoomHeader({ name, remainingSeconds }: RoomHeaderProps) {
   const minutes = Math.floor(remainingSeconds / 60);
   const seconds = remainingSeconds % 60;
+
   return (
-    <header>
-      <h1>{name}</h1>
-      <span>{minutes}:{seconds.toString().padStart(2, "0")}</span>
+    <header className="room-header">
+      <h2>{name}</h2>
+      <span className="room-header__timer">
+        {minutes}:{seconds.toString().padStart(2, "0")}
+      </span>
     </header>
   );
 }
@@ -55,21 +58,22 @@ interface HintFormProps {
   onSubmit: (message: string) => void;
 }
 
-function HintForm({ onSubmit }: HintFormProps) {
+export function HintForm({ onSubmit }: HintFormProps) {
   const [message, setMessage] = useState("");
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     setMessage(e.target.value);
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!message.trim()) return;
     onSubmit(message);
     setMessage("");
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="hint-form" onSubmit={handleSubmit}>
       <input value={message} onChange={handleChange} placeholder="Envoyer un indice..." />
       <button type="submit">Envoyer</button>
     </form>
@@ -77,11 +81,14 @@ function HintForm({ onSubmit }: HintFormProps) {
 }
 ```
 
+**Point à connaître : `React.SubmitEvent`.** Avec `@types/react` 19.2 (version installée par le lockfile du starter), `React.FormEvent` est marqué **déprécié** : l'éditeur le barre. Le type à utiliser pour un `onSubmit` de formulaire est `React.SubmitEvent<HTMLFormElement>`. Un stagiaire qui écrit `FormEvent` par réflexe (ou copié d'un tutoriel ou d'une réponse d'IA) obtient donc un texte barré, sans erreur de compilation : bon prétexte pour rappeler qu'un avertissement de dépréciation se lit. La garde `if (!message.trim()) return;` vient du starter : elle doit rester (sans elle, on peut envoyer un indice vide).
+
 ### Erreurs fréquentes à surveiller
 
 - Utiliser `React.FC<HintFormProps>` par réflexe (habitude d'un projet précédent) : l'occasion de rappeler §2.4 de la fiche de cours plutôt que de simplement corriger.
 - Oublier `e.preventDefault()` dans `handleSubmit` : la page se recharge visuellement, symptôme facile à repérer en live.
-- Typer `handleChange` avec `React.FormEvent` au lieu de `React.ChangeEvent<HTMLInputElement>` : erreur de compilation sur `e.target.value`, bon prétexte pour rappeler la distinction entre les deux types d'événements.
+- Typer `handleChange` avec `React.FormEvent` au lieu de `React.ChangeEvent<HTMLInputElement>` : erreur de compilation sur `e.target.value`, bon prétexte pour rappeler la distinction entre les deux types d'événements. Même réflexe pour `handleSubmit` : `React.FormEvent` est déprécié, utiliser `React.SubmitEvent<HTMLFormElement>`.
+- Recopier la solution en supprimant la garde `if (!message.trim()) return;` du starter : régression fonctionnelle (envoi d'indices vides), à repérer à la relecture.
 
 ---
 
@@ -132,7 +139,11 @@ function usePuzzles(initialPuzzles: Puzzle[]) {
     );
   }
 
-  const progress = puzzles.filter((p) => p.status === "solved").length / puzzles.length;
+  // Garde : une salle sans énigme donnerait 0 / 0 = NaN.
+  const progress =
+    puzzles.length === 0
+      ? 0
+      : puzzles.filter((p) => p.status === "solved").length / puzzles.length;
 
   return { puzzles, solve, progress };
 }
@@ -239,13 +250,22 @@ function EventFeed({ events }: { events: GameEvent[] }) {
   const feedEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    feedEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    // block: "nearest" limite le défilement au conteneur : sans lui, la page entière peut défiler.
+    feedEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [events.length]);
 
   return (
     <div className="event-feed">
-      {events.map((e) => (
-        <EventRow key={e.id} event={e} />
+      {events.length === 0 && (
+        <p className="event-feed__empty">Aucun événement pour l'instant.</p>
+      )}
+      {events.map((event) => (
+        <div key={event.id} className="event-feed__row">
+          <span className="event-feed__time">
+            {new Date(event.timestamp).toLocaleTimeString()}
+          </span>
+          <span>{event.message}</span>
+        </div>
       ))}
       <div ref={feedEndRef} />
     </div>
@@ -272,4 +292,4 @@ function HintForm({ onSubmit }: HintFormProps) {
 
 - Dépendance `[events]` au lieu de `[events.length]` sur l'effet de scroll : fonctionne dans la majorité des cas mais redéclenche l'effet à chaque nouvelle référence de tableau, même sans changement de longueur (par exemple si `events` est recréé par un parent), l'occasion de relier à jour 1 §1.2.
 - Oublier que `scrollIntoView` doit être appelé sur l'élément sentinelle (`feedEndRef`), pas sur le conteneur de la liste lui-même : un stagiaire qui met la ref sur le `<div className="event-feed">` obtient un scroll vers le haut de la liste, pas vers le bas.
-- Mettre le focus dans un gestionnaire de clic plutôt que dans un `useEffect` au montage : fonctionne uniquement si le panneau est démonté/remonté à l'ouverture (à vérifier selon l'implémentation réelle du panneau dans le starter).
+- Mettre le focus dans un gestionnaire de clic plutôt que dans un `useEffect` au montage : ne se déclenche qu'au clic. Il n'y a pas de panneau à ouvrir dans le starter : `HintForm` est monté en même temps que `RoomDetail`, donc le focus au montage (`useEffect` avec `[]`) se produit à la sélection d'une salle.
