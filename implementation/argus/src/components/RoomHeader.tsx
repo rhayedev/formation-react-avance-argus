@@ -1,5 +1,9 @@
-// Typage volontairement absent : à corriger dans le TP1a.
-export function RoomHeader({ name, remainingSeconds }) {
+interface RoomHeaderProps {
+  name: string;
+  remainingSeconds: number;
+}
+
+export function RoomHeader({ name, remainingSeconds }: RoomHeaderProps) {
   const minutes = Math.floor(remainingSeconds / 60);
   const seconds = remainingSeconds % 60;
 
