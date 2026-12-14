@@ -113,3 +113,13 @@ Temps propre par fonction (hors `(idle)` et `(program)`) :
 
 `estimateCompletion` concentre l'essentiel du temps JavaScript : 140 appels en 10 s, environ 3 ms
 chacun en CPU 4x, appelés depuis le corps de `RoomCard`.
+
+### Étape 10 : tableau de diagnostic (livrable)
+
+| Problème observé | Preuve (outil et valeur mesurée) | Cause | Piste de correction pour le TP5 |
+|---|---|---|---|
+| Toutes les cartes se rendent à chaque événement capteur | `console.count` : 20 `RoomCard` par tick avec `?rooms=20` pour 1 salle modifiée (140 en 10 s) ; relevé des commits : 4 cartes sur 5 « parent rendu ; contexte lu », sans prop changée | `App` change `rooms` à chaque tick, `RoomList` re-rend toutes ses cartes ; en plus chaque carte lit le contexte | `React.memo` sur `RoomCard` |
+| La `value` du contexte change à chaque tick alors que la sélection ne change pas | relevé des commits : `GameSessionProvider [parent rendu]` à chaque tick, cartes « contexte lu » | objet littéral `value` recréé à chaque rendu du provider | `useMemo` sur `value` (+ `selectRoom` stable) ; mieux : `RoomCard` pur, `RoomList` lit le contexte |
+| Calcul coûteux refait pour chaque carte à chaque tick | `console.count` : 140 `estimateCompletion` en 10 s ; Bottom-Up CPU 4x : 416 ms de temps propre, 7 tâches longues de 61 à 78 ms | `estimateCompletion(room.puzzles)` appelé dans le corps de `RoomCard` à chaque rendu | `useMemo(() => estimateCompletion(room.puzzles), [room.puzzles])` |
+| Le panneau de détail se rend entièrement chaque seconde | `console.count` : 17 `EventFeed` et 17 `PuzzleList` en 10 s ; relevé : `ProgressBar [parent rendu]`, `PuzzleList [props: onSolve]`, `HintForm [props: onSubmit]`, `EventFeed [props: events]` | `useCountdown` met à jour le state de `RoomDetail` chaque seconde ; callbacks et tableau d'événements recréés | `React.memo` sur les enfants, `useCallback` sur `solve` et `handleHintSubmit`, `useMemo` sur le tableau d'événements ; ou isoler le minuteur dans `RoomHeader` |
+| Changer de salle fait rendre toutes les cartes | relevé : 5 `RoomCard [contexte lu]` au clic | chaque carte lit `selectedRoomId` | carte pure avec `isSelected` en prop : seules 2 cartes changent |
