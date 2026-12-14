@@ -26,3 +26,17 @@ La page affiche 20 cartes (5 salles de démo dupliquées `#6` à `#20`). Aucune 
 Chronologie brute (5 salles) : t = 41, 1563, 3058, 4559, 6058, 7558, 9059 ms, chaque fois `RoomCard x5`
 et `estimateCompletion x5`. Un tick = une salle reçoit un événement (simulateur), mais toutes les cartes
 se rendent.
+
+### Étape 3 : salle ouverte (5 salles, clic sur « Le Tombeau Maudit » à t = 10 s, puis 10 s d'observation)
+
+| Compteur | Rendus pendant les 10 s qui suivent le clic |
+|---|---|
+| `Render EventFeed` | **17** (1 montage + 1 par seconde du minuteur + 1 par tick du simulateur) |
+| `Render PuzzleList` | **17** |
+| `Render RoomCard` (chaque carte) | 8 (1 au changement de sélection + 7 ticks) |
+| `estimateCompletion` | 40 |
+
+`EventFeed` et `PuzzleList` se rendent à chaque seconde alors que ni les énigmes ni les événements ne
+changent pendant la plupart de ces secondes. Remarque : dans mon projet, `EventFeed` reçoit en plus un
+tableau `room.events + indices` recréé à chaque rendu (choix de fusion du jour 2), ce qui ne change rien
+au compte ici (il se rendait déjà à chaque seconde par son parent).
