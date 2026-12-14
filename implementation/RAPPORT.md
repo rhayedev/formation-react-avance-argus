@@ -150,7 +150,7 @@ Autres constats sur le starter du jour 2 :
   le TP6 ».
 - npm signale **2 vulnérabilités hautes** (vite 8.2.0 à 8.2.2, source-map-js) dans les dépendances de
   développement verrouillées par le lockfile. 0 en production (`npm audit --omit=dev`).
-- Le texte d'en-tête de `App.tsx` contient un tiret cadratin (« Poste de supervision — N salles »).
+- Le texte d'en-tête de `App.tsx` contient un tiret cadratin (entre « Poste de supervision » et « N salles », caractère U+2014).
 
 ## Jour 2 : bilan avant comparaison
 
@@ -446,3 +446,167 @@ Lu après le bilan : `docs/formation-react-avance-jour3-corrections-tp.md`.
   3 nouvelles tentatives par défaut, environ 10 s ; ajoutez `retry: false` le temps de l'essai ».
 
 Pas de bug réel dans mon code : rien à corriger.
+
+## Phase finale : comparaison avec `solutions/complete` et synthèse
+
+Lus en phase finale : `solutions/complete`, `docs/*faq-formateur.md`, `docs/*notes-intervenant.md` (jours 1 à 3).
+La solution complète a été copiée dans le scratchpad, installée par `npm ci` et vérifiée sur la même
+machine (macOS, Node 24.18.0, 11 cœurs).
+
+### Vérifications finales, mon projet et la solution
+
+| Contrôle | Annoncé (correction J3, notes J3, README) | `solutions/complete` | Mon projet |
+|---|---|---|---|
+| `npm run type-check` | aucune erreur | aucune erreur | aucune erreur |
+| `npm run lint` | 0 erreur, 1 avertissement | 0 erreur, 1 avertissement (`only-export-components`) | 0 erreur, 0 avertissement |
+| `npm run test:run` | 8 tests, 3 fichiers | 8 tests, 3 fichiers | 8 tests, 3 fichiers |
+| `npm run e2e` (parallèle, défaut) | 7 réussis | **6 réussis, 1 échec, 4 runs sur 4** | **6 réussis, 1 échec, 6 runs sur 6** |
+| `npm run e2e -- e2e/tp8.spec.ts` (commande de la fiche) | 4 réussis | **3 réussis, 1 échec, 2 runs sur 2** | 3 réussis, 1 échec |
+| e2e en série (`--workers=1`) | | 7/7 | 7/7 |
+| bundle principal | « autour de 202 kB » (notes J3) | **236,21 kB** (gzip 74,09) | **243,75 kB** (gzip 76,79) |
+| polling, 13 s, rendus `RoomCard` | 11 à 12 avec `memo`, 20 sans | 12, 11, 12 | 11, 11, 12 ; 20 sans `memo` |
+
+Le test qui échoue est le même partout : « un indice envoyé apparaît dans le fil d'événements ». La
+solution officielle échoue exactement comme mon projet : **le défaut est dans les tests, pas dans le
+code des stagiaires** (voir « Bugs des starters »).
+
+### Code final : écarts avec `solutions/complete`
+
+| Point | `solutions/complete` | Mon projet | Commentaire |
+|---|---|---|---|
+| React Compiler | absent (`vite.config.ts` sans Babel) | actif depuis le TP5 palier 3 | la fiche TP5 active le compiler sans dire de le retirer ; mémoïsation manuelle retirée à l'étape 7, donc pas de `useMemo`/`useCallback` chez moi |
+| Contexte | 1 fichier `GameSessionContext.tsx` (provider + hook), `useCallback` + `useMemo` | 3 fichiers, objet `value` simple (compiler) | 1 avertissement oxlint chez la solution, aucun chez moi |
+| Mise en page | `Console` contient la liste et le détail | `Console` rend `Dashboard` (jour 1) qui rend `Sidebar` + `RoomDetail` | équivalent à l'écran |
+| API | `src/api/rooms.ts` : requêtes, options, hooks et mutations | `rooms.ts` (requêtes, options) + `roomMutations.ts` (mutations) | forme |
+| Détail | `RoomDetail` + `RoomPanel` dans un fichier ; erreur sans bouton | deux fichiers ; erreur avec « Réessayer » | |
+| Polling pendant une écriture | `cancelQueries` seul | `cancelQueries` + polling suspendu (`useIsMutating`) | utile seulement si l'écriture dure plus de 3 s (mesuré) |
+| `staleTime` / préchargement | aucun (bonus non intégrés) | `staleTime: 3000`, `prefetchQuery` au survol et au focus | bonus 18 et 19 |
+| `usePuzzles` | supprimé | supprimé | conforme |
+| Indices | `POST` puis invalidation de `["rooms"]` | idem | conforme |
+| `onSuccess` de l'indice | retourne la promesse d'invalidation | idem | conforme |
+
+### Un tableau par TP
+
+| TP | Fait | Vérifications à la fin du TP | Écart principal avec la correction | Chiffres |
+|---|---|---|---|---|
+| TP1a | étapes 1 à 4 | type-check, lint, build OK | `React.SubmitEvent` (le `FormEvent` de la correction est déprécié) | |
+| TP1b | étapes 1 à 4 | OK | garde division par zéro (absente du cours et de la correction écrite) | |
+| TP2 | étapes 1 à 4 | OK | contexte en 3 fichiers (0 avertissement oxlint, la solution en a 1) | |
+| TP3 | étapes 1 et 2 | OK | `block: "nearest"` ; pas de « panneau d'indices » à ouvrir | |
+| TP4 | étapes 1 à 10 (Profiler et Performance par substituts scriptés) | OK, code inchangé | fenêtre de 10 s (fiche) contre 8 s (correction) | 7 par carte, 35 au total ; `estimateCompletion` 35 ; `EventFeed` 17 ; 7 tâches longues, max 78 ms |
+| TP5 | paliers 1 à 3, étapes 1 à 7 | OK | pas de piège du callback inline chez moi ; compiler laissé actif | 35 vers 11 ; `estimateCompletion` 35 vers 5 ; `EventFeed` 17 vers 2 |
+| TP6 | étapes 1 à 7 + bonus | OK, e2e 2/2 | `resetKeys` au lieu de `key` ; préchargement au survol | 622,52 vers 206,91 kB ; StatsView 417,56 kB |
+| TP7 | étapes 0 à 3, 5, 6 | Vitest 8/8, e2e 3/3 | correction : 10 tests (avec `usePuzzles.test`), README : 8 | mutation `s - 2` : 3 rouges (correction : 2) |
+| TP8 | étapes 0 à 5 + bonus 18 et 19 | Vitest 8/8, e2e 6/7 (7/7 en série) | même code de fond que la correction ; bonus en plus | polling 11 à 12 contre 20 ; `staleTime` 5 vers 3 requêtes ; préchargement 840 vers 82 ms |
+
+### Conflits de fusion (récapitulatif)
+
+| Import | Conflits | Fusions silencieuses dangereuses | Décisions |
+|---|---|---|---|
+| Starter du jour 2 | 9 (App, EventFeed, HintForm, RoomCard, RoomDetail, useCountdown, usePuzzles, Dashboard/Sidebar supprimés, contexte en double) | `App.tsx` perd `import { useState }` (ne compile plus) ; `RoomDetail.tsx` prend sans conflit `console.log` à la place de l'envoi d'indice | mon code gardé, extensions du starter ajoutées (compteurs, `estimateCompletion`, simulateur, `Console`) |
+| Starter du jour 3 | 9 (vite.config, Console, EventFeed, RoomCard, RoomDetail, RoomList, usePuzzles, 4 fichiers de test, e2e en double) | `RoomDetail.tsx` : `handleHintSubmit` déclaré deux fois ; `usePuzzles.ts` : `}, []);` orphelin. Les deux ne compilent plus | mon code gardé, API mock ajoutée, compiler conservé, `supervision.spec.ts` remplacé par `console.spec.ts` |
+
+Détail et justification de chaque décision : sections « Import du starter du jour 2 » et « Import du
+starter du jour 3 ». Les deux lockfiles régénérés sont identiques à ceux des starters.
+
+### Consignes ambiguës (phrase exacte, puis reformulation proposée)
+
+1. **TP3** : « `HintForm.tsx` ne prend pas le focus automatiquement à l'ouverture du panneau d'indices. »
+   Il n'y a pas de panneau : `HintForm` est monté avec `RoomDetail`. Reformulation : « `HintForm` ne
+   prend pas le focus quand on sélectionne une salle : donnez-lui le focus à son montage. »
+2. **TP2** : « un thème ("dark" par défaut) ». Aucun style n'utilise le thème. Reformulation : « un thème
+   ("dark" par défaut), sans effet visuel pour l'instant : il sert à montrer qu'un contexte porte
+   plusieurs valeurs ».
+3. **TP4 étape 2** : « Laisser tourner 10 secondes. » La correction, les notes et la FAQ mesurent à
+   8 s (6, 6, 6, 6, 6 ; 30 ; 9). Reformulation : « Laisser tourner 8 secondes (environ 5 ticks). »
+4. **TP5 étape 2** : « Corriger la cause que vous avez identifiée à l'étape 1 dans
+   `GameSessionContext.tsx`. » Le nom de fichier vient du starter, pas du TP2 du stagiaire.
+   Reformulation : « dans le fichier qui définit le provider (`GameSessionContext.tsx` dans le starter) ».
+5. **TP5 étape 3** : « Vérifier que le compteur d'une carte ne s'incrémente plus que lorsque **sa**
+   salle reçoit un événement. » C'est déjà vrai après l'étape 2. Reformulation : « Vérifier qu'au
+   changement de sélection, seules l'ancienne et la nouvelle carte se re-rendent. »
+6. **TP5, titre et palier 3** : « TP5 : Corriger par la mémoization (compiler désactivé) », puis le
+   palier 3 active le compiler et l'étape 7 dit « Retirer vos `useMemo` et `useCallback` manuels ».
+   Rien ne dit dans quel état laisser le projet ; le starter du jour 3 repart sans compiler, avec la
+   mémoïsation manuelle. Reformulation à ajouter en fin de palier 3 : « Remettez ensuite le projet dans
+   l'état du palier 2 (compiler retiré, `useMemo`/`useCallback` en place) : c'est la base du jour 3. »
+7. **TP7 étape 0** : « Vérifier avec `npm test`. » Sans test, Vitest répond « No test files found » et
+   sort en code 1. Reformulation : « Vérifier avec `npm run test:run` : tant qu'aucun test n'existe,
+   "No test files found" est normal ; le premier test de l'étape 1 valide la configuration. »
+8. **TP8 étape 1 point 5** : « arrêter l'API en renommant temporairement l'URL dans votre fonction ».
+   `/api/roomz` renvoie `index.html` en 200 et l'erreur ne passe pas par `res.ok` ; l'erreur apparaît
+   au bout de 9,5 à 9,8 s (3 nouvelles tentatives). Reformulation : « remplacer temporairement l'URL par
+   `/api/rooms/inconnu` (l'API répond 404) et ajouter `retry: false` au `QueryClient` le temps de
+   l'essai ; sans cela, l'erreur met une dizaine de secondes à s'afficher ».
+9. **TP8 critère d'acceptation** : « À la fin du TP, les 4 tests passent. » Faux en parallèle, même
+   avec la solution. Reformulation tant que les tests ne sont pas corrigés : « `npm run e2e --
+   e2e/tp8.spec.ts --workers=1` ».
+
+### Écarts de chiffres (consolidé)
+
+| Chiffre documenté | Où | Mesuré | Verdict |
+|---|---|---|---|
+| `RoomCard` 6, 6, 6, 6, 6 puis 10 au total | correction J2, notes J2 | 7, 7, 7, 7, 7 puis 11 (fenêtre de 10 s de la fiche) | conforme à 1 tick près : écart de durée d'observation |
+| `estimateCompletion` 30 vers 5 | correction J2, notes J2, FAQ J2 Q16 | 35 vers 5 | idem |
+| `EventFeed` 9 vers 1 en 5 s | correction J2, notes J2 | 17 vers 2 en 10 s | conforme (le 2 : un événement reçu par la salle ouverte) |
+| tâches longues : environ 8 sur 10 s, 1,5 s cumulé, max 240 ms | correction J2, notes J2 | 7, 451 ms cumulé, max 78 ms | dépend de la machine ; 8 tâches en 10 s dépasse le nombre de ticks possibles |
+| bundle 617 vers 202 kB | correction J2, notes J2 et J3 | 617,16 kB avant (starter) ; 622,52 vers 206,91 kB avec le compiler | conforme |
+| bundle « autour de 202 kB » en fin de jour 3 | notes J3 (vérifications finales) | 236,21 kB (solution), 243,75 kB (moi) | **faux** : TanStack Query ajoute 34 kB |
+| polling 11 à 12 contre 20 | cours J3 §2.8, correction J3, FAQ J3, notes J3 | 11, 11, 12 contre 20 ; solution 12, 11, 12 | **conforme** |
+| 8 tests Vitest | README solution, notes J3, correction J3 | 8 | conforme ; la correction J2 en annonce 10 au jour 2 |
+| 7 tests Playwright | correction J3, notes J3, README solution | 6/7 en parallèle (solution comprise), 7/7 en série | **faux en exécution par défaut** |
+| e2e TP8 au départ : 3 rouges, 1 vert | fiche, correction, notes J3 | starter : 3 rouges, 1 vert ; mon projet : 2 et 2 | conforme pour le starter ; un stagiaire qui a gardé l'envoi d'indice voit 2 rouges |
+| état d'erreur « quelques secondes » | correction J3, notes J3 | 9,5 à 9,8 s | sous-estimé |
+| `staleTime: 30_000` supprime l'état de chargement au retour | correction J3, notes J3 (l. 341) | aucun état de chargement au retour, même avec `staleTime: 0` | **faux** (effet de `gcTime`) |
+
+### Durées irréalistes
+
+Mes durées d'agent ne se comparent pas à celles d'un stagiaire ; les points ci-dessous s'appuient sur la
+quantité de travail et les temps d'attente mesurés, pas sur un chronomètre.
+
+- **TP5 (45 min)** : trois paliers, sept étapes, chacune suivie d'une mesure de 8 à 10 s en build de
+  production (build + preview à chaque fois). La grille horaire elle-même le dit « serré ». Le palier 3
+  ne tient que s'il est fait en démonstration.
+- **TP8 étape 1 (25 min)** : chaque essai d'état d'erreur coûte 10 s d'attente sans `retry: false`,
+  et le renommage d'URL le plus naturel (`/api/roomz`) ne montre pas ce que l'étape veut montrer.
+  Tenable si le formateur donne `retry: false` d'entrée ; la fiche ne le dit pas.
+- **TP8, repère « 12h25 : 4 tests verts »** (notes J3) : inatteignable avec la commande de la fiche
+  (3/4, solution comprise). Avec 5 minutes de marge sur 2 h, le formateur n'a pas le temps de
+  diagnostiquer un échec qui vient des tests.
+- **TP4 (1h15)** : le volume (4 parties, 10 relevés) paraît tenable, à condition que React DevTools
+  soit installé avant la séance ; les parties Profiler et Performance n'ont pas pu être chronométrées
+  ici (faites par substituts scriptés).
+- **Imports des starters** : pour un stagiaire qui garde son projet (comme demandé ici), chaque fusion
+  produit 9 conflits dont 2 fusions silencieuses qui cassent la compilation. Aucun créneau n'est prévu
+  pour cela dans la grille ; c'est pourquoi la formation fournit un starter par jour, mais rien ne le
+  dit explicitement aux stagiaires.
+
+### Bugs des starters et de la solution
+
+| Où | Bug | Effet | Correction proposée |
+|---|---|---|---|
+| starter J3, `e2e/tp8.spec.ts` + `playwright.config.ts` | `fullyParallel: true` avec un serveur mock à état global ; le test d'échec serveur met `_chaos?rate=1` pour tous | le test d'indice échoue à chaque exécution parallèle, solution comprise | `test.describe.configure({ mode: "serial" })` dans `tp8.spec.ts`, ou un taux d'échec par en-tête de requête plutôt que global |
+| starter J2 | envoi d'indice remplacé par `console.log` sans le dire ; 12 événements du Tombeau Maudit retirés | le scénario du TP3 n'est plus reproductible ; fusion silencieuse | l'annoncer dans le README ou garder l'envoi d'indice |
+| starter J2 | `StatsView` « Énigmes résolues » toujours à 0 ; « Fin estimée » jamais recalculée | la résolution reste dans le state local de `usePuzzles` | sans conséquence au jour 3 (API) ; à signaler au TP5 étape 4 |
+| starter J2 | README : Playwright « avant le TP7 » | les tests d'acceptation du TP6 en ont besoin | « avant le TP6 » |
+| starters J2 et J3 | 2 vulnérabilités hautes en développement (vite 8.2.0 à 8.2.2, source-map-js) | aucune en production | mettre à jour vite dans les lockfiles |
+| starter J1 | `index.html` en `lang="en"` | lecteurs d'écran en anglais sur une interface française | `lang="fr"` |
+| starter J3 | `src/data/mockRooms.ts` et `roomCountFromUrl` restent après le TP8 | code mort | à retirer de la solution, ou à mentionner |
+| solution complète et solution J1 | 1 avertissement oxlint `only-export-components` | « lint propre » annoncé au sens 0 erreur seulement | contexte en deux fichiers |
+| `App.tsx` des starters | tiret cadratin (U+2014) dans l'en-tête « Poste de supervision ... N salles » | aucun | |
+
+### Les cinq écarts les plus importants
+
+1. **Les tests e2e du TP8 échouent en parallèle, solution officielle comprise** (6/7 et 3/4 à chaque
+   exécution) alors que la fiche, la correction et les notes annoncent 7/7 et « 4 tests verts ».
+2. **L'effet de `staleTime` est mal décrit** dans la correction et les notes du jour 3 : il ne
+   supprime pas un état de chargement (déjà absent grâce à `gcTime`), il supprime une requête. C'est
+   la confusion que le cours §2.4 et la FAQ Q6 demandent de lever.
+3. **Le starter du jour 2 n'est pas la correction du jour 1** : l'envoi d'indice disparaît sans
+   conflit, et les deux imports produisent des fusions silencieuses qui ne compilent plus.
+4. **Durée d'observation 10 s dans la fiche TP4, 8 s dans tous les chiffres de référence** : les
+   stagiaires trouvent 7 et 35 au lieu de 6 et 30. S'y ajoute le palier 3 du TP5, qui ne dit pas s'il
+   faut garder le compiler (le jour 3 repart sans).
+5. **Les chiffres de fin de formation ne sont plus tous justes** : bundle de 236 kB et non 202 kB
+   après TanStack Query, 10 tests Vitest annoncés au jour 2 contre 8 ailleurs, état d'erreur du TP8 à
+   10 s et non « quelques secondes ».
