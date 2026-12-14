@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { Room } from "../types";
-import DebugView from "../views/DebugView";
-import StatsView from "../views/StatsView";
 import { Dashboard } from "./Dashboard";
+
+// TP6 : vues secondaires chargées à la demande (StatsView embarque recharts).
+const StatsView = lazy(() => import("../views/StatsView"));
+const DebugView = lazy(() => import("../views/DebugView"));
 
 interface ConsoleProps {
   rooms: Room[];
@@ -37,8 +39,10 @@ export function Console({ rooms }: ConsoleProps) {
       </div>
 
       {view === "supervision" && <Dashboard rooms={rooms} />}
-      {view === "stats" && <StatsView rooms={rooms} />}
-      {view === "debug" && <DebugView rooms={rooms} />}
+      <Suspense fallback={<p className="console__placeholder" role="status">Chargement de la vue...</p>}>
+        {view === "stats" && <StatsView rooms={rooms} />}
+        {view === "debug" && <DebugView rooms={rooms} />}
+      </Suspense>
     </div>
   );
 }

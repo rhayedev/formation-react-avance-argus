@@ -234,7 +234,7 @@ l'élément de liste `RoomCard`. Sans lui, le calcul coûteux reste mémoïsé (
 
 | Fichier | Taille | gzip |
 |---|---|---|
-| `index-*.js` | **622,50 kB** | 183,56 kB |
+| `index-*.js` | **622,52 kB** | 183,56 kB |
 | `index-*.css` | 4,31 kB | 1,29 kB |
 
 Avertissement Vite : « Some chunks are larger than 500 kB after minification ». Pour mémoire, le même code
