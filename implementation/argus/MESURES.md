@@ -212,3 +212,18 @@ exporté par `@vitejs/plugin-react` 6.0.5) et le bundle contient le cache du com
 | `EventFeed` / `PuzzleList` 10 s après sélection | 2 / 1 | 1 / 1 |
 
 (`EventFeed` 1 ou 2 selon que le simulateur touche ou non la salle ouverte pendant la fenêtre.)
+
+### Palier 3, étape 7 : `useMemo` et `useCallback` manuels retirés, `React.memo` conservés
+
+| Mesure | Étape 5 (manuel, sans compiler) | Étape 7 (compiler, `memo` gardés) | Contrôle : compiler **sans** `memo` sur `RoomCard` (non committé) |
+|---|---|---|---|
+| `RoomCard` en 10 s | 11 | **11** | 35 (7 par carte) |
+| `estimateCompletion` en 10 s | 5 | **5** | 5 |
+| `RoomCard` 10 s après sélection | 8 | 8 | 40 |
+| `PuzzleList` 10 s après sélection | 1 | **1** | 1 |
+| `EventFeed` 10 s après sélection | 2 | 5 (1 + 4 événements reçus par la salle ouverte pendant ce run) | 3 |
+
+Ce que le compiler a remplacé : les 5 mémoïsations manuelles (`value` du contexte, `estimateCompletion`,
+`solve`, tableau d'événements, `handleHintSubmit`). Ce qui reste utile à la main : `React.memo` sur
+l'élément de liste `RoomCard`. Sans lui, le calcul coûteux reste mémoïsé (5 appels) mais la fonction
+`RoomCard` tourne pour toutes les cartes à chaque tick (35 rendus), comme l'annonce le cours §2.1.

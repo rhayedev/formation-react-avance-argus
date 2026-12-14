@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import type { Puzzle } from "../types";
 
 export interface UsePuzzlesResult {
@@ -11,12 +11,12 @@ export interface UsePuzzlesResult {
 export function usePuzzles(initialPuzzles: Puzzle[]): UsePuzzlesResult {
   const [puzzles, setPuzzles] = useState(initialPuzzles);
 
-  // Référence stable : PuzzleList (memo) ne se re-rend plus à chaque seconde du minuteur.
-  const solve = useCallback((puzzleId: string) => {
+  // TP5 palier 3 : useCallback retiré, le compiler stabilise la fonction.
+  function solve(puzzleId: string) {
     setPuzzles((prev) =>
       prev.map((p) => (p.id === puzzleId ? { ...p, status: "solved" } : p)),
     );
-  }, []);
+  }
 
   // Le nombre d'énigmes résolues se déduit de la liste : pas de state à part,
   // donc pas de risque de désynchronisation (ex. double clic sur la même énigme).
