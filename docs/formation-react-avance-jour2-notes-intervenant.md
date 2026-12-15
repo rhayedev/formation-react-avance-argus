@@ -281,9 +281,11 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 
 ### Slide 19, Piège : la valeur d'un Context recréée (5 min)
 
-**À dire.** "On y est : c'est P2 du TP4. `value={{ ... }}` crée un nouvel objet à chaque rendu du Provider. Tous les consommateurs rendent, même avec un `memo` autour. Pourquoi ? Parce que `memo` ne protège que d'un changement de props, pas d'un changement de contexte. Le correctif a deux étapes : `useCallback` sur les fonctions que contient la valeur, `useMemo` sur la valeur elle-même. Le signe dans le Profiler : la raison de rendu mentionne le contexte alors que rien n'a changé. Et une approche souvent plus simple : ne pas faire consommer le contexte par chaque élément d'une liste. Le parent de la liste le lit une seule fois et passe des props simples, `isSelected` et `onSelect`. L'élément devient un composant pur, facile à mémoïser."
+**À dire.** "On y est : c'est P2 du TP4. `value={{ ... }}` crée un nouvel objet à chaque rendu du Provider. Tous les consommateurs rendent, même avec un `memo` autour. Pourquoi ? Parce que `memo` ne protège que d'un changement de props, pas d'un changement de contexte. Le correctif : `useMemo` sur la valeur. Les fonctions qu'elle contient doivent être stables elles aussi : ici `selectRoom` est directement le setter `setSelectedRoomId`, déjà stable, donc rien de plus à faire. `useCallback` ne sert que pour une fonction qui fait autre chose qu'appeler un setter. Le signe dans le Profiler : la raison de rendu mentionne le contexte alors que rien n'a changé. Et une approche souvent plus simple : ne pas faire consommer le contexte par chaque élément d'une liste. Le parent de la liste le lit une seule fois et passe des props simples, `isSelected` et `onSelect`. L'élément devient un composant pur, facile à mémoïser."
 
-**Montrer.** Le code de la slide : `selectRoom` stabilisé, `value` mémoïsée, `<Ctx value={value}>`.
+**Montrer.** Le code de la slide : `value` mémoïsée, `<Ctx value={value}>`.
+
+**Attention, écart avec la slide.** Le code de la slide enveloppe `setSelectedRoomId` dans un `useCallback`, ce qui contredit la slide 17 (« les setters sont déjà stables »). Le dire avant qu'un stagiaire le relève : « ce `useCallback` est superflu ici, on peut passer le setter directement ». Le cours complet (§2.8) est à jour.
 
 **Demander.** "Que se passe-t-il si j'ajoute `theme` à `value` et que `theme` change toutes les secondes ?" (Tous les consommateurs rendent toutes les secondes : c'est la raison pour laquelle on découpe les contextes par fréquence de changement.)
 
@@ -308,7 +310,7 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 | Repère | Étape | Ce qu'on doit voir | Action formateur |
 |---|---|---|---|
 | 11h50 | Palier 1, étape 1 | `React.memo` posé, **compteurs inchangés** (6, 6, 6, 6, 6) | Laisser la surprise. Ne rien dire |
-| 12h00 | Palier 1, étape 2 | Contexte stabilisé (`useMemo`, `useCallback`), compteurs qui baissent | Si bloqué : "Que te dit le Profiler comme raison de rendu ?" |
+| 12h00 | Palier 1, étape 2 | Contexte stabilisé (`useMemo` sur la `value` ; le setter est déjà stable), compteurs qui baissent | Si bloqué : "Que te dit le Profiler comme raison de rendu ?" |
 | 12h10 | Palier 1, étape 3 | `RoomCard` pur, callback stable (pas inline). **Vérifier en cliquant sur une autre salle : seules 2 cartes rendent** (avant l'étape 3, les 5 rendaient) | Piège du callback inline : 6, 6, 6, 6, 6 |
 | 12h18 | Palier 2 | `useMemo` sur `[room.puzzles]`, `useCallback` dans `RoomDetail` | Vérifier le compteur `estimateCompletion` (5 au lieu de 30) |
 | 12h25 | Palier 3 | Compiler activé, mesures comparées | Si le groupe est en retard : démonstration |
@@ -319,6 +321,12 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 **Erreurs attendues.** `onSelect={() => selectRoom(room.id)}` dans `RoomList` avec `onSelect: () => void` côté carte (retour à 6, 6, 6, 6, 6, la bonne solution passe l'identifiant à la fonction : `onSelect(room.id)`) ; dépendance `[room]` au lieu de `[room.puzzles]` ; `useMemo` sur une valeur triviale ; retirer les `console.count` avant d'avoir comparé ; mesurer en `dev` puis comparer à un `preview` (non comparables).
 
 **Mesure attendue en fin de palier 2.** Une salle ouverte pendant 5 secondes : `Render EventFeed` passe de 9 à 1, `Render PuzzleList` de 9 à 1, `RoomHeader` continue de rendre chaque seconde (c'est normal).
+
+**Questions venues du groupe (15 décembre), avec les réponses mesurées.**
+
+- *« J'ai le même résultat avec `useCallback((puzzles) => estimateCompletion(puzzles), [])` ».* Le compteur `Render RoomCard` est identique, car c'est `React.memo` qui le fait baisser. Mais `useCallback` mémorise la fonction, pas son résultat : le calcul est refait à chaque rendu de la carte. Mesuré (production, 20 salles, 9 s) : 25 appels à `estimateCompletion` contre 20 avec `useMemo`. Avec le compiler activé, les deux donnent 20.
+- *« Et si j'enlève la dépendance du `useMemo` ? »* Dans le starter, rien ne change, parce que `room.puzzles` ne change jamais côté liste. Sur la solution du TP8, une énigme résolue laisse « Fin estimée » à 24 min au lieu de 16 : une dépendance manquante coûte en exactitude, pas en performance. `react/exhaustive-deps` l'aurait signalé (règle absente de la configuration oxlint d'Argus).
+- *« Le TP5 marche-t-il en dev ? »* Oui. StrictMode double chaque rendu, donc tous les compteurs doublent ; une carte sautée par `memo` reste à 0. On compare toujours dev avec dev, production avec production.
 
 **À dire à l'oral (palier 2).** « Fin estimée » et « Énigmes résolues » ne bougent jamais dans le starter : les événements du simulateur n'avancent pas les énigmes, et une énigme résolue à la main reste dans le state local de `usePuzzles`. Ce n'est pas un bug de leur code, seuls les compteurs de rendu comptent.
 
@@ -345,7 +353,7 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 
 ## 12h30 à 13h30 : Déjeuner
 
-Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affiche la taille du fichier principal avant découpage (617 kB). Préparer l'onglet Network.
+Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affiche la taille du fichier principal avant découpage (environ 616 kB depuis la mise à jour de Vite du 15 décembre). Préparer l'onglet Network.
 
 ---
 
@@ -357,7 +365,7 @@ Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affi
 
 ### Slide 23, Le problème : un bundle monolithique (5 min)
 
-**À dire.** "Sans découpage, tout le code de l'application est envoyé au navigateur en un seul fichier, y compris les fonctionnalités que l'utilisateur n'ouvrira peut-être pas pendant sa session. Plus le fichier est gros, plus le temps avant que la page devienne interactive augmente. Sur Argus, une vue Statistiques embarque `recharts`, qui pèse à elle seule plus lourd que tout le reste de l'application. Les chiffres : le fichier principal fait 617 kB avant découpage, 202 kB après. Une réduction d'environ deux tiers."
+**À dire.** "Sans découpage, tout le code de l'application est envoyé au navigateur en un seul fichier, y compris les fonctionnalités que l'utilisateur n'ouvrira peut-être pas pendant sa session. Plus le fichier est gros, plus le temps avant que la page devienne interactive augmente. Sur Argus, une vue Statistiques embarque `recharts`, qui pèse à elle seule plus lourd que tout le reste de l'application. Les chiffres : le fichier principal fait environ 616 kB avant découpage, 202 kB après. Une réduction d'environ deux tiers."
 
 **Montrer.** Lancer `npm run build` sur le starter : repérer la taille du fichier principal et l'avertissement `chunks larger than 500 kB`. Dire : "retenez ce chiffre, vous le comparerez dans le TP".
 
@@ -408,7 +416,7 @@ Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affi
 
 | Repère | Étape | Ce qu'on doit voir |
 |---|---|---|
-| 14h05 | Chiffre initial noté | 617 kB et avertissement de taille |
+| 14h05 | Chiffre initial noté | environ 616 kB et avertissement de taille (la slide indique 617) |
 | 14h15 | `lazy` et `Suspense` en place | Un fichier distinct apparaît au premier clic |
 | 14h30 | `ErrorBoundary` avec `key` | Message d'erreur propre, les autres vues fonctionnent |
 | 14h40 | Build après | Fichier principal à 202 kB, 2 fichiers en plus (`StatsView` 417 kB, `DebugView` 0,8 kB) |
@@ -418,6 +426,8 @@ Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affi
 **Posture.** TP en autonomie. Utiliser le temps pour revenir sur le TP5 de chaque stagiaire : relire son code, vérifier qu'il sait expliquer pourquoi `memo` seul ne servait à rien.
 
 **Erreurs attendues.** Export nommé ; `lazy` déclaré dans le composant (très fréquent, clignotement du fallback) ; pas de `Suspense` au-dessus d'un composant lazy ; `ErrorBoundary` à l'intérieur de `Suspense` ; oublier la `key` sur la boundary ; conclure d'après `npm run dev`.
+
+**Piège pour les plus avancés (Julien).** Un bouton « Réessayer » qui se contente de réinitialiser l'`ErrorBoundary` ne relance aucune requête : `lazy` garde en mémoire un import qui a échoué. Vérifié sur Argus en production : une seule requête, l'erreur revient. La solution crée un nouveau composant `lazy` à chaque tentative (`useMemo(() => lazy(loadStats), [attempt])`, `onReset` qui incrémente `attempt`) : deux requêtes, la vue s'affiche sans recharger la page. C'est le défi D6.1, et le cours complet §3.4.
 
 **Bonus (pour les plus rapides).** Précharger la vue Statistiques au survol de l'onglet : `onMouseEnter={() => import("../views/StatsView")}`. Le module est alors déjà en cache au clic.
 
@@ -536,7 +546,7 @@ Pendant la pause : vérifier que `npx playwright install chromium` est terminé 
 
 **À dire.** "Trois mots. Mesurer : compteurs, Profiler, Performance, un diagnostic chiffré, pas une intuition. Corriger : `memo`, `useMemo`, `useCallback`, un contexte stable, le code splitting. Garantir : des tests qui décrivent le comportement et qui protègent vos corrections. Si je ne retiens qu'une phrase : une optimisation sans mesure est une opinion. Et un fait à ne pas oublier : le compiler a fait en une ligne de configuration une grosse partie de ce que vous avez fait à la main, et ce que vous avez compris en le faisant à la main est ce qui vous permet de juger ce qu'il a fait."
 
-**Demander.** Tour de table : "Un chiffre que vous retenez de la journée ?" (Exemple attendu : 6, 6, 6, 6, 6, ou 617 vers 202.) "Une question à traiter demain ?" Noter.
+**Demander.** Tour de table : "Un chiffre que vous retenez de la journée ?" (Exemple attendu : 6, 6, 6, 6, 6, ou 616 vers 202.) "Une question à traiter demain ?" Noter.
 
 **Annonce de demain (2 min).** "Demain : gestion de l'état et TanStack Query. On va remplacer les données locales d'Argus et le simulateur de capteurs par une vraie API, avec chargement, erreurs, mutations, mise à jour optimiste, polling. Et l'après-midi, un créneau que vous choisissez : Tailwind, state global avec Zustand ou Jotai, formulaires, ou autre. Pensez ce soir à ce que vous aimeriez qu'on traite : on vote demain à 9h15."
 
