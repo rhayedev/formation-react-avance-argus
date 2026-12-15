@@ -43,10 +43,38 @@ Pour un handler ou du code asynchrone, on utilise `try/catch` ; TanStack Query (
 Options pour un vrai nouvel essai :
 
 - recharger la page (le plus simple) ;
-- écrire une fonction d'import avec nouvelle tentative, qui produit un **nouveau** composant `lazy` à chaque essai ;
+- créer un **nouveau** composant `lazy` à chaque essai (ci-dessous) ;
 - précharger le module et traiter l'échec avant le rendu.
 
-Pour une application ordinaire, un message clair avec un bouton "Recharger la page" suffit.
+```tsx
+const loadStats = () => import("../views/StatsView");
+
+function StatsPanel({ rooms }: { rooms: Room[] }) {
+  const [attempt, setAttempt] = useState(0);
+  // Un nouveau composant lazy par tentative : lazy met en cache un échec.
+  const StatsView = useMemo(() => lazy(loadStats), [attempt]);
+
+  return (
+    <ErrorBoundary
+      onReset={() => setAttempt((a) => a + 1)}
+      fallbackRender={({ resetErrorBoundary }) => (
+        <div role="alert">
+          <p>Impossible de charger cette vue.</p>
+          <button type="button" onClick={resetErrorBoundary}>Réessayer</button>
+        </div>
+      )}
+    >
+      <Suspense fallback={<p role="status">Chargement…</p>}>
+        <StatsView rooms={rooms} />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+```
+
+Vérifié sur Argus en build de production : avec le même composant `lazy`, le clic sur "Réessayer" ne déclenche aucune requête et l'erreur revient ; avec ce montage, une seconde requête part et la vue s'affiche sans recharger la page.
+
+Pour une application ordinaire, un message clair avec un bouton "Recharger la page" suffit souvent.
 
 ## Questions fréquentes
 

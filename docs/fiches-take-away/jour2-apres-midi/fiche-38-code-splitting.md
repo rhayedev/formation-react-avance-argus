@@ -27,7 +27,7 @@ Argus illustre le second cas : les onglets "Supervision", "Statistiques" et "Deb
 1. La sortie de **`npm run build`** liste les fichiers produits : un fichier supplémentaire apparaît pour la vue découpée et le fichier principal **maigrit**.
 2. L'onglet **Network** de Chrome DevTools montre que le fichier de la vue n'est demandé qu'au **premier clic** sur l'onglet.
 
-Ordre de grandeur mesuré sur le starter : un bundle principal d'environ 617 kB avant découpage, autour de 202 kB après découpage de la vue Statistiques.
+Ordre de grandeur mesuré sur le starter : un bundle principal d'environ 616 kB avant découpage (617 kB avant la mise à jour de Vite du 15 décembre), autour de 202 kB après découpage de la vue Statistiques.
 
 ## Le piège classique
 

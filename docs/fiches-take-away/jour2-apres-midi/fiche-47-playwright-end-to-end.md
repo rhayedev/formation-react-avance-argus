@@ -32,7 +32,7 @@ Comme RTL (fiche 44), Playwright cible par **rôle accessible** plutôt que par 
 
 | Étape | Commande ou fichier |
 |---|---|
-| Télécharger le navigateur de test (une fois) | `npx playwright install chromium` |
+| Télécharger le navigateur de test (une fois, dès le début du jour 2 : les tests du TP6 en ont besoin) | `npx playwright install chromium` |
 | Configuration : URL de base et commande qui démarre l'application | `playwright.config.ts` |
 | Lancer les tests du dossier `e2e/` | `npm run e2e` |
 | Déboguer un test en mode interactif | `npx playwright test --ui` |

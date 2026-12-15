@@ -45,7 +45,7 @@ afterEach(() => {
 
 ## Le piège classique
 
-Oublier `environment: "jsdom"` : le test échoue avec `document is not defined`, car Node n'a pas de DOM. Autre oubli : ne pas inclure le dossier des tests dans `include`, ce qui donne "No test files found".
+Oublier `environment: "jsdom"` : le test échoue avec `document is not defined`, car Node n'a pas de DOM. Autre oubli : ne pas inclure le dossier des tests dans `include`, ce qui donne "No test files found". À l'inverse, sans `include` limité à `src/`, Vitest essaie aussi de lancer les tests Playwright du dossier `e2e/` et échoue sur leurs imports.
 
 ## Questions fréquentes
 
