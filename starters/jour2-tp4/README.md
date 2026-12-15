@@ -2,7 +2,7 @@
 
 Console de Game Master d'escape game, fil rouge de la formation React Avancé.
 
-Ce starter correspond à l'état du projet **après les corrections du jour 1** (TP1a à TP3 : typage, hooks personnalisés, contexte, refs), étendu pour le jour 2 :
+Ce starter correspond à l'état du projet **après les corrections du jour 1** (TP1a à TP3 : typage, hooks personnalisés, contexte, refs), **simplifié et étendu** pour le jour 2 :
 
 - plusieurs salles et un **simulateur de capteurs** (TP4, TP5) ;
 - un **calcul coûteux** par salle (`estimateCompletion`) ;
@@ -10,11 +10,20 @@ Ce starter correspond à l'état du projet **après les corrections du jour 1** 
 - l'outillage de **tests** installé (Vitest, React Testing Library, jsdom), non configuré (TP7) ;
 - **Playwright**, installé et configuré, avec les tests d'acceptation du TP6.
 
+## Écarts avec votre projet du jour 1
+
+Ce starter n'est pas une copie exacte de la correction du jour 1. À savoir :
+
+- **L'envoi d'un indice ne fait plus qu'un `console.log`** (`RoomDetail.tsx`) : le formulaire fonctionne mais n'enregistre rien. L'envoi réel arrive au jour 3 avec TanStack Query.
+- Les écrans `Dashboard` et `Sidebar` du jour 1 ne sont pas repris : la console est organisée en trois vues (Supervision, Statistiques, Debug capteurs).
+- Les événements du simulateur n'avancent jamais les énigmes, et une énigme résolue à la main ne change que le panneau de détail : **« Fin estimée » et « Énigmes résolues » ne changent donc jamais à l'écran**. C'est normal, seuls les compteurs de rendu de la console servent de témoin.
+- `GameSessionContext.tsx` est le nom du fichier du contexte dans ce starter ; il peut différer dans votre propre projet.
+
 ## Installation
 
 ```bash
 npm install
-npx playwright install chromium   # une seule fois, à faire avant le TP6
+npx playwright install chromium   # une seule fois, à faire dès le début de la journée (les tests du TP6 en ont besoin)
 npm run dev
 ```
 
@@ -36,12 +45,6 @@ npm run dev
 - `src/hooks/usePuzzles.ts` : progression des énigmes
 - `src/components/RoomHeader.tsx`, `HintForm.tsx` : typés (props, event handlers)
 - `src/components/EventFeed.tsx` : auto-scroll ; `HintForm.tsx` : focus auto
-
-## Ce qui change par rapport à votre projet du jour 1
-
-- **L'envoi d'indice est neutralisé** : `RoomDetail` écrit l'indice dans la console du navigateur au lieu de l'ajouter au fil. Il revient au jour 3, avec l'API.
-- **Le fil d'événements est vide au départ** : les événements viennent du simulateur de capteurs.
-- `Dashboard` et `Sidebar` sont remplacés par `Console`.
 
 ## Ce qui est spécifique au jour 2
 

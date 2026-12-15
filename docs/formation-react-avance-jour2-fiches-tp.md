@@ -8,7 +8,7 @@ Document remis aux stagiaires. Chaque TP indique un point de départ, une consig
 ```bash
 unzip argus-starter-jour2-tp4.zip && cd argus-starter-jour2-tp4
 npm install
-npx playwright install chromium    # une seule fois, à faire avant le TP6
+npx playwright install chromium    # une seule fois, à faire dès le début de la journée (les tests du TP6 en ont besoin)
 npm run dev
 ```
 
@@ -31,7 +31,7 @@ Cette séance sert uniquement à **diagnostiquer**. Ne corrigez rien dans le cod
 **Partie A : observer (15 min)**
 
 1. Ouvrir `http://localhost:5173/?rooms=20` avec la console du navigateur ouverte.
-2. Laisser tourner 8 secondes (environ 5 ticks du simulateur). Pour chaque tick du simulateur, relever combien de compteurs `Render RoomCard: ...` s'incrémentent, et combien de salles ont réellement reçu un événement (le nombre affiché dans chaque carte).
+2. Laisser tourner **8 secondes** (pas davantage : les chiffres de référence sont pris à 8 s). Pour chaque tick du simulateur, relever combien de compteurs `Render RoomCard: ...` s'incrémentent, et combien de salles ont réellement reçu un événement (le nombre affiché dans chaque carte).
 3. Cliquer sur une salle pour ouvrir son détail. Observer pendant 5 secondes les compteurs `Render EventFeed` et `Render PuzzleList`.
 
 **Partie B : Profiler React (30 min)**
@@ -80,17 +80,19 @@ Votre projet du TP4, avec le diagnostic en main. Le React Compiler est **désact
 **Palier 1 : la liste des salles (indispensable)**
 
 1. Envelopper `RoomCard` dans `React.memo`. Relancer et comparer les compteurs `Render RoomCard` avec ceux du TP4. Le résultat est-il celui attendu ? Utiliser le Profiler (**Why did this render?**) pour comprendre pourquoi.
-2. Corriger la cause que vous avez identifiée à l'étape 1, dans le fichier qui définit le Provider (`src/context/GameSessionContext.tsx` dans le starter).
-3. Faire de `RoomCard` un composant pur : il ne consomme plus le contexte, il reçoit `isSelected` et `onSelect` en props, et c'est `RoomList` qui lit le contexte. Vérifier deux choses : le compteur d'une carte ne s'incrémente toujours que lorsque **sa** salle reçoit un événement, et au **changement de sélection**, seules l'ancienne et la nouvelle carte se re-rendent.
+2. Corriger la cause que vous avez identifiée à l'étape 1 dans le fichier du contexte (`GameSessionContext.tsx` dans le starter, le nom peut différer dans votre projet).
+3. Faire de `RoomCard` un composant pur : il ne consomme plus le contexte, il reçoit `isSelected` et `onSelect` en props, et c'est `RoomList` qui lit le contexte. Vérifier deux choses : le compteur d'une carte ne s'incrémente plus que lorsque **sa** salle reçoit un événement, et **cliquer sur une autre salle** ne fait rendre que deux cartes (celle qui perd la sélection et celle qui la gagne). Avant cette étape, un changement de sélection faisait rendre toutes les cartes.
 
 **Palier 2 : calcul et panneau de détail**
 
 4. `RoomCard` appelle `estimateCompletion`, un calcul volontairement lent. Le mémoïser avec `useMemo`, en choisissant avec soin la dépendance. Vérifier avec le compteur `estimateCompletion (calcul coûteux)`.
 5. Dans le panneau de détail, faire en sorte que `EventFeed`, `PuzzleList`, `ProgressBar` et `HintForm` ne se re-rendent plus à chaque seconde du minuteur. Les fonctions passées en props doivent être stabilisées.
 
+> **À savoir.** Dans ce starter, les événements du simulateur ne font jamais avancer les énigmes, et une énigme résolue à la main ne change que le panneau de détail : « Fin estimée » et « Énigmes résolues » ne changent donc jamais à l'écran. C'est normal. Seuls les compteurs de rendu de la console servent de témoin.
+
 **Palier 3 : comparer avec le compiler (si le temps le permet, sinon en démonstration)**
 
-Avant de commencer, faire un commit ou une copie du projet : il faudra revenir à cet état à la fin du palier.
+Avant de commencer, faire un commit ou une copie du projet : il faudra revenir à cet état à l'étape 8.
 
 6. Activer le React Compiler en modifiant `vite.config.ts` (le plugin est déjà installé) :
 
@@ -105,8 +107,7 @@ export default defineConfig({
 ```
 
 7. Retirer vos `useMemo` et `useCallback` manuels (en gardant les `React.memo`) et comparer les compteurs. Qu'est-ce que le compiler a remplacé ? Qu'est-ce qui reste utile à la main ?
-
-**Avant de passer au TP6**, remettre le projet dans l'état du palier 2 : compiler retiré de `vite.config.ts`, `useMemo` et `useCallback` en place. Les tailles de fichiers du TP6 sont données sans le compiler, et le starter du jour 3 repart de cet état.
+8. **Remettre le projet en état avant de continuer** : désactiver le compiler (restaurer `plugins: [react()]` dans `vite.config.ts`) et remettre la mémoïsation manuelle (`memo`, `useMemo`, `useCallback`) de la fin du palier 2. Le jour 3 repart de cet état : un projet laissé avec le compiler activé et sans `useMemo` ne donnera pas les mêmes compteurs.
 
 ### Résultat attendu
 
@@ -172,7 +173,7 @@ Votre projet à l'issue du TP6. Vitest, React Testing Library, `jest-dom` et `js
 
 **Étape 0 : configuration (10 min)**
 
-1. Configurer Vitest dans `vite.config.ts` (bloc `test`, environnement `jsdom`, `include` limité à `src/**/*.test.{ts,tsx}` : sinon Vitest essaie aussi de lancer les tests Playwright du dossier `e2e/` et échoue) et créer le fichier de setup qui charge `jest-dom` et nettoie le DOM entre deux tests. Vérifier avec `npm run test:run` : tant qu'aucun test n'existe, Vitest affiche "No test files found" et sort en erreur, c'est normal. Toute autre erreur vient de la configuration. Le premier test de l'étape 1 valide la configuration.
+1. Configurer Vitest dans `vite.config.ts` (bloc `test`, environnement `jsdom`, `include` limité à `src/**/*.test.{ts,tsx}` : sinon Vitest essaie aussi de lancer les tests Playwright du dossier `e2e/` et échoue) et créer le fichier de setup qui charge `jest-dom` et nettoie le DOM entre deux tests. Vérifier avec `npm run test:run`. **Attention** : tant qu'aucun fichier de test n'existe, Vitest peut sortir en erreur avec « No test files found ». C'est normal, le message disparaît dès que le premier test est écrit (étape 1). Toute autre erreur vient de la configuration. Utilisez `npm run test:run` (une exécution) plutôt que `npm test` (mode watch) pour vérifier.
 
 **Étape 1 : tester un composant (20 min)**
 
