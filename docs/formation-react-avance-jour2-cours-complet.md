@@ -152,9 +152,9 @@ Le TP de cette demi-journée se fait donc volontairement **compiler désactivé*
 ```tsx
 const RoomCard = React.memo(function RoomCard({ room, onSelect }: RoomCardProps) {
   return (
-    <div onClick={() => onSelect(room.id)}>
-      {room.name} - {room.remainingSeconds}s
-    </div>
+    <button type="button" onClick={() => onSelect(room.id)}>
+      {room.name}
+    </button>
   );
 });
 ```
@@ -185,9 +185,11 @@ Utile pour un calcul réellement coûteux (filtrage/tri d'une grande liste, agr�
 ```tsx
 function RoomList({ rooms }: { rooms: Room[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
 
   const handleSelect = useCallback((id: string) => {
     setSelectedId(id);
+    setHistory((h) => [...h, id]);
   }, []);
 
   return (
@@ -201,6 +203,8 @@ function RoomList({ rooms }: { rooms: Room[] }) {
 ```
 
 Sans `useCallback`, `handleSelect` serait une nouvelle fonction à chaque rendu de `RoomList`, ce qui casserait la mémoization de `RoomCard` (§2.3) : `onSelect` changerait de référence à chaque fois, même si son comportement est identique.
+
+Inutile, en revanche, d'envelopper un **setter** de `useState` : `setSelectedId` garde la même référence d'un rendu à l'autre, par construction. Si la fonction ne fait que l'appeler, on passe le setter directement (`onSelect={setSelectedId}`). `useCallback` sert pour une fonction qui fait autre chose, comme ici.
 
 ### 2.6 Composants purs et limites de la mémoization
 
@@ -243,16 +247,16 @@ export function GameSessionProvider({ children }: { children: ReactNode }) {
 
 Dès que le parent du Provider re-rend (ici `App`, à chaque événement capteur), tous les consommateurs re-rendent, même si `selectedRoomId` n'a pas bougé. Pire : un composant consommateur enveloppé de `React.memo` re-rend quand même, car `memo` ne protège que contre un changement de **props**, pas contre un changement de contexte.
 
-Correction : stabiliser la valeur avec `useMemo`, et les fonctions qu'elle contient avec `useCallback` :
+Correction : stabiliser la valeur avec `useMemo`. Ici, `selectRoom` est directement le setter `setSelectedRoomId`, déjà stable (§2.5) : il n'a pas besoin de `useCallback`.
 
 ```tsx
-const selectRoom = useCallback((id: string) => setSelectedRoomId(id), []);
-
 const value = useMemo<GameSession>(
-  () => ({ selectedRoomId, selectRoom, theme: "dark" }),
-  [selectedRoomId, selectRoom],
+  () => ({ selectedRoomId, selectRoom: setSelectedRoomId, theme: "dark" }),
+  [selectedRoomId],
 );
 ```
+
+Si la valeur contenait une fonction qui fait autre chose qu'appeler un setter (par exemple enregistrer la sélection dans un historique), cette fonction devrait être stabilisée avec `useCallback` et ajoutée aux dépendances du `useMemo`.
 
 Autre approche, souvent plus simple : ne pas faire consommer le contexte par chaque élément d'une liste. Le composant parent de la liste lit le contexte une seule fois et passe à chaque élément des props simples (`isSelected`, `onSelect`). L'élément devient alors un **composant pur** (§2.6), facile à mémoïser avec `React.memo`.
 
@@ -304,6 +308,36 @@ Pour vérifier le résultat, deux contrôles : la sortie de `npm run build` list
 ```
 
 Sans `ErrorBoundary`, une erreur de chargement du module fait planter tout l'arbre React au-dessus, pas seulement la partie concernée.
+
+**Piège du bouton « Réessayer ».** Un composant `lazy` garde en mémoire le résultat de son import, **y compris un échec** : une fois le chargement raté, il relance la même erreur sans refaire de requête. Réinitialiser l'Error Boundary ne suffit donc pas (vérifié sur Argus : une seule requête, l'erreur revient). Pour une vraie nouvelle tentative, il faut créer un nouveau composant `lazy` :
+
+```tsx
+const loadStats = () => import("./StatsView");
+
+function StatsPanel() {
+  const [attempt, setAttempt] = useState(0);
+  // Un nouveau composant lazy par tentative : lazy met en cache un échec.
+  const StatsView = useMemo(() => lazy(loadStats), [attempt]);
+
+  return (
+    <ErrorBoundary
+      onReset={() => setAttempt((a) => a + 1)}
+      fallbackRender={({ resetErrorBoundary }) => (
+        <div role="alert">
+          <p>Impossible de charger cette vue.</p>
+          <button type="button" onClick={resetErrorBoundary}>Réessayer</button>
+        </div>
+      )}
+    >
+      <Suspense fallback={<p role="status">Chargement…</p>}>
+        <StatsView />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+```
+
+Vérifié sur Argus en build de production : avec ce montage, le clic sur « Réessayer » relance une requête et la vue s'affiche sans recharger la page.
 
 ---
 
@@ -422,7 +456,7 @@ Comme RTL (§4.3), Playwright cible les éléments par rôle accessible plutôt 
 
 Un nombre restreint de tests E2E ciblés sur les parcours critiques (ceux qui, s'ils cassent, bloquent réellement un utilisateur) suffit généralement : ils sont plus lents et plus coûteux à maintenir que les tests de composants, donc mieux réservés à ce que les tests plus bas dans la pyramide (§4.1) ne peuvent pas couvrir seuls.
 
-Mise en place dans le starter : `npx playwright install chromium` télécharge le navigateur de test (une seule fois), `playwright.config.ts` déclare l'URL de base et la commande qui démarre l'application (`npm run dev`), et `npm run e2e` lance les tests du dossier `e2e/`. `npx playwright test --ui` ouvre un mode interactif pratique pour déboguer un test qui échoue.
+Mise en place dans le starter : `npx playwright install chromium` télécharge le navigateur de test (une seule fois, à faire dès le début du jour 2 : les tests d'acceptation du TP6 en ont déjà besoin), `playwright.config.ts` déclare l'URL de base et la commande qui démarre l'application (`npm run dev`), et `npm run e2e` lance les tests du dossier `e2e/`. `npx playwright test --ui` ouvre un mode interactif pratique pour déboguer un test qui échoue.
 
 ### 4.7 Configurer Vitest et React Testing Library
 
@@ -454,7 +488,7 @@ afterEach(() => {
 });
 ```
 
-Les fonctions de test (`describe`, `it`, `expect`, `vi`) sont importées explicitement depuis `"vitest"` dans chaque fichier. Les tests se placent à côté du code qu'ils testent (`HintForm.test.tsx` à côté de `HintForm.tsx`). `npm test` lance Vitest en mode "watch" : il rejoue les tests concernés à chaque sauvegarde.
+Les fonctions de test (`describe`, `it`, `expect`, `vi`) sont importées explicitement depuis `"vitest"` dans chaque fichier. Les tests se placent à côté du code qu'ils testent (`HintForm.test.tsx` à côté de `HintForm.tsx`). `npm test` lance Vitest en mode "watch" : il rejoue les tests concernés à chaque sauvegarde. `npm run test:run` fait une exécution unique, plus pratique pour vérifier une configuration. Tant qu'aucun fichier de test n'existe, Vitest peut sortir en erreur avec « No test files found » : c'est normal, le message disparaît avec le premier test. L'option `include` limitée à `src/` évite que Vitest essaie de lancer les tests Playwright du dossier `e2e/`.
 
 ### 4.8 Remplacer une dépendance avec `vi.mock`
 
