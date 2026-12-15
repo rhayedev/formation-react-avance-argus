@@ -501,7 +501,7 @@ Pendant la pause : préparer le terminal avec `npm test` ouvert.
 
 | Repère | Étape | Ce qu'on doit voir | Action formateur |
 |---|---|---|---|
-| 15h55 | Étape 0 | `npm run test:run` affiche "No test files found" (sortie en erreur normale sans test) | Dépanner : `defineConfig` depuis `vitest/config`, chemin du setup |
+| 15h55 | Étape 0 | `npm run test:run` affiche "No test files found" (sortie en erreur normale sans test) | Dépanner : `defineConfig` depuis `vitest/config`, chemin du setup, `include` oublié (erreur sur `e2e/code-splitting.spec.ts`) |
 | 16h15 | Étape 1 | `HintForm.test.tsx` vert (3 cas) | Faire remarquer `userEvent.setup()` avant le rendu et `await` sur chaque interaction |
 | 16h35 | Étape 2 | `useCountdown.test.ts` vert (3 cas) | Piège : un seul `act` de 2000 ms. Renvoyer à la slide 32 |
 | 16h40 | Étape 3 (facultative) | `RoomCard.test.tsx` | Si manque de temps : le sacrifier, pas l'étape 2 |

@@ -90,6 +90,8 @@ Votre projet du TP4, avec le diagnostic en main. Le React Compiler est **désact
 
 **Palier 3 : comparer avec le compiler (si le temps le permet, sinon en démonstration)**
 
+Avant de commencer, faire un commit ou une copie du projet : il faudra revenir à cet état à la fin du palier.
+
 6. Activer le React Compiler en modifiant `vite.config.ts` (le plugin est déjà installé) :
 
 ```ts
@@ -104,7 +106,7 @@ export default defineConfig({
 
 7. Retirer vos `useMemo` et `useCallback` manuels (en gardant les `React.memo`) et comparer les compteurs. Qu'est-ce que le compiler a remplacé ? Qu'est-ce qui reste utile à la main ?
 
-**Avant de passer au TP6**, remettre le projet dans l'état du palier 2 : compiler retiré de `vite.config.ts`, `useMemo` et `useCallback` en place. Les tailles de fichiers du TP6 sont données sans le compiler, et le starter du jour 3 repart de cet état. Pour revenir en arrière facilement, faire un commit ou une copie avant l'étape 6.
+**Avant de passer au TP6**, remettre le projet dans l'état du palier 2 : compiler retiré de `vite.config.ts`, `useMemo` et `useCallback` en place. Les tailles de fichiers du TP6 sont données sans le compiler, et le starter du jour 3 repart de cet état.
 
 ### Résultat attendu
 
@@ -170,7 +172,7 @@ Votre projet à l'issue du TP6. Vitest, React Testing Library, `jest-dom` et `js
 
 **Étape 0 : configuration (10 min)**
 
-1. Configurer Vitest dans `vite.config.ts` (bloc `test`, environnement `jsdom`) et créer le fichier de setup qui charge `jest-dom` et nettoie le DOM entre deux tests. Vérifier avec `npm run test:run` : tant qu'aucun test n'existe, Vitest affiche "No test files found" et sort en erreur, c'est normal. Le premier test de l'étape 1 valide la configuration.
+1. Configurer Vitest dans `vite.config.ts` (bloc `test`, environnement `jsdom`, `include` limité à `src/**/*.test.{ts,tsx}` : sinon Vitest essaie aussi de lancer les tests Playwright du dossier `e2e/` et échoue) et créer le fichier de setup qui charge `jest-dom` et nettoie le DOM entre deux tests. Vérifier avec `npm run test:run` : tant qu'aucun test n'existe, Vitest affiche "No test files found" et sort en erreur, c'est normal. Toute autre erreur vient de la configuration. Le premier test de l'étape 1 valide la configuration.
 
 **Étape 1 : tester un composant (20 min)**
 

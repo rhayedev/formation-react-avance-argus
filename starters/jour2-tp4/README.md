@@ -7,7 +7,8 @@ Ce starter correspond à l'état du projet **après les corrections du jour 1** 
 - plusieurs salles et un **simulateur de capteurs** (TP4, TP5) ;
 - un **calcul coûteux** par salle (`estimateCompletion`) ;
 - trois **vues** (Supervision, Statistiques, Debug capteurs), dont la vue Statistiques utilise `recharts` (TP6) ;
-- l'outillage de **tests** installé (Vitest, React Testing Library, jsdom, Playwright), non configuré (TP7).
+- l'outillage de **tests** installé (Vitest, React Testing Library, jsdom), non configuré (TP7) ;
+- **Playwright**, installé et configuré, avec les tests d'acceptation du TP6.
 
 ## Installation
 
