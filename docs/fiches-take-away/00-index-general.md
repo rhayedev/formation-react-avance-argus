@@ -11,7 +11,7 @@ La formation est découpée en six demi-journées. Chaque demi-journée a son in
 | **Jour 2, matin** | 24 à 37 | Rendu, mesure, mémoization, React Compiler | [jour2-matin](jour2-matin/00-index-jour2-matin.md) |
 | **Jour 2, après-midi** | 38 à 48 | Code splitting, tests (Vitest, RTL, Playwright) | [jour2-apres-midi](jour2-apres-midi/00-index-jour2-apres-midi.md) |
 | **Jour 3, matin** | 49 à 60 | Gestion d'état, TanStack Query | [jour3-matin](jour3-matin/00-index-jour3-matin.md) |
-| **Jour 3, après-midi** | 61 à 62 | Synthèses, grille de relecture (le créneau modulable sera complété) | [jour3-apres-midi](jour3-apres-midi/00-index-jour3-apres-midi.md) |
+| **Jour 3, après-midi** | 61 à 72 | Synthèses, grille de relecture, créneau à la carte : formulaires, i18n, IA, conventions | [jour3-apres-midi](jour3-apres-midi/00-index-jour3-apres-midi.md) |
 
 ## Retrouver une notion par sujet
 
@@ -30,6 +30,10 @@ La formation est découpée en six demi-journées. Chaque demi-journée a son in
 | Récupérer des données d'une API | 51, 52, 53 |
 | Modifier des données et rafraîchir l'écran | 55, 56, 57 |
 | Relire le code d'un collègue | 62 |
+| Écrire un formulaire avec validation | 63, 64, 65, 66 |
+| Traduire l'interface, gérer les pluriels | 67, 68, 69 |
+| Travailler avec un assistant de code | 70, 71 |
+| Les conventions d'un projet React | 72 |
 
 ## Comment lire une fiche
 

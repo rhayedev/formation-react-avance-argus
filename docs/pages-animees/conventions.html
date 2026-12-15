@@ -1,0 +1,229 @@
+<title>Conventions pas à pas</title>
+<meta name="claude:search" content="Leçon animée pas à pas sur les bonnes pratiques et conventions React : un composant de la console Argus est relu ligne par ligne, avec six écarts courants (nommage, props typées, données serveur, state dérivé, événements, accessibilité) et, pour chacun, la question de savoir si un outil comme oxlint ou TypeScript peut le vérifier. Grille de relecture interactive.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:#161b22;--line:#30363d;--ink:#e6edf3;--mute:#8b949e;--or:#f0883e;--or2:#ffb37a;--gr:#3fb950;--bl:#58a6ff;--rd:#f85149;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,code,.mono,kbd,.step,.num b,.brand{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header .brand{font:700 22px var(--mono);color:var(--or);letter-spacing:.06em}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 Inter,system-ui,sans-serif;margin:.2em 0 .25em}
+header p{color:var(--mute);margin:0;max-width:62ch}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px}
+.node{position:relative;border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:600 14.5px var(--mono);background:#0f141b;transition:border-color .25s,box-shadow .25s,background .25s,opacity .25s}
+.node small{display:block;font:400 13px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.node.on{border-color:var(--or);box-shadow:0 0 0 3px rgba(240,136,62,.25);background:#1d1610}
+.node.ok{border-color:var(--gr);box-shadow:0 0 0 3px rgba(63,185,80,.18);background:#0f1d14}
+.node.ko{border-color:var(--rd);box-shadow:0 0 0 3px rgba(248,81,73,.2);background:#241112}
+.node.off{opacity:.35}
+.flow{display:grid;gap:8px}
+.flow .node+.node::before{content:"";position:absolute;left:24px;top:-9px;height:8px;border-left:2px solid var(--line)}
+.side{display:grid;gap:14px}
+.step{font:600 14px var(--mono);color:var(--or)}
+h2{font:700 clamp(24px,2.6vw,32px)/1.15 Inter,sans-serif;margin:0}
+.txt p{margin:.4em 0}
+.txt code,.why code,.stage code{font:500 .92em var(--mono);color:var(--or2)}
+pre{margin:0;background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:12px 0;font:500 13.5px/1.6 var(--mono);overflow-x:auto}
+pre span{display:block;padding:0 14px;white-space:pre}
+pre span.hl{background:rgba(240,136,62,.16);box-shadow:inset 3px 0 var(--or)}
+pre span.bad{background:rgba(248,81,73,.14);box-shadow:inset 3px 0 var(--rd)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.num{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.num b{display:block;font:700 clamp(26px,3.2vw,38px)/1.1 var(--mono)}
+.num span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.num.a b{color:var(--or)}.num.b b{color:var(--or2)}.num.c b{color:var(--gr)}
+.why{font-size:14.5px;color:var(--mute);border-left:3px solid var(--bl);padding:4px 10px}
+.why:empty{display:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:#21262d;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+button.go{background:var(--or);color:#1a0f05;border-color:var(--or)}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.dots button{min-height:28px;min-width:28px;padding:0;font:600 12px var(--mono);border-radius:50%}
+.dots button.cur{background:var(--or);color:#1a0f05;border-color:var(--or)}
+.foot{color:var(--mute);font-size:13px}
+kbd{font:600 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.lbl{font:600 12px var(--mono);color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.file{background:#0b0f14;border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+.file .fn{font:600 12.5px var(--mono);color:var(--mute);padding:8px 12px;border-bottom:1px solid var(--line)}
+.file ol{margin:0;padding:8px 0;list-style:none;counter-reset:l;font:500 13px/1.6 var(--mono)}
+.file li{counter-increment:l;padding:0 12px 0 0;white-space:pre;transition:background .3s,opacity .3s}
+.file li::before{content:counter(l);display:inline-block;width:2.6em;text-align:right;padding-right:10px;color:#484f58}
+.file li.hl{background:rgba(248,81,73,.16);box-shadow:inset 3px 0 var(--rd)}
+.file li.dim{opacity:.45}
+.file li.fixed{background:rgba(63,185,80,.12);box-shadow:inset 3px 0 var(--gr)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font:600 12px var(--mono);border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--mute)}
+.tag.on{border-color:var(--or);color:var(--or)}
+.tag.tool{border-color:var(--gr);color:var(--gr)}
+
+*{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+</style>
+
+<header class="band"><div class="wrap">
+  <div class="brand">ARGUS</div>
+  <h1>Conventions pas à pas</h1>
+  <p>Un composant qui fonctionne, relu ligne par ligne : six conventions d'un projet React, et pour chacune, la vraie question de la code review. Un outil pourrait-il le vérifier à ma place ?</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="stage" aria-label="Schéma animé"><div class="file"><div class="fn">roomSummary.tsx, à relire</div><ol id="file"><li>import React, { useEffect, useState } from &quot;react&quot;;</li><li> </li><li>export default function roomSummary(props: any) {</li><li>  const [room, setRoom] = useState&lt;any&gt;(null);</li><li>  const [solved, setSolved] = useState(0);</li><li> </li><li>  useEffect(() =&gt; {</li><li>    fetch(`/api/rooms/${props.id}`).then((r) =&gt; r.json()).then(setRoom);</li><li>  }, []);</li><li> </li><li>  useEffect(() =&gt; {</li><li>    if (room) setSolved(room.puzzles.filter((p: any) =&gt; p.status === &quot;solved&quot;).length);</li><li>  }, [room]);</li><li> </li><li>  function click() {</li><li>    props.select(props.id);</li><li>  }</li><li> </li><li>  if (!room) return &lt;div&gt;...&lt;/div&gt;;</li><li>  return (</li><li>    &lt;div onClick={click}&gt;</li><li>      &lt;h3&gt;{room.name}&lt;/h3&gt;</li><li>      &lt;p&gt;{solved}/{room.puzzles.length}&lt;/p&gt;</li><li>    &lt;/div&gt;</li><li>  );</li><li>}</li></ol></div>
+<div class="tags" id="tags"><span class="tag" id="t1">nommage</span><span class="tag" id="t2">props</span><span class="tag" id="t3">données serveur</span><span class="tag" id="t4">state dérivé</span><span class="tag" id="t5">événements</span><span class="tag" id="t6">accessibilité</span></div></section>
+  <section class="side" aria-live="polite">
+    <div class="step" id="stepn"></div>
+    <h2 id="title"></h2>
+    <div class="txt" id="txt"></div>
+    <div class="nums" id="nums">
+      <div class="num a"><b id="n0">·</b><span>écarts relevés</span></div>
+      <div class="num b"><b id="n1">·</b><span>dont vérifiables par un outil</span></div>
+      <div class="num c"><b id="n2">·</b><span>lignes du fichier</span></div>
+    </div>
+    <div class="why" id="why"></div>
+    <pre id="code"></pre>
+    <div class="ctl">
+      <button id="prev">Précédent</button>
+      <button id="replay">Rejouer</button>
+      <button id="next" class="go">Suivant</button>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="foot">Clavier : <kbd>→</kbd> ou <kbd>Espace</kbd> pour avancer, <kbd>←</kbd> pour revenir, <kbd>R</kbd> pour rejouer.</p>
+  </section>
+</div></main>
+
+<script>
+{
+const $=(id)=>document.getElementById(id);
+const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cur=0,timers=[];
+const at=(ms,f)=>timers.push(setTimeout(f,red?0:ms));
+const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+const esc=(s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const cls=(id,c,on)=>$(id).classList.toggle(c,on);
+const nodes=(ids,state)=>ids.forEach((id)=>{const e=$(id);e.classList.remove("on","ok","ko","off");if(state)e.classList.add(state)});
+function setN(i,v){$("n"+i).textContent=v}
+function countTo(i,to,ms){if(red||!to){setN(i,to);return}for(let k=1;k<=to;k++)at(ms*k/to,()=>setN(i,k))}
+function codeHtml(src){return src.split("\n").map((l)=>l.startsWith("!")?`<span class="hl">${esc(l.slice(1))||" "}</span>`:l.startsWith("?")?`<span class="bad">${esc(l.slice(1))||" "}</span>`:`<span>${esc(l)||" "}</span>`).join("")}
+
+const T=["t1","t2","t3","t4","t5","t6"];
+const LI=()=>[...document.querySelectorAll("#file li")];
+function reset(){LI().forEach((l)=>l.className="");T.forEach((t)=>$(t).className="tag")}
+function focus(lines,tag,done){
+  LI().forEach((l,k)=>{l.className=lines.includes(k+1)?"hl":"dim"});
+  done.forEach((t)=>$(t).classList.add("tool"));
+  if(tag)$(tag).classList.add("on");
+}
+function tally(found,tool){setN(0,found);setN(1,tool);setN(2,26)}
+const S=[
+ {t:"Un composant à relire",
+  x:`<p>Ce composant fonctionne. Il affiche le nom d'une salle et ses énigmes résolues, et il se sélectionne au clic.</p><p>Il enfreint pourtant six conventions courantes d'un projet React. On les prend une par une, avec la même question à chaque fois : <b>un outil pourrait-il le vérifier à ma place ?</b></p>`,
+  run(){tally(0,0)}},
+ {t:"Nommage et export",
+  x:`<p>Un composant s'écrit en <b>PascalCase</b>, dans un fichier qui porte son nom : <code>RoomSummary.tsx</code>. Un hook commence par <code>use</code>.</p><p>Préférez l'<b>export nommé</b> : renommer le composant renomme ses imports, et l'éditeur les retrouve. Exception d'Argus : les vues chargées par <code>lazy</code>, qui attend un export par défaut.</p>`,
+  code:`!export function RoomSummary({ roomId, onSelect }: RoomSummaryProps) {`,
+  w:`Vérifiable par un outil : oui, indirectement. La règle <code>react/rules-of-hooks</code>, déjà active dans Argus, refuse d'appeler <code>useState</code> dans une fonction dont le nom commence par une minuscule. Le nom du fichier et l'export nommé restent une affaire de relecture.`,
+  run(){focus([3],"t1",[]);tally(1,1)}},
+ {t:"Des props typées, sans any",
+  x:`<p><code>props: any</code> désactive TypeScript pour tout le composant : <code>props.selct</code> compilerait. Une <code>interface</code> locale documente le contrat, et la déstructuration le rend lisible.</p><p>Inutile d'écrire <code>React.FC</code> : un type de retour déduit suffit.</p>`,
+  code:`!interface RoomSummaryProps {
+!  roomId: string;
+!  onSelect: (id: string) => void;
+!}`,
+  w:`Vérifiable par un outil : oui. La règle oxlint <code>typescript/no-explicit-any</code> le signale.`,
+  run(){focus([3,4,12],"t2",["t1"]);tally(2,2)}},
+ {t:"Les données serveur passent par la couche de requêtes",
+  x:`<p><code>fetch</code> dans un <code>useEffect</code> : pas d'état de chargement ni d'erreur, pas d'annulation, pas de cache, et un tableau de dépendances vide qui ignore un changement de <code>id</code>.</p><p>Dans Argus, c'est le travail de TanStack Query : <code>useRoomQuery(roomId)</code>, défini une seule fois dans <code>src/api/rooms.ts</code>.</p>`,
+  code:`!const { data: room, isError } = useRoomQuery(roomId);`,
+  w:`Vérifiable par un outil : la dépendance oubliée, oui (<code>react/exhaustive-deps</code> dans oxlint). « Pas de fetch dans un composant », non : c'est une décision d'équipe, à écrire dans le CLAUDE.md et à relire.`,
+  run(){focus([4,7,8,9],"t3",["t1","t2"]);tally(3,3)}},
+ {t:"Pas de state dérivé",
+  x:`<p><code>solved</code> se calcule à partir de <code>room</code>. Le stocker dans un state synchronisé par un effet ajoute un rendu de plus, et un instant où les deux valeurs ne sont pas d'accord.</p><p>Ce qui se calcule se calcule <b>pendant le rendu</b>. S'il est coûteux : <code>useMemo</code>, ou le compiler.</p>`,
+  code:`!const solved = room.puzzles.filter((p) => p.status === "solved").length;`,
+  w:`Vérifiable par un outil : pas de façon fiable. C'est un des points à chercher en relecture, avec « un effet pour réagir à un clic » (le code va dans le gestionnaire).`,
+  run(){focus([5,11,12,13],"t4",["t1","t2","t3"]);tally(4,3)}},
+ {t:"Événements : handleX dedans, onX dehors",
+  x:`<p>La convention de React : la prop s'appelle <code>onSelect</code> (« quand on sélectionne »), le gestionnaire local <code>handleClick</code> (« ce que je fais »). On lit tout de suite qui décide quoi.</p>`,
+  code:`!function handleClick() {
+!  onSelect(roomId);
+!}`,
+  w:`Vérifiable par un outil : non, c'est une convention de nommage. Elle se relit, et l'assistant la suit si elle est visible dans le code existant.`,
+  run(){focus([15,16,17],"t5",["t1","t2","t3","t4"]);tally(5,3)}},
+ {t:"Un élément cliquable est un bouton",
+  x:`<p>Un <code>&lt;div onClick&gt;</code> ne reçoit pas le focus au clavier, ne réagit pas à Entrée, et n'est pas annoncé comme cliquable. Un <code>&lt;button type="button"&gt;</code> fait tout cela sans une ligne de plus.</p><p>Même logique pour le chargement : <code>role="status"</code> annonce « Chargement… » aux lecteurs d'écran. Et les tests qui cherchent <code>getByRole("button")</code> trouvent enfin l'élément.</p>`,
+  code:`!<button type="button" className="room-summary" onClick={handleClick}>`,
+  w:`Vérifiable par un outil : oui. Avec le plugin <code>jsx-a11y</code> d'oxlint, les règles <code>click-events-have-key-events</code> et <code>no-static-element-interactions</code> le signalent.`,
+  run(){focus([19,21],"t6",["t1","t2","t3","t4","t5"]);tally(6,4)}},
+ {t:"La version relue",
+  x:`<p>Six écarts, dont quatre auraient pu être signalés par un outil avant toute relecture (vérifié avec oxlint sur ce fichier : 10 erreurs). C'est la conclusion à tirer pour la code review de 15h30 : <b>ce qu'un outil peut vérifier, on le confie à l'outil</b>, et la relecture humaine garde les questions de conception.</p>`,
+  code:`interface RoomSummaryProps {
+  roomId: string;
+  onSelect: (id: string) => void;
+}
+
+export function RoomSummary({ roomId, onSelect }: RoomSummaryProps) {
+  const { data: room, isError } = useRoomQuery(roomId);
+
+  if (!room) {
+    return isError ? <p role="alert">Salle introuvable.</p> : <p role="status">Chargement…</p>;
+  }
+
+  const solved = room.puzzles.filter((p) => p.status === "solved").length;
+
+  function handleClick() {
+    onSelect(roomId);
+  }
+
+  return (
+    <button type="button" className="room-summary" onClick={handleClick}>
+      <h3>{room.name}</h3>
+      <p>{solved}/{room.puzzles.length}</p>
+    </button>
+  );
+}`,
+  w:`Configuration oxlint utilisée pour vérifier ces règles : plugins <code>react</code>, <code>typescript</code>, <code>jsx-a11y</code> ; règles <code>react/rules-of-hooks</code>, <code>typescript/no-explicit-any</code>, <code>react/exhaustive-deps</code>, <code>jsx-a11y/click-events-have-key-events</code>, <code>jsx-a11y/no-static-element-interactions</code>.`,
+  run(){LI().forEach((l)=>l.className="fixed");T.forEach((t)=>$(t).classList.add("tool"));tally(6,4)}}
+];
+
+function show(i){
+  cur=Math.max(0,Math.min(S.length-1,i));
+  const s=S[cur];
+  clear();
+  $("stepn").textContent=`Étape ${cur} sur ${S.length-1}`;
+  $("title").textContent=s.t;
+  $("txt").innerHTML=s.x;
+  $("why").innerHTML=s.w||"";
+  $("code").hidden=!s.code;
+  $("code").innerHTML=s.code?codeHtml(s.code):"";
+  [0,1,2].forEach((k)=>setN(k,"·"));
+  $("prev").disabled=cur===0;$("next").disabled=cur===S.length-1;
+  document.querySelectorAll(".dots button").forEach((b,k)=>b.classList.toggle("cur",k===cur));
+  try{history.replaceState(null,"","#etape-"+cur)}catch(e){}
+  reset();
+  if(s.run)s.run();
+}
+$("dots").innerHTML=S.map((_,k)=>`<button aria-label="Étape ${k}">${k}</button>`).join("");
+$("dots").addEventListener("click",(e)=>{const b=e.target.closest("button");if(b)show([...b.parentNode.children].indexOf(b))});
+$("prev").onclick=()=>show(cur-1);
+$("next").onclick=()=>show(cur+1);
+$("replay").onclick=()=>show(cur);
+addEventListener("keydown",(e)=>{
+  if(e.target.closest&&e.target.closest("input,textarea,select"))return;
+  if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();show(cur+1)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();show(cur-1)}
+  else if(e.key==="r"||e.key==="R")show(cur);
+});
+const m=location.hash.match(/^#etape-(\d+)$/);
+show(m?+m[1]:0);
+addEventListener("hashchange",()=>{const n=location.hash.match(/^#etape-(\d+)$/);if(n&&+n[1]!==cur)show(+n[1])});
+}
+</script>

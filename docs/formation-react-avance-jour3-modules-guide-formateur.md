@@ -12,7 +12,7 @@ Déroulé minuté, corrigés et chiffres mesurés pour les quatre sujets votés 
 | `solutions/jour3-tp9-formulaires` | `src/forms/hintSchema.ts`, `HintForm.tsx` (react-hook-form), `HintFormTanstack.tsx` (bonus), 14 tests |
 | `solutions/jour3-tp10-i18n` | `src/i18n/` (fr, en, configuration, typage), `LanguageSwitcher.tsx`, composants traduits, 11 tests |
 | `solutions/jour3-tp11-ia` | `CLAUDE.md` de référence, `.claude/settings.json` (hook `Stop` et règles `deny`), `RoomDetail.a-relire.tsx` |
-| pages animées | « Formulaires », « i18n », « L'IA dans la boucle », « Conventions » : à projeter en ouverture de chaque sujet |
+| pages animées | à projeter en ouverture de chaque sujet (flèches ou Espace pour avancer, R pour rejouer) : [Formulaires pas à pas](https://claude.ai/artifact/Vx1cfh69PYgf2inLVbkfEn), [I18n pas à pas](https://claude.ai/artifact/SQQPVvjzxwQPyoW6JMFSYB), [L'IA dans la boucle](https://claude.ai/artifact/B1vEfspM3qT1xdzRWgWhZF), [Conventions pas à pas](https://claude.ai/artifact/SM4rtTdGjL7WyoZtTTJWzw). Sources HTML dans `docs/pages-animees/` |
 
 ## Déroulé
 

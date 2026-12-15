@@ -1,0 +1,276 @@
+<title>I18n pas à pas</title>
+<meta name="claude:search" content="Leçon animée pas à pas sur l'internationalisation d'une application React avec i18next et react-i18next, appliquée à la console Argus. On suit un appel à t() : la clé, la langue active, Intl.PluralRules, la forme choisie, le texte. Pluriels français et anglais, dates avec Intl, clés typées, pièges de la concaténation, et une dernière étape interactive.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:#161b22;--line:#30363d;--ink:#e6edf3;--mute:#8b949e;--or:#f0883e;--or2:#ffb37a;--gr:#3fb950;--bl:#58a6ff;--rd:#f85149;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,code,.mono,kbd,.step,.num b,.brand{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header .brand{font:700 22px var(--mono);color:var(--or);letter-spacing:.06em}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 Inter,system-ui,sans-serif;margin:.2em 0 .25em}
+header p{color:var(--mute);margin:0;max-width:62ch}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px}
+.node{position:relative;border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:600 14.5px var(--mono);background:#0f141b;transition:border-color .25s,box-shadow .25s,background .25s,opacity .25s}
+.node small{display:block;font:400 13px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.node.on{border-color:var(--or);box-shadow:0 0 0 3px rgba(240,136,62,.25);background:#1d1610}
+.node.ok{border-color:var(--gr);box-shadow:0 0 0 3px rgba(63,185,80,.18);background:#0f1d14}
+.node.ko{border-color:var(--rd);box-shadow:0 0 0 3px rgba(248,81,73,.2);background:#241112}
+.node.off{opacity:.35}
+.flow{display:grid;gap:8px}
+.flow .node+.node::before{content:"";position:absolute;left:24px;top:-9px;height:8px;border-left:2px solid var(--line)}
+.side{display:grid;gap:14px}
+.step{font:600 14px var(--mono);color:var(--or)}
+h2{font:700 clamp(24px,2.6vw,32px)/1.15 Inter,sans-serif;margin:0}
+.txt p{margin:.4em 0}
+.txt code,.why code,.stage code{font:500 .92em var(--mono);color:var(--or2)}
+pre{margin:0;background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:12px 0;font:500 13.5px/1.6 var(--mono);overflow-x:auto}
+pre span{display:block;padding:0 14px;white-space:pre}
+pre span.hl{background:rgba(240,136,62,.16);box-shadow:inset 3px 0 var(--or)}
+pre span.bad{background:rgba(248,81,73,.14);box-shadow:inset 3px 0 var(--rd)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.num{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.num b{display:block;font:700 clamp(26px,3.2vw,38px)/1.1 var(--mono)}
+.num span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.num.a b{color:var(--or)}.num.b b{color:var(--or2)}.num.c b{color:var(--gr)}
+.why{font-size:14.5px;color:var(--mute);border-left:3px solid var(--bl);padding:4px 10px}
+.why:empty{display:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:#21262d;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+button.go{background:var(--or);color:#1a0f05;border-color:var(--or)}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.dots button{min-height:28px;min-width:28px;padding:0;font:600 12px var(--mono);border-radius:50%}
+.dots button.cur{background:var(--or);color:#1a0f05;border-color:var(--or)}
+.foot{color:var(--mute);font-size:13px}
+kbd{font:600 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.lbl{font:600 12px var(--mono);color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.cardm{background:#0f141b;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:500 14px var(--mono)}
+.cardm b{display:block;font:600 15px Inter,sans-serif;margin-bottom:4px}
+.cardm p{margin:2px 0;transition:color .3s,background .3s;border-radius:4px;padding:0 4px}
+.cardm p.on{background:rgba(240,136,62,.18);color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.lang{display:flex;gap:6px}
+.lang span{font:700 13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--mute)}
+.lang span.on{border-color:var(--or);color:var(--or)}
+.flow .node{font-size:13.5px}
+.flow .node .v{display:block;font:500 13px var(--mono);color:var(--or2);margin-top:3px;min-height:1.2em;white-space:pre-wrap}
+.play{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.play button{min-height:40px;padding:0 12px}
+.play button.on{border-color:var(--or);color:var(--or)}
+
+*{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+</style>
+
+<header class="band"><div class="wrap">
+  <div class="brand">ARGUS</div>
+  <h1>I18n pas à pas</h1>
+  <p>D'une clé à un texte : comment i18next choisit le bon pluriel, pourquoi 0 est au singulier en français, et ce qui ne doit jamais être traduit côté client.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="stage" aria-label="Schéma animé">
+<div class="top">
+  <div class="cardm" aria-label="Carte de salle">
+    <b>Le Tombeau Maudit</b>
+    <p id="c1">3 énigme(s)</p>
+    <p id="c2">0 événement(s)</p>
+    <p id="c3">Fin estimée : 24 min</p>
+  </div>
+  <div class="lang" aria-label="Langue active"><span id="l-fr" class="on">FR</span><span id="l-en">EN</span></div>
+</div>
+<div class="lbl">Ce que fait t("room.events", { count })</div>
+<div class="flow">
+  <div class="node" id="q0">L'appel<span class="v" id="v0"></span></div>
+  <div class="node" id="q1">La langue active<span class="v" id="v1"></span></div>
+  <div class="node" id="q2">Intl.PluralRules<span class="v" id="v2"></span></div>
+  <div class="node" id="q3">La clé choisie<span class="v" id="v3"></span></div>
+  <div class="node" id="q4">Le texte<span class="v" id="v4"></span></div>
+</div>
+<div class="play" id="play" hidden>
+  <span class="lbl">Langue</span><button id="b-fr">fr</button><button id="b-en">en</button>
+  <span class="lbl">count</span><button id="b-m">−1</button><button id="b-p">+1</button>
+</div>
+</section>
+  <section class="side" aria-live="polite">
+    <div class="step" id="stepn"></div>
+    <h2 id="title"></h2>
+    <div class="txt" id="txt"></div>
+    <div class="nums" id="nums">
+      <div class="num a"><b id="n0">·</b><span>count</span></div>
+      <div class="num b"><b id="n1">·</b><span>langue</span></div>
+      <div class="num c"><b id="n2">·</b><span>forme plurielle</span></div>
+    </div>
+    <div class="why" id="why"></div>
+    <pre id="code"></pre>
+    <div class="ctl">
+      <button id="prev">Précédent</button>
+      <button id="replay">Rejouer</button>
+      <button id="next" class="go">Suivant</button>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="foot">Clavier : <kbd>→</kbd> ou <kbd>Espace</kbd> pour avancer, <kbd>←</kbd> pour revenir, <kbd>R</kbd> pour rejouer.</p>
+  </section>
+</div></main>
+
+<script>
+{
+const $=(id)=>document.getElementById(id);
+const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cur=0,timers=[];
+const at=(ms,f)=>timers.push(setTimeout(f,red?0:ms));
+const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+const esc=(s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const cls=(id,c,on)=>$(id).classList.toggle(c,on);
+const nodes=(ids,state)=>ids.forEach((id)=>{const e=$(id);e.classList.remove("on","ok","ko","off");if(state)e.classList.add(state)});
+function setN(i,v){$("n"+i).textContent=v}
+function countTo(i,to,ms){if(red||!to){setN(i,to);return}for(let k=1;k<=to;k++)at(ms*k/to,()=>setN(i,k))}
+function codeHtml(src){return src.split("\n").map((l)=>l.startsWith("!")?`<span class="hl">${esc(l.slice(1))||" "}</span>`:l.startsWith("?")?`<span class="bad">${esc(l.slice(1))||" "}</span>`:`<span>${esc(l)||" "}</span>`).join("")}
+
+const Q=["q0","q1","q2","q3","q4"];
+const R={
+  fr:{puzzles_one:"{{count}} énigme",puzzles_other:"{{count}} énigmes",events_one:"{{count}} événement",events_other:"{{count}} événements",end:"Fin estimée : {{minutes}} min"},
+  en:{puzzles_one:"{{count}} puzzle",puzzles_other:"{{count}} puzzles",events_one:"{{count}} event",events_other:"{{count}} events",end:"Estimated end: {{minutes}} min"}
+};
+let lang="fr",n=0;
+function tr(l,key,count){const f=new Intl.PluralRules(l).select(count);const k=R[l][key+"_"+f]?key+"_"+f:key+"_other";return {form:f,key:k,txt:R[l][k].replace("{{count}}",count)}}
+function badges(l){cls("l-fr","on",l==="fr");cls("l-en","on",l==="en")}
+function setLang(l){lang=l;badges(l)}
+function card(l,puz,ev){$("c1").textContent=tr(l,"puzzles",puz).txt;$("c2").textContent=tr(l,"events",ev).txt;$("c3").textContent=R[l].end.replace("{{minutes}}",24)}
+function reset(){
+  nodes(Q,null);["v0","v1","v2","v3","v4"].forEach((id)=>$(id).textContent="");
+  ["c1","c2","c3"].forEach((id)=>$(id).classList.remove("on"));
+  $("play").hidden=true;badges("fr");
+  $("c1").textContent="3 énigme(s)";$("c2").textContent="0 événement(s)";$("c3").textContent="Fin estimée : 24 min";
+}
+function walk(l,count,line){
+  const r=tr(l,"events",count);
+  const vals=[`t("room.events", { count: ${count} })`,`i18n.language = "${l}"`,`new Intl.PluralRules("${l}").select(${count}) → "${r.form}"`,`room.${r.key} : "${R[l][r.key]}"`,`"${r.txt}"`];
+  Q.forEach((id,k)=>at(450*k,()=>{nodes(Q,null);Q.slice(0,k).forEach((d)=>$(d).classList.add("ok"));$(id).classList.add("on");$("v"+k).textContent=vals[k]}));
+  at(450*Q.length,()=>{nodes(Q,"ok");if(line){$(line).textContent=r.txt;$(line).classList.add("on")}});
+  return r;
+}
+function live(){
+  reset();$("play").hidden=false;badges(lang);
+  card(lang,3,n);
+  const r=tr(lang,"events",n);
+  const vals=[`t("room.events", { count: ${n} })`,`i18n.language = "${lang}"`,`new Intl.PluralRules("${lang}").select(${n}) → "${r.form}"`,`room.${r.key} : "${R[lang][r.key]}"`,`"${r.txt}"`];
+  vals.forEach((v,k)=>$("v"+k).textContent=v);nodes(Q,"ok");$("c2").classList.add("on");
+  cls("b-fr","on",lang==="fr");cls("b-en","on",lang==="en");
+  setN(0,n);setN(1,lang);setN(2,r.form);
+}
+$("b-fr").onclick=()=>{lang="fr";live()};$("b-en").onclick=()=>{lang="en";live()};
+$("b-m").onclick=()=>{n=Math.max(0,n-1);live()};$("b-p").onclick=()=>{n=Math.min(99,n+1);live()};
+const S=[
+ {t:"« énigme(s) » : le pluriel paresseux",
+  x:`<p>La carte d'Argus affiche « 3 énigme(s) » et « 0 événement(s) ». Ça se lit, mais ce n'est ni du français ni traduisible : en anglais, en polonais ou en arabe, les règles de pluriel sont différentes.</p><p>On va suivre ce que fait <code>t()</code> pour une seule ligne : le nombre d'événements.</p>`,
+  code:`?<p>{room.events.length} événement(s)</p>`},
+ {t:"Une clé, un nombre",
+  x:`<p>On ne stocke plus un texte mais <b>une clé</b>, et on passe le nombre dans <code>count</code>. i18next lit la langue active, demande à <code>Intl.PluralRules</code> la <b>forme</b> de ce nombre, puis choisit la clé suffixée.</p>`,
+  code:`!<p>{t("room.events", { count: room.events.length })}</p>
+
+// fr.ts
+events_one: "{{count}} événement",
+events_other: "{{count}} événements",`,
+  run(){const r=walk("fr",2,"c2");at(450*5,()=>{setN(0,2);setN(1,"fr");setN(2,r.form)})}},
+ {t:"0 en français : singulier",
+  x:`<p>Surprise : en français, <b>0 est au singulier</b>. <code>Intl.PluralRules("fr").select(0)</code> renvoie <code>"one"</code>, comme pour 1. D'où « 0 événement ».</p><p>Personne n'a à le coder : la règle vient du navigateur, pour chaque langue.</p>`,
+  code:`new Intl.PluralRules("fr").select(0);   // "one"
+new Intl.PluralRules("fr").select(1);   // "one"
+new Intl.PluralRules("fr").select(2);   // "other"`,
+  run(){const r=walk("fr",0,"c2");at(450*5,()=>{setN(0,0);setN(1,"fr");setN(2,r.form)})}},
+ {t:"Changer de langue : la même clé, une autre règle",
+  x:`<p><code>i18n.changeLanguage("en")</code> : tous les composants qui utilisent <code>useTranslation</code> se re-rendent. En anglais, 0 relève de <code>"other"</code> : « 0 events ».</p>`,
+  code:`!await i18n.changeLanguage("en");
+
+new Intl.PluralRules("en").select(0);   // "other"`,
+  w:`Le corrigé du TP10 retient la langue dans <code>localStorage</code> et met à jour <code>&lt;html lang&gt;</code>, pour les lecteurs d'écran et la césure.`,
+  run(){setLang("en");card("en",3,0);["c1","c3"].forEach((id)=>$(id).classList.add("on"));const r=walk("en",0,"c2");at(450*5,()=>{setN(0,0);setN(1,"en");setN(2,r.form)})}},
+ {t:"Les dates et les nombres suivent la langue",
+  x:`<p>Le même principe vaut pour les heures, les nombres et les durées relatives : <code>Intl</code> sait les formater, à condition de lui passer <b>la langue de l'interface</b>, pas celle du navigateur.</p>`,
+  code:`const time = new Intl.DateTimeFormat(i18n.resolvedLanguage, { timeStyle: "medium" });
+!time.format(event.timestamp);   // fr : 14:05:12   en : 2:05:12 PM
+
+new Intl.RelativeTimeFormat("fr", { numeric: "auto" }).format(-2, "minute");
+// "il y a 2 minutes"`,
+  run(){
+    const d=new Date(Date.UTC(2026,11,16,13,5,12));
+    const f=(l)=>new Intl.DateTimeFormat(l,{timeStyle:"medium",timeZone:"UTC"}).format(d);
+    const rel=(l)=>new Intl.RelativeTimeFormat(l,{numeric:"auto"}).format(-2,"minute");
+    const v=[`Intl.DateTimeFormat`,`fr : ${f("fr")}`,`en : ${f("en")}`,`fr : ${rel("fr")}`,`en : ${rel("en")}`];
+    Q.forEach((id,k)=>at(400*k,()=>{$(id).classList.add("ok");$("v"+k).textContent=v[k]}));
+  }},
+ {t:"Une faute de frappe ne compile plus",
+  x:`<p>En déclarant le type des ressources, chaque appel à <code>t()</code> est vérifié : une clé inexistante est une <b>erreur de compilation</b>, et l'éditeur propose les clés.</p><p>Côté traductions, <code>satisfies</code> refuse une clé oubliée ou en trop dans <code>en.ts</code>.</p>`,
+  code:`declare module "i18next" {
+  interface CustomTypeOptions {
+!    resources: { translation: Translation };
+  }
+}
+
+?t("room.puzle", { count })   // erreur TS : clé inconnue
+
+export const en = { /* … */ } satisfies Translation;`},
+ {t:"Ne jamais coller deux traductions",
+  x:`<p>Première version de l'en-tête : <code>t("subtitle") + " : " + t("rooms")</code>. Résultat en anglais : « Supervision desk <b>:</b> 5 rooms running », avec l'espace français avant les deux-points.</p><p>On traduit <b>la phrase entière</b>, ponctuation comprise : l'ordre des mots et la typographie appartiennent à chaque langue.</p>`,
+  code:`?{t("app.subtitle")} : {t("app.roomsRunning", { count })}
+
+!subtitleWithRooms_other: "Poste de supervision : {{count}} salles en cours",
+!subtitleWithRooms_other: "Supervision desk: {{count}} rooms running",`},
+ {t:"L'interface se traduit, les données non",
+  x:`<p>Le nom des salles, le libellé des énigmes, les messages des capteurs viennent du <b>serveur</b> : ils restent en français. Interface en anglais, l'indice envoyé s'affiche « Indice : Look under the rug », parce que le préfixe est ajouté par l'API.</p><p>La bonne pratique : le serveur stocke un <b>code</b> d'événement, le client le traduit.</p>`,
+  code:`// Côté serveur (mock)
+?addEvent(room, \`Indice : \${message}\`);
+
+// Mieux : un code et des paramètres, traduits par le client
+!{ type: "hint", message }`},
+ {t:"À vous de jouer",
+  x:`<p>Changez la langue et le nombre : la forme, la clé et le texte sont calculés en direct par le navigateur, avec les mêmes règles qu'i18next.</p><p>Essayez 0, 1 et 2 dans les deux langues.</p>`,
+  code:`t("room.events", { count })`,
+  w:`Pour aller plus loin : certaines langues ont jusqu'à six formes (<code>zero</code>, <code>one</code>, <code>two</code>, <code>few</code>, <code>many</code>, <code>other</code>). Le code ne change pas, seules les ressources s'allongent.`,
+  run(){n=0;lang="fr";live()}}
+];
+
+function show(i){
+  cur=Math.max(0,Math.min(S.length-1,i));
+  const s=S[cur];
+  clear();
+  $("stepn").textContent=`Étape ${cur} sur ${S.length-1}`;
+  $("title").textContent=s.t;
+  $("txt").innerHTML=s.x;
+  $("why").innerHTML=s.w||"";
+  $("code").hidden=!s.code;
+  $("code").innerHTML=s.code?codeHtml(s.code):"";
+  [0,1,2].forEach((k)=>setN(k,"·"));
+  $("prev").disabled=cur===0;$("next").disabled=cur===S.length-1;
+  document.querySelectorAll(".dots button").forEach((b,k)=>b.classList.toggle("cur",k===cur));
+  try{history.replaceState(null,"","#etape-"+cur)}catch(e){}
+  reset();
+  if(s.run)s.run();
+}
+$("dots").innerHTML=S.map((_,k)=>`<button aria-label="Étape ${k}">${k}</button>`).join("");
+$("dots").addEventListener("click",(e)=>{const b=e.target.closest("button");if(b)show([...b.parentNode.children].indexOf(b))});
+$("prev").onclick=()=>show(cur-1);
+$("next").onclick=()=>show(cur+1);
+$("replay").onclick=()=>show(cur);
+addEventListener("keydown",(e)=>{
+  if(e.target.closest&&e.target.closest("input,textarea,select"))return;
+  if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();show(cur+1)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();show(cur-1)}
+  else if(e.key==="r"||e.key==="R")show(cur);
+});
+const m=location.hash.match(/^#etape-(\d+)$/);
+show(m?+m[1]:0);
+addEventListener("hashchange",()=>{const n=location.hash.match(/^#etape-(\d+)$/);if(n&&+n[1]!==cur)show(+n[1])});
+}
+</script>

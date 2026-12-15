@@ -1,0 +1,269 @@
+<title>Formulaires pas à pas</title>
+<meta name="claude:search" content="Leçon animée pas à pas sur les formulaires React avec react-hook-form et zod, appliquée au formulaire d'indice de la console Argus. On avance avec Suivant : la saisie, le nombre de rendus, le trajet d'une soumission jusqu'au serveur, les erreurs de champ, la règle entre deux champs et l'erreur serveur. Cours interactif sur fond sombre de console.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:#161b22;--line:#30363d;--ink:#e6edf3;--mute:#8b949e;--or:#f0883e;--or2:#ffb37a;--gr:#3fb950;--bl:#58a6ff;--rd:#f85149;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,code,.mono,kbd,.step,.num b,.brand{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header .brand{font:700 22px var(--mono);color:var(--or);letter-spacing:.06em}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 Inter,system-ui,sans-serif;margin:.2em 0 .25em}
+header p{color:var(--mute);margin:0;max-width:62ch}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px}
+.node{position:relative;border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:600 14.5px var(--mono);background:#0f141b;transition:border-color .25s,box-shadow .25s,background .25s,opacity .25s}
+.node small{display:block;font:400 13px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.node.on{border-color:var(--or);box-shadow:0 0 0 3px rgba(240,136,62,.25);background:#1d1610}
+.node.ok{border-color:var(--gr);box-shadow:0 0 0 3px rgba(63,185,80,.18);background:#0f1d14}
+.node.ko{border-color:var(--rd);box-shadow:0 0 0 3px rgba(248,81,73,.2);background:#241112}
+.node.off{opacity:.35}
+.flow{display:grid;gap:8px}
+.flow .node+.node::before{content:"";position:absolute;left:24px;top:-9px;height:8px;border-left:2px solid var(--line)}
+.side{display:grid;gap:14px}
+.step{font:600 14px var(--mono);color:var(--or)}
+h2{font:700 clamp(24px,2.6vw,32px)/1.15 Inter,sans-serif;margin:0}
+.txt p{margin:.4em 0}
+.txt code,.why code,.stage code{font:500 .92em var(--mono);color:var(--or2)}
+pre{margin:0;background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:12px 0;font:500 13.5px/1.6 var(--mono);overflow-x:auto}
+pre span{display:block;padding:0 14px;white-space:pre}
+pre span.hl{background:rgba(240,136,62,.16);box-shadow:inset 3px 0 var(--or)}
+pre span.bad{background:rgba(248,81,73,.14);box-shadow:inset 3px 0 var(--rd)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.num{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.num b{display:block;font:700 clamp(26px,3.2vw,38px)/1.1 var(--mono)}
+.num span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.num.a b{color:var(--or)}.num.b b{color:var(--or2)}.num.c b{color:var(--gr)}
+.why{font-size:14.5px;color:var(--mute);border-left:3px solid var(--bl);padding:4px 10px}
+.why:empty{display:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:#21262d;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+button.go{background:var(--or);color:#1a0f05;border-color:var(--or)}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.dots button{min-height:28px;min-width:28px;padding:0;font:600 12px var(--mono);border-radius:50%}
+.dots button.cur{background:var(--or);color:#1a0f05;border-color:var(--or)}
+.foot{color:var(--mute);font-size:13px}
+kbd{font:600 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.lbl{font:600 12px var(--mono);color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.mock{background:#0f141b;border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.frow label{font-size:13px;color:var(--mute);min-width:3.6em}
+.inp{flex:1;min-width:10em;min-height:40px;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font:500 15px var(--mono);background:#161b22;white-space:pre;overflow:hidden}
+.inp.bad,.sel.bad{border-color:var(--rd)}
+.inp i{display:inline-block;width:2px;height:1.05em;background:var(--or);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.fbtn{min-height:40px;border-radius:7px;padding:0 14px;background:var(--or);color:#1a0f05;border:0;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center}
+.fbtn.busy{opacity:.55}
+.sel{border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:14px;background:#161b22}
+.radio{font-size:14px;color:var(--mute)}.radio.on{color:var(--ink)}
+.help{font:500 13px var(--mono);color:var(--mute);min-height:1.2em}
+.err{color:var(--rd);font-size:13.5px;min-height:0}
+.err:empty{display:none}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pipe .node{font-size:12.5px;padding:8px;text-align:center}
+@media(max-width:520px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.val{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;font:500 13px var(--mono);white-space:pre-wrap}
+.val b{display:block;font:600 11.5px Inter,sans-serif;color:var(--mute);margin-bottom:2px}
+
+*{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+</style>
+
+<header class="band"><div class="wrap">
+  <div class="brand">ARGUS</div>
+  <h1>Formulaires pas à pas</h1>
+  <p>Le formulaire d'indice d'Argus, de la frappe au serveur : ce que React re-rend, où vivent les règles, et comment ne rien perdre quand l'envoi échoue.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="stage" aria-label="Schéma animé">
+<div class="mock" aria-label="Formulaire d'indice">
+  <div class="frow"><label>Indice</label><div class="inp" id="f-in"><span id="f-txt"></span><i></i></div><span class="fbtn" id="f-btn">Envoyer</span></div>
+  <div class="help"><span id="f-cnt">0/140</span> <span class="err" id="f-e1"></span></div>
+  <div class="frow"><label>Énigme</label><span class="sel" id="f-sel">Indice général</span><span class="radio on" id="f-r1">● Coup de pouce</span><span class="radio" id="f-r2">○ Direct</span></div>
+  <div class="err" id="f-e2"></div>
+  <div class="err" id="f-e3"></div>
+</div>
+<div class="lbl">Le trajet d'une soumission</div>
+<div class="pipe">
+  <div class="node" id="p0">Saisie<small>le DOM</small></div>
+  <div class="node" id="p1">handleSubmit<small>empêche l'envoi</small></div>
+  <div class="node" id="p2">zodResolver<small>le schéma</small></div>
+  <div class="node" id="p3">onSubmit<small>mutateAsync</small></div>
+  <div class="node" id="p4">Serveur<small>POST hints</small></div>
+</div>
+<div class="box">
+  <div class="val" id="v-in"><b>Valeurs du formulaire</b>·</div>
+  <div class="val" id="v-out"><b>Indice validé</b>·</div>
+</div>
+</section>
+  <section class="side" aria-live="polite">
+    <div class="step" id="stepn"></div>
+    <h2 id="title"></h2>
+    <div class="txt" id="txt"></div>
+    <div class="nums" id="nums">
+      <div class="num a"><b id="n0">·</b><span>rendus de HintForm</span></div>
+      <div class="num b"><b id="n1">·</b><span>rendus du compteur</span></div>
+      <div class="num c"><b id="n2">·</b><span>erreurs affichées</span></div>
+    </div>
+    <div class="why" id="why"></div>
+    <pre id="code"></pre>
+    <div class="ctl">
+      <button id="prev">Précédent</button>
+      <button id="replay">Rejouer</button>
+      <button id="next" class="go">Suivant</button>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="foot">Clavier : <kbd>→</kbd> ou <kbd>Espace</kbd> pour avancer, <kbd>←</kbd> pour revenir, <kbd>R</kbd> pour rejouer.</p>
+  </section>
+</div></main>
+
+<script>
+{
+const $=(id)=>document.getElementById(id);
+const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cur=0,timers=[];
+const at=(ms,f)=>timers.push(setTimeout(f,red?0:ms));
+const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+const esc=(s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const cls=(id,c,on)=>$(id).classList.toggle(c,on);
+const nodes=(ids,state)=>ids.forEach((id)=>{const e=$(id);e.classList.remove("on","ok","ko","off");if(state)e.classList.add(state)});
+function setN(i,v){$("n"+i).textContent=v}
+function countTo(i,to,ms){if(red||!to){setN(i,to);return}for(let k=1;k<=to;k++)at(ms*k/to,()=>setN(i,k))}
+function codeHtml(src){return src.split("\n").map((l)=>l.startsWith("!")?`<span class="hl">${esc(l.slice(1))||" "}</span>`:l.startsWith("?")?`<span class="bad">${esc(l.slice(1))||" "}</span>`:`<span>${esc(l)||" "}</span>`).join("")}
+
+const P=["p0","p1","p2","p3","p4"];
+let renders=0,counts=0;
+function reset(){
+  nodes(P,null);
+  $("f-txt").textContent="";$("f-cnt").textContent="0/140";
+  ["f-e1","f-e2","f-e3"].forEach((id)=>$(id).textContent="");
+  $("f-in").classList.remove("bad");$("f-sel").classList.remove("bad");
+  $("f-btn").textContent="Envoyer";$("f-btn").classList.remove("busy");
+  $("f-sel").textContent="Indice général";
+  $("f-r1").textContent="● Coup de pouce";$("f-r1").classList.add("on");$("f-r2").textContent="○ Direct";$("f-r2").classList.remove("on");
+  $("v-in").innerHTML="<b>Valeurs du formulaire</b>·";$("v-out").innerHTML="<b>Indice validé</b>·";
+  renders=0;counts=0;
+}
+function type(str,ms,each){
+  [...str].forEach((ch,k)=>at(ms*(k+1),()=>{$("f-txt").textContent+=ch;const n=$("f-txt").textContent.trim().length;$("f-cnt").textContent=n+"/140";each&&each()}));
+  return ms*(str.length+1);
+}
+function vals(msg,pz,tone){$("v-in").innerHTML="<b>Valeurs du formulaire</b>"+esc(`{ message: "${msg}", puzzleId: "${pz}", tone: "${tone}" }`)}
+function out(txt){$("v-out").innerHTML="<b>Indice validé</b>"+esc(txt)}
+function direct(){$("f-r1").textContent="○ Coup de pouce";$("f-r1").classList.remove("on");$("f-r2").textContent="● Direct";$("f-r2").classList.add("on")}
+function submitTo(last,ok){
+  const seq=P.slice(0,last+1);
+  seq.forEach((id,k)=>at(400*k,()=>{nodes(P,null);seq.slice(0,k).forEach((d)=>$(d).classList.add("ok"));$(id).classList.add("on")}));
+  at(400*seq.length,()=>{nodes(P,null);seq.slice(0,-1).forEach((d)=>$(d).classList.add("ok"));$(seq[seq.length-1]).classList.add(ok?"ok":"ko")});
+  return 400*seq.length;
+}
+const S=[
+ {t:"Le formulaire d'indice du maître du jeu",
+  x:`<p>Un message de 5 à 140 caractères, une énigme visée, un ton. Un indice <b>direct</b> doit viser une énigme. L'envoi peut échouer.</p><p>On suit deux choses : <b>combien de fois React re-rend</b> pendant la saisie, et <b>le trajet d'une soumission</b>, du champ jusqu'au serveur.</p>`,
+  code:`<HintForm puzzles={room.puzzles} onSubmit={sendHint} />`},
+ {t:"Champ contrôlé : un rendu par frappe",
+  x:`<p>Avec <code>useState</code>, chaque frappe appelle <code>setMessage</code> : <b>tout le formulaire re-rend</b>, à chaque caractère.</p><p>Sur un petit formulaire, c'est sans conséquence. Sur un formulaire de 40 champs avec des listes, ça se mesure.</p>`,
+  code:`const [message, setMessage] = useState("");
+!<input value={message} onChange={(e) => setMessage(e.target.value)} />`,
+  run(){setN(0,0);setN(1,0);setN(2,0);type("Regardez",150,()=>{renders++;setN(0,renders)})}},
+ {t:"register : la valeur reste dans le DOM",
+  x:`<p>react-hook-form branche le champ par une <b>ref</b> : la valeur vit dans le DOM, React ne re-rend pas pendant la frappe.</p><p>Le compteur, lui, doit suivre : <code>useWatch</code> dans un <b>petit composant enfant</b> ne fait re-rendre que lui. C'est le TP5 appliqué aux formulaires.</p>`,
+  code:`!<input {...register("message")} />
+
+function CharCount({ control }) {
+!  const message = useWatch({ control, name: "message" });
+  return <span>{message.trim().length}/140</span>;
+}`,
+  run(){setN(0,0);setN(1,0);setN(2,0);type("Regardez",150,()=>{counts++;setN(1,counts)})}},
+ {t:"La soumission passe par le schéma",
+  x:`<p><code>handleSubmit</code> empêche l'envoi natif, puis confie les valeurs au <b>resolver</b>. Le schéma zod refuse « abc » : l'erreur est rangée dans <code>formState.errors.message</code>, et la fonction d'envoi <b>n'est jamais appelée</b>.</p>`,
+  code:`message: z.string().trim()
+!  .min(5, "L'indice doit faire au moins 5 caractères.")
+  .max(140, "L'indice ne doit pas dépasser 140 caractères."),`,
+  w:`Le champ invalide porte <code>aria-invalid</code>, et le message est annoncé par <code>role="alert"</code> : l'erreur se voit et s'entend.`,
+  run(){setN(0,0);setN(1,0);setN(2,0);const d=type("abc",120);at(d,()=>{vals("abc","","nudge");const e=submitTo(2,false);at(e,()=>{$("f-e1").textContent="L'indice doit faire au moins 5 caractères.";$("f-in").classList.add("bad");setN(2,1);setN(0,1)})})}},
+ {t:"Une règle entre deux champs",
+  x:`<p>« Un indice direct doit viser une énigme » dépend de <b>deux</b> champs. On l'écrit avec <code>refine</code> sur l'objet, et <code>path</code> indique sous quel champ afficher l'erreur.</p>`,
+  code:`.refine((hint) => hint.tone !== "direct" || hint.puzzleId !== "", {
+!  path: ["puzzleId"],
+  message: "Un indice direct doit viser une énigme.",
+})`,
+  run(){setN(0,0);setN(1,0);setN(2,0);const d=type("Le code est 1234",60);at(d,()=>{direct();vals("Le code est 1234","","direct");const e=submitTo(2,false);at(e,()=>{$("f-e2").textContent="Un indice direct doit viser une énigme.";$("f-sel").classList.add("bad");setN(2,1);setN(0,1)})})}},
+ {t:"Ce que reçoit la fonction d'envoi",
+  x:`<p>Le formulaire contient <code>"  Regardez sous le tapis  "</code>. Le schéma le <b>transforme</b> : <code>.trim()</code>. La fonction passée à <code>handleSubmit</code> reçoit la <b>sortie</b> du schéma.</p><p>D'où deux types : <code>z.input</code> pour le formulaire, <code>z.output</code> pour l'indice validé.</p>`,
+  code:`export type HintFormValues = z.input<typeof hintSchema>;
+export type Hint = z.output<typeof hintSchema>;
+
+!const submit = handleSubmit(async (hint) => { /* hint : sortie du schéma */ });`,
+  w:`Avec TanStack Form, le validateur vérifie mais ne transforme pas : la fonction d'envoi reçoit les valeurs brutes. Le corrigé reparse avec <code>hintSchema.parse(value)</code>.`,
+  run(){const d=type("  Regardez sous le tapis  ",45);at(d,()=>{vals("  Regardez sous le tapis  ","","nudge");const e=submitTo(2,true);at(e,()=>out(`"Regardez sous le tapis"`))})}},
+ {t:"Le formulaire attend le serveur",
+  x:`<p>La fonction d'envoi est <b>asynchrone</b> et renvoie la promesse de <code>mutateAsync</code>. Tant qu'elle n'est pas terminée, <code>isSubmitting</code> est vrai : le bouton passe à « Envoi… » et se désactive.</p><p>Avec <code>mutate</code>, qui ne renvoie rien, le formulaire croirait avoir fini tout de suite.</p>`,
+  code:`const submit = handleSubmit(async (hint) => {
+!  await onSubmit(formatHint(hint, puzzles));   // mutateAsync
+  reset();
+});
+
+!<button disabled={isSubmitting}>{isSubmitting ? "Envoi…" : "Envoyer"}</button>`,
+  run(){const d=type("Regardez sous le tapis",40);at(d,()=>{vals("Regardez sous le tapis","","nudge");out(`"Regardez sous le tapis"`);const e=submitTo(4,true);at(400*3,()=>{$("f-btn").textContent="Envoi…";$("f-btn").classList.add("busy")});at(e+300,()=>{$("f-btn").textContent="Envoyer";$("f-btn").classList.remove("busy");$("f-txt").textContent="";$("f-cnt").textContent="0/140"})})}},
+ {t:"Le serveur refuse : on ne perd rien",
+  x:`<p>Si la promesse échoue, on range une erreur <b>à la racine</b> du formulaire avec <code>setError("root.server")</code>. Le texte saisi reste dans le champ : le maître du jeu réessaie sans tout retaper.</p>`,
+  code:`try {
+  await onSubmit(formatHint(hint, puzzles));
+  reset();
+} catch {
+!  setError("root.server", { message: "L'indice n'a pas pu être envoyé. Réessayez." });
+}`,
+  w:`Pour le provoquer en direct : <code>/api/_chaos?rate=1</code>, puis <code>rate=0</code> pour revenir à la normale.`,
+  run(){const d=type("Regardez sous le tapis",40);at(d,()=>{vals("Regardez sous le tapis","","nudge");out(`"Regardez sous le tapis"`);at(400*3,()=>{$("f-btn").textContent="Envoi…";$("f-btn").classList.add("busy")});const e=submitTo(4,false);at(e+300,()=>{$("f-btn").textContent="Envoyer";$("f-btn").classList.remove("busy");$("f-e3").textContent="L'indice n'a pas pu être envoyé. Réessayez.";setN(2,1)})})}},
+ {t:"À retenir",
+  x:`<p><b>Une seule source de vérité</b> : les règles vivent dans le schéma, testable sans React.</p><p><b>Moins de rendus</b> : <code>register</code> laisse la valeur au DOM, <code>useWatch</code> isole ce qui doit suivre la frappe.</p><p><b>Le serveur fait partie du formulaire</b> : une promesse, un état d'envoi, une erreur qui ne fait rien perdre.</p>`,
+  code:`useForm({ resolver: zodResolver(hintSchema), defaultValues: emptyHint })`,
+  run(){setN(0,"0");setN(1,"8");setN(2,"3")},
+  w:`Les trois chiffres ci-dessus résument la page : 0 rendu du formulaire pendant la frappe, 8 rendus du seul compteur, 3 erreurs différentes (champ, règle croisée, serveur).`}
+];
+
+function show(i){
+  cur=Math.max(0,Math.min(S.length-1,i));
+  const s=S[cur];
+  clear();
+  $("stepn").textContent=`Étape ${cur} sur ${S.length-1}`;
+  $("title").textContent=s.t;
+  $("txt").innerHTML=s.x;
+  $("why").innerHTML=s.w||"";
+  $("code").hidden=!s.code;
+  $("code").innerHTML=s.code?codeHtml(s.code):"";
+  [0,1,2].forEach((k)=>setN(k,"·"));
+  $("prev").disabled=cur===0;$("next").disabled=cur===S.length-1;
+  document.querySelectorAll(".dots button").forEach((b,k)=>b.classList.toggle("cur",k===cur));
+  try{history.replaceState(null,"","#etape-"+cur)}catch(e){}
+  reset();
+  if(s.run)s.run();
+}
+$("dots").innerHTML=S.map((_,k)=>`<button aria-label="Étape ${k}">${k}</button>`).join("");
+$("dots").addEventListener("click",(e)=>{const b=e.target.closest("button");if(b)show([...b.parentNode.children].indexOf(b))});
+$("prev").onclick=()=>show(cur-1);
+$("next").onclick=()=>show(cur+1);
+$("replay").onclick=()=>show(cur);
+addEventListener("keydown",(e)=>{
+  if(e.target.closest&&e.target.closest("input,textarea,select"))return;
+  if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();show(cur+1)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();show(cur-1)}
+  else if(e.key==="r"||e.key==="R")show(cur);
+});
+const m=location.hash.match(/^#etape-(\d+)$/);
+show(m?+m[1]:0);
+addEventListener("hashchange",()=>{const n=location.hash.match(/^#etape-(\d+)$/);if(n&&+n[1]!==cur)show(+n[1])});
+}
+</script>
