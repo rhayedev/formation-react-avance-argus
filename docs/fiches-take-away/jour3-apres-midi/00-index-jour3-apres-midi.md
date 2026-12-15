@@ -39,15 +39,20 @@ Sujets choisis par le groupe : formulaires, internationalisation, IA appliquée 
 | [70 - Travailler avec un assistant de code](fiche-70-travailler-avec-un-assistant-de-code.md) | les trois réflexes, CLAUDE.md |
 | [71 - Juger le code produit par une IA](fiche-71-juger-le-code-produit-par-une-ia.md) | suggéré ou imposé, relecture, pannes et mutants |
 
-### Conventions
+### Conventions et bonnes pratiques
 
 | Fiche | Pour retrouver |
 |---|---|
-| [72 - Conventions d'un projet React](fiche-72-conventions-d-un-projet-react.md) | la grille, ce qu'un outil vérifie, configuration oxlint |
+| [72 - Conventions de code React](fiche-72-conventions-de-code-react.md) | nommage, exports, ordre dans un composant, ce qu'un outil vérifie |
+| [73 - Organiser un projet React](fiche-73-organiser-un-projet-react.md) | par fonctionnalité, colocation, couches, barrel files |
+| [74 - Concevoir des composants](fiche-74-concevoir-des-composants.md) | composition, `ComponentProps`, `ref` en React 19, composant imbriqué |
+| [75 - State et effets : les bonnes pratiques](fiche-75-state-et-effets-bonnes-pratiques.md) | où vit chaque donnée, unions discriminées, `key` pour réinitialiser |
+| [76 - TypeScript pour React](fiche-76-typescript-pour-react.md) | props, unions, composants génériques, `satisfies`, pas d'`enum` |
+| [77 - Robustesse](fiche-77-robustesse-erreurs-a11y-securite-outillage.md) | erreurs, accessibilité, sécurité (`VITE_` est public), outillage |
 
 ## Où ça sert
 
 | Moment | Fiches utiles |
 |---|---|
-| Finalisation du fil rouge (15h30 à 16h30) | 61, 62, 72 |
-| Rotation des relectures de code | 62, 72 |
+| Finalisation du fil rouge (15h30 à 16h30) | 61, 62, 72 à 77 |
+| Rotation des relectures de code | 62, 72 à 77 |

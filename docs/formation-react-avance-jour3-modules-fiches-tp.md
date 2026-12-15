@@ -7,7 +7,7 @@ Quatre sujets choisis par le groupe, de 13h30 à 15h15 :
 | 13h30-14h05 | Formulaires : react-hook-form et zod (TanStack Form en bonus) | TP9 |
 | 14h05-14h35 | Internationalisation sans framework : react-i18next | TP10 |
 | 14h35-15h00 | L'IA appliquée à React : déléguer, vérifier, juger | TP11 |
-| 15h00-15h15 | Bonnes pratiques et conventions | grille, appliquée à la code review de 15h30 |
+| 15h00-15h15 | Bonnes pratiques et conventions | page animée en deux parties, fiches 72 à 77, appliquées à la code review de 15h30 |
 
 ## Point de départ commun
 
@@ -174,6 +174,6 @@ Un avis argumenté, écrit en trois lignes, pour chaque exercice : ce que l'assi
 
 **Durée indicative** : 15 min, puis appliqué pendant la code review croisée de 15h30.
 
-1. Lire la grille de conventions (fiche take away 72) et la compléter avec **une** convention de votre équipe que vous trouvez utile.
+1. Lire les fiches take away 72 à 77 (conventions, organisation, conception de composants, state et effets, TypeScript, robustesse) et choisir **une** bonne pratique que votre équipe n'applique pas encore, avec sa raison d'être.
 2. Pendant la code review de 15h30, relever dans le code d'un autre stagiaire **trois écarts** à la grille, chacun avec la ligne concernée et la correction proposée.
 3. Pour chaque écart, dire si la règle pourrait être **vérifiée par un outil** (TypeScript, oxlint, un test) plutôt que par une relecture.

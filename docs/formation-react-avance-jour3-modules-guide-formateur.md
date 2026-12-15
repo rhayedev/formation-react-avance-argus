@@ -199,18 +199,31 @@ Si un stagiaire n'a pas d'accès à Claude Code, il fait l'exercice C sur papier
 
 ---
 
-## Atelier conventions : la grille
+## Atelier conventions et bonnes pratiques
 
-La grille est la fiche take away 72. Les points qui ressortent le plus en relecture d'Argus, à montrer avec la page animée :
+**Support.** La page « Conventions pas à pas », en deux parties (17 étapes, environ 10 minutes en projection), puis les fiches take away 72 à 77 pour la code review de 15h30.
 
-- Un composant par fichier, nommé comme lui en PascalCase ; un hook commence par `use`.
-- Les props typées par une `interface` locale ; pas de `React.FC`.
-- Pas de state dérivé : ce qui se calcule à partir des props ou du state se calcule pendant le rendu.
-- Pas d'effet pour réagir à un événement : le code va dans le gestionnaire.
-- Le state au plus près de son usage ; le contexte pour ce qui change rarement.
-- Les handlers s'appellent `handleX` dans le composant, `onX` dans les props.
-- Les données serveur passent par TanStack Query, jamais par `useEffect` + `fetch`.
-- Les tests interrogent par rôle.
-- Ce qu'un outil peut vérifier (types, lint, tests), on le confie à l'outil, pas à la relecture.
+**Partie 1, relire (étapes 0 à 7).** Un composant `roomSummary.tsx` qui fonctionne, six écarts visibles : nommage, `any`, `fetch` dans un effet, state dérivé, nommage des gestionnaires, `<div onClick>`. Quatre sont signalés par oxlint (10 erreurs sur l'original, 0 sur la version corrigée).
 
-Pour la code review de 15h30 : chaque stagiaire relève trois écarts chez un autre, avec ligne, correction, et « vérifiable par un outil ? ». Les écarts qu'un outil pourrait vérifier sont la meilleure conclusion de la formation : ils deviennent des règles de lint ou des tests.
+**Partie 2, concevoir mieux (étapes 8 à 16).** Un composant `RoomBoard.tsx` qui marche à l'écran mais cache six défauts de conception. Chacun a été vérifié :
+
+| Défaut | Ce qui se passe | Vérifié par | Outil |
+|---|---|---|---|
+| Composant défini dans un composant | remonté à chaque rendu du parent, state perdu | test Vitest : un compteur interne repasse à 0 | `react/no-unstable-nested-components` |
+| Clé d'index | le state suit la position, pas l'élément | test Vitest : la note de A passe sur B après suppression de A | `react/no-array-index-key` |
+| Booléens qui s'excluent | état incohérent possible | | non ; une union le rend impossible |
+| Effet pour remettre à zéro | un rendu avec l'ancienne valeur, oublis à chaque nouveau state | | non ; `key` côté parent |
+| Contexte `any`, reconstruit, avec `Date.now()` | tous les consommateurs re-rendent à chaque rendu | | `react/jsx-no-constructed-context-values`, `no-explicit-any`, `only-export-components` |
+| `VITE_API_KEY` affichée | tout `VITE_` est écrit dans le bundle public | documentation de Vite (`envPrefix`) | non ; scanner de secrets en CI |
+
+Sur l'original, oxlint relève 4 erreurs et 1 avertissement ; la version repensée n'en a aucun et passe `tsc` strict. Bilan affiché à la dernière étape : **12 écarts, dont 7 vérifiables par un outil**.
+
+**Les fiches.** 72 conventions de code (nommage, exports, ordre dans un composant), 73 organisation (par fonctionnalité, colocation, barrel files), 74 conception de composants (composition, `ComponentProps`, `ref` en React 19), 75 state et effets (où vit chaque donnée, unions discriminées, `key`), 76 TypeScript (unions de props, génériques, pas d'`enum` avec `erasableSyntaxOnly`, vérifié), 77 robustesse (Error Boundaries par zone, accessibilité, sécurité, outillage). Les exemples de code des fiches 74 à 76 compilent en TypeScript strict.
+
+**Questions à poser au groupe.**
+
+- « Lequel de ces douze écarts avez-vous déjà vu en production ? » (souvent la clé d'index et le contexte instable)
+- « Pourquoi le composant imbriqué est-il plus grave qu'un simple souci de performance ? » (perte de state, pas seulement des rendus)
+- Pour Julien : « Où placeriez-vous la frontière entre ce qui va dans le lint, dans le CLAUDE.md, et dans la relecture ? »
+
+**Pour la code review de 15h30.** Chaque stagiaire relève trois écarts chez un autre, avec la ligne, la correction, et « vérifiable par un outil ? ». Les écarts vérifiables deviennent des règles de lint : c'est la meilleure conclusion de la formation.
