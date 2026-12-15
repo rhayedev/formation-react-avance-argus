@@ -83,7 +83,7 @@ Julien a indiqué que les tests l'intéressent le moins : lui proposer d'être r
 
 **Montrer.** Lancer le starter du jour 2 sur ton poste. Pointer : plusieurs salles à gauche, un simulateur de capteurs qui ajoute un événement à une salle choisie au hasard toutes les 1,5 seconde. "Le projet marche. Il est juste lent à un endroit, et il rend beaucoup plus qu'il ne devrait. Votre mission du matin : le prouver."
 
-**Faire.** Distribuer le zip : `unzip argus-starter-jour2-tp4.zip`, `npm install`, `npm run dev`. `npx playwright install chromium` en tâche de fond (à faire avant 15h45). Vérifier que chacun voit les salles sur `localhost:5173`.
+**Faire.** Distribuer le zip : `unzip argus-starter-jour2-tp4.zip`, `npm install`, `npm run dev`. `npx playwright install chromium` en tâche de fond, **dès maintenant** : les tests du TP6 (14h00) en ont besoin, pas seulement le TP7. Vérifier que chacun voit les salles sur `localhost:5173`.
 
 **Si retard.** Raccourcir le rappel à 2 questions.
 
@@ -301,7 +301,7 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 
 ### Slide 21, Consigne
 
-**Lancement (3 min).** "Le compiler est désactivé dans votre starter, c'est voulu. Palier 1, le plus important : `React.memo` sur `RoomCard`, relancez et comparez les compteurs avec ceux du TP4. Vous allez avoir une surprise. Utilisez le Profiler pour comprendre pourquoi. Puis corrigez dans `GameSessionContext.tsx`, puis rendez `RoomCard` pur. Palier 2 : `useMemo` sur le calcul, `useCallback` sur les handlers du panneau de détail. Palier 3 : activer le compiler et comparer. Aide : fiche de cours jour 2, §2.1 à §2.8."
+**Lancement (3 min).** "Le compiler est désactivé dans votre starter, c'est voulu. Palier 1, le plus important : `React.memo` sur `RoomCard`, relancez et comparez les compteurs avec ceux du TP4. Vous allez avoir une surprise. Utilisez le Profiler pour comprendre pourquoi. Puis corrigez dans le fichier du contexte (`GameSessionContext.tsx` dans le starter), puis rendez `RoomCard` pur. Palier 2 : `useMemo` sur le calcul, `useCallback` sur les handlers du panneau de détail. Palier 3 : activer le compiler et comparer. Aide : fiche de cours jour 2, §2.1 à §2.8."
 
 **Déroulé et repères.** Le palier 1 prend 25 à 30 minutes car il contient deux pièges.
 
@@ -309,7 +309,7 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 |---|---|---|---|
 | 11h50 | Palier 1, étape 1 | `React.memo` posé, **compteurs inchangés** (6, 6, 6, 6, 6) | Laisser la surprise. Ne rien dire |
 | 12h00 | Palier 1, étape 2 | Contexte stabilisé (`useMemo`, `useCallback`), compteurs qui baissent | Si bloqué : "Que te dit le Profiler comme raison de rendu ?" |
-| 12h10 | Palier 1, étape 3 | `RoomCard` pur, callback stable (pas inline) | Piège du callback inline : 6, 6, 6, 6, 6 |
+| 12h10 | Palier 1, étape 3 | `RoomCard` pur, callback stable (pas inline). **Vérifier en cliquant sur une autre salle : seules 2 cartes rendent** (avant l'étape 3, les 5 rendaient) | Piège du callback inline : 6, 6, 6, 6, 6 |
 | 12h18 | Palier 2 | `useMemo` sur `[room.puzzles]`, `useCallback` dans `RoomDetail` | Vérifier le compteur `estimateCompletion` (5 au lieu de 30) |
 | 12h25 | Palier 3 | Compiler activé, mesures comparées | Si le groupe est en retard : démonstration |
 | 12h25-12h30 | Débrief | | Voir ci-dessous |
@@ -320,9 +320,11 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 
 **Mesure attendue en fin de palier 2.** Une salle ouverte pendant 5 secondes : `Render EventFeed` passe de 9 à 1, `Render PuzzleList` de 9 à 1, `RoomHeader` continue de rendre chaque seconde (c'est normal).
 
+**À dire à l'oral (palier 2).** « Fin estimée » et « Énigmes résolues » ne bougent jamais dans le starter : les événements du simulateur n'avancent pas les énigmes. Ce n'est pas un bug de leur code, seuls les compteurs de rendu comptent.
+
 **Défi bonus (si un stagiaire finit tôt).** Déplacer `useCountdown` dans `RoomHeader` et retirer les `memo` des enfants : mesurer. Même résultat avec moins de code.
 
-**Palier 3 : le compiler.** Si le temps le permet, laisser les stagiaires l'activer eux-mêmes (le plugin est déjà installé). Sinon, démonstration de 5 minutes sur ton poste, en suivant les quatre expériences ci-dessous. Vérifier que le compiler est actif : `npm run build`, puis `grep -c memo_cache_sentinel dist/assets/index-*.js` doit renvoyer un nombre supérieur à 0. Dans le Profiler, les composants compilés portent le badge "Memo ✨".
+**Palier 3 : le compiler.** **À la fin du palier 3, faire remettre le projet en état** : compiler désactivé (`plugins: [react()]`), `memo`, `useMemo` et `useCallback` manuels remis. Le jour 3 repart de cet état. Si le temps le permet, laisser les stagiaires l'activer eux-mêmes (le plugin est déjà installé). Sinon, démonstration de 5 minutes sur ton poste, en suivant les quatre expériences ci-dessous. Vérifier que le compiler est actif : `npm run build`, puis `grep -c memo_cache_sentinel dist/assets/index-*.js` doit renvoyer un nombre supérieur à 0. Dans le Profiler, les composants compilés portent le badge "Memo ✨".
 
 | Expérience | `Render RoomCard` | `estimateCompletion` | Panneau de détail |
 |---|---|---|---|
@@ -425,7 +427,7 @@ Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affi
 
 ## 15h00 à 15h15 : Pause
 
-Pendant la pause : vérifier que `npx playwright install chromium` est terminé chez chacun. Préparer le terminal avec `npm test` ouvert.
+Pendant la pause : vérifier que `npx playwright install chromium` est terminé chez chacun. Préparer le terminal avec `npm run test:run` (ou `npm test` pour la démonstration en mode watch).
 
 ---
 
@@ -495,7 +497,7 @@ Pendant la pause : vérifier que `npx playwright install chromium` est terminé 
 
 | Repère | Étape | Ce qu'on doit voir | Action formateur |
 |---|---|---|---|
-| 15h55 | Étape 0 | `npm test` démarre, aucun test, le setup est chargé | Dépanner : `defineConfig` depuis `vitest/config`, chemin du setup |
+| 15h55 | Étape 0 | `npm run test:run` : aucun test, **Vitest peut sortir en erreur « No test files found »**, c'est normal. Avec `npm test` il attend simplement. Le setup est chargé | Prévenir avant : le message disparaît au premier test. Dépanner : `defineConfig` depuis `vitest/config`, chemin du setup |
 | 16h15 | Étape 1 | `HintForm.test.tsx` vert (3 cas) | Faire remarquer `userEvent.setup()` avant le rendu et `await` sur chaque interaction |
 | 16h35 | Étape 2 | `useCountdown.test.ts` vert (3 cas) | Piège : un seul `act` de 2000 ms. Renvoyer à la slide 32 |
 | 16h40 | Étape 3 (facultative) | `RoomCard.test.tsx` | Si manque de temps : le sacrifier, pas l'étape 2 |

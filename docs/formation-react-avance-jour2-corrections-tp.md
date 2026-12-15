@@ -10,7 +10,7 @@ Document réservé au formateur. Solutions complètes, pas à pas, avec les mesu
 À faire la veille ou le matin, sur chaque poste si possible :
 
 - [ ] Le starter se lance : `npm install && npm run dev`, puis `http://localhost:5173/?rooms=20` affiche 20 salles.
-- [ ] `npx playwright install chromium` est exécuté (environ 150 Mo). Si le réseau de la salle le bloque, prévoir le plan B : ajouter `channel: "chrome"` dans le bloc `use` de `playwright.config.ts` pour utiliser le Chrome installé, ou faire la partie Playwright en démonstration sur le poste du formateur.
+- [ ] `npx playwright install chromium` est exécuté (environ 150 Mo), **chez chacun dès le début de la journée** : les tests du TP6 en ont besoin, pas seulement le TP7. Si le réseau de la salle le bloque, prévoir le plan B : ajouter `channel: "chrome"` dans le bloc `use` de `playwright.config.ts` pour utiliser le Chrome installé, ou faire la partie Playwright en démonstration sur le poste du formateur.
 - [ ] L'extension React Developer Tools est installée dans le navigateur de chaque stagiaire (Chrome, Firefox ou Edge). Sur un poste verrouillé où l'installation est impossible, faire le TP4 en binôme.
 - [ ] Le formateur a lui-même exécuté le TP4 une fois avec le Profiler, pour connaître l'apparence exacte de l'interface de sa version de l'extension.
 
@@ -286,7 +286,7 @@ Mesure : une salle ouverte pendant 5 secondes, `Render EventFeed` passe de **9**
 
 ### Palier 3 : comparer avec le React Compiler
 
-Activer le compiler dans `vite.config.ts` (les dépendances sont déjà dans `package.json`) :
+Activer le compiler dans `vite.config.ts` (les dépendances sont déjà dans `package.json`). **À la fin du palier, faire remettre le projet en état** (compiler désactivé, mémoïsation manuelle remise) : le jour 3 repart de cet état. :
 
 ```ts
 import { defineConfig } from "vite";
@@ -488,7 +488,7 @@ afterEach(() => {
 });
 ```
 
-Lancer `npm test` : Vitest démarre, ne trouve aucun test, attend. Avec le setup chargé, les matchers de `jest-dom` (`toBeInTheDocument`, `toHaveFocus`, `toHaveValue`) sont typés et disponibles.
+Lancer `npm run test:run` : Vitest ne trouve aucun test et peut sortir en erreur (« No test files found »), c'est normal à ce stade. Avec `npm test` (mode watch), il démarre et attend. Avec le setup chargé, les matchers de `jest-dom` (`toBeInTheDocument`, `toHaveFocus`, `toHaveValue`) sont typés et disponibles.
 
 ### Étape 1 : tester `HintForm`
 
@@ -677,7 +677,7 @@ Exécuté pendant la préparation :
 
 Faire faire cette vérification aux stagiaires : un test qui ne peut jamais échouer n'est pas un test.
 
-Résultat attendu : `npm run test:run` affiche 10 tests passants sur 4 fichiers (3 tests pour `HintForm`, 3 pour `useCountdown`, 2 pour `usePuzzles`, 2 pour `RoomCard`). Le fichier `usePuzzles.test.ts` est un exercice supplémentaire (progression à 0, puis à 50 % après une résolution) à proposer aux plus rapides.
+Résultat attendu pour les consignes de la fiche : `npm run test:run` affiche **8 tests passants** sur 3 fichiers (3 pour `HintForm`, 3 pour `useCountdown`, 2 pour `RoomCard`). La solution de référence en contient **10 sur 4 fichiers** : les 2 de plus viennent de `usePuzzles.test.ts`, un exercice supplémentaire (progression à 0, puis à 50 % après une résolution) à proposer aux plus rapides. Un stagiaire à 8 tests n'a rien oublié.
 
 ### Introduction à Playwright (guidée, 15 min)
 
