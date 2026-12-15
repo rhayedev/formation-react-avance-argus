@@ -25,6 +25,7 @@ export function RoomDetail({ room }: RoomDetailProps) {
   // Réponse : descendre `useCountdown` dans RoomHeader, le seul à afficher le temps, ET mettre un
   // seul `memo` sur RoomDetail. Le déplacement seul ne suffit pas : App rend à chaque tick, donc ce
   // panneau aussi. Rendus d'EventFeed en 5 s : 8 au départ, 4 sans le `memo`, 1 avec.
+  // Le compromis : si la salle reçoit un événement, tout le panneau rend, pas seulement EventFeed.
   //
   // Le callback inline ne pose pas de problème : `useEffectEvent` lit toujours le dernier (jour 1).
   const secondsLeft = useCountdown(room.durationSeconds, () => {
@@ -40,8 +41,8 @@ export function RoomDetail({ room }: RoomDetailProps) {
 
   return (
     <section className="room-detail">
-      {/* DEBRIEF TP5 : RoomHeader n'est pas mémoïsé, sa prop change chaque seconde. Mémoïser un
-          composant dont les props changent toujours ajoute une comparaison et n'évite aucun rendu. */}
+      {/* DEBRIEF TP5 : RoomHeader n'est pas mémoïsé, sa prop change chaque seconde. Un `memo`
+          n'éviterait que les rendus venus du simulateur, pour un composant presque gratuit. */}
       <RoomHeader name={room.name} remainingSeconds={secondsLeft} />
       <ProgressBar value={progress} />
       <PuzzleList puzzles={puzzles} onSolve={solve} />

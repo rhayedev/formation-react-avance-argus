@@ -13,7 +13,7 @@ import { RoomDetail } from "./RoomDetail";
 import { RoomList } from "./RoomList";
 
 // DEBRIEF TP6 : `lazy` se déclare au niveau du module, jamais dans le composant. Sinon, chaque
-// rendu crée un nouveau type de composant : démontage, remontage et fallback qui clignote à chaque
+// rendu crée un nouveau `lazy` à résoudre : la vue est masquée et le fallback clignote à chaque
 // tick.
 //
 // DEBRIEF TP6 : un seul `import StatsView from ...` oublié ailleurs annule le découpage. Le build
@@ -78,7 +78,9 @@ export function Console({ rooms }: ConsoleProps) {
 
       {(view === "stats" || view === "debug") && (
         // DEBRIEF TP6 : la boundary est à l'extérieur de Suspense. Suspense gère l'attente, pas
-        // l'échec : l'erreur remonte à la boundary la plus proche au-dessus.
+        // l'échec : l'erreur remonte à la boundary la plus proche au-dessus du composant `lazy`. À
+        // l'intérieur de Suspense, elle marcherait aussi. Ce qui ne marche pas : aucune boundary
+        // au-dessus.
         <ErrorBoundary
           // DEBRIEF TP6 : sans cette `key`, une erreur sur Statistiques resterait affichée sur
           // Debug. Limite à connaître : `lazy` garde l'échec en cache. Revenir sur l'onglet en

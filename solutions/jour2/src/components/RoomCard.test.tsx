@@ -9,8 +9,9 @@ import { describe, expect, it, vi } from "vitest";
 import type { Room } from "../types";
 import { RoomCard } from "./RoomCard";
 
-// DEBRIEF TP7 : `vi.mock` est remonté en tête de fichier, avant les imports. La fonction qu'on lui
-// passe ne peut donc pas lire une variable déclarée plus bas.
+// DEBRIEF TP7 : `vi.mock` est remonté en tête de fichier, avant les imports. Quand la
+// fonction qu'on lui passe s'exécute, aucune variable du fichier n'est encore initialisée, même
+// déclarée au-dessus. Pour partager une valeur : `vi.hoisted`.
 // Ne mocker que ce qui est lent, aléatoire ou externe : trop de mocks vident le test de son sens.
 // Le calcul réel est volontairement lent : on le remplace par une version contrôlée.
 vi.mock("../lib/estimateCompletion", () => ({

@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 // https://vite.dev/config/
 export default defineConfig({
   // DEBRIEF TP5 : compiler désactivé, c'est l'état de la fin du palier 2. Avec le compiler, les
-  // `useMemo` et `useCallback` deviennent inutiles, mais pas le `memo` de RoomCard.
+  // `useMemo` et `useCallback` de ce projet deviennent inutiles, mais pas le `memo` de RoomCard.
   plugins: [react()],
   test: {
     environment: 'jsdom',

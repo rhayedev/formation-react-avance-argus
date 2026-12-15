@@ -1,6 +1,5 @@
 // DEBRIEF TP7 : cet import ajoute les matchers (`toBeInTheDocument`, `toHaveFocus`...) et leurs
-// types. Erreur "toBeInTheDocument is not a function" : ce fichier n'est pas déclaré dans
-// `setupFiles`.
+// types. Erreur "Invalid Chai property: toBeInTheDocument" : ce fichier manque dans `setupFiles`.
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";

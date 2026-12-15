@@ -5,8 +5,9 @@ import { expect, test } from "@playwright/test";
 
 test.describe("Code splitting (TP6)", () => {
   test("la vue Statistiques n'est téléchargée qu'au premier affichage", async ({ page }) => {
-    // DEBRIEF TP6 : le test écoute les requêtes du navigateur. Il prouve le découpage là où il
-    // compte, sur le réseau, sans rien savoir de `lazy`.
+    // DEBRIEF TP6 : le test écoute les requêtes du navigateur. Il prouve que la vue n'est pas
+    // demandée avant le clic, sans rien savoir de `lazy`. Le poids, c'est `npm run build` qui le
+    // prouve.
     const statsRequests: string[] = [];
     page.on("request", (request) => {
       if (request.url().includes("StatsView")) statsRequests.push(request.url());

@@ -23,7 +23,7 @@ Document formateur. À ouvrir à côté du code : chaque point renvoie à un rep
 1. `src/App.tsx` : le state `rooms` change toutes les 1,5 s, tout part de là.
 2. `src/sensors/useSensorSimulator.ts` : une seule salle change de référence. C'est ce qui rendra `memo` possible.
 3. `src/lib/estimateCompletion.ts` : le calcul qui domine Bottom-Up.
-4. `src/components/Console.tsx` : la `key` sur `RoomDetail`, lien avec la réconciliation vue le matin.
+4. `Console.tsx` **du starter** (`starters/jour2-tp4/src/components/Console.tsx`) : la `key` sur `RoomDetail`, lien avec la réconciliation vue le matin. N'ouvre pas celui de la solution, il montre tout le TP6.
 
 **Question à poser**
 
@@ -61,7 +61,9 @@ Document formateur. À ouvrir à côté du code : chaque point renvoie à un rep
 | `estimateCompletion` en 8 s | 30 | 5 |
 | `Render EventFeed`, salle ouverte, en 5 s | 9 | 1, plus 1 par événement reçu par cette salle |
 
-**Le piège de la dernière question.** Descendre le minuteur ne suffit pas : le simulateur fait rendre `App`, donc `RoomDetail`, à chaque tick. Mesuré sur 5 s avec des timers simulés : `EventFeed` rend 8 fois au départ, 4 fois avec le minuteur déplacé, 1 fois si on ajoute `memo` sur `RoomDetail`.
+**Le piège de la dernière question.** Descendre le minuteur ne suffit pas : le simulateur fait rendre `App`, donc `RoomDetail`, à chaque tick. Mesuré sur 5 s avec des timers simulés : `EventFeed` rend 8 fois au départ, 4 fois avec le minuteur déplacé, 1 fois si on ajoute `memo` sur `RoomDetail`. C'est un compromis : quand la salle ouverte reçoit un événement, tout le panneau rend, alors qu'avec quatre `memo` seul `EventFeed` rend.
+
+Si on te demande pourquoi 8 ici et 9 dans le tableau : à 3 s, la seconde et le tick du simulateur peuvent tomber dans le même rendu.
 
 **Manipulation** : cliquer d'une salle à l'autre, console ouverte. Seules deux cartes rendent.
 

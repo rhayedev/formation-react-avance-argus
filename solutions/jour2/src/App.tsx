@@ -20,7 +20,7 @@ function App() {
 
   return (
     // DEBRIEF TP4 (question) : le contexte n'a rien à voir avec les salles. Pourquoi rend-il ici ?
-    // Réponse : son parent (App) rend, donc le Provider rend. C'est le problème P2 du diagnostic.
+    // Réponse : son parent (App) rend, donc lui aussi, même si son propre state n'a pas changé.
     <GameSessionProvider>
       <div className="app">
         <header className="app__header">

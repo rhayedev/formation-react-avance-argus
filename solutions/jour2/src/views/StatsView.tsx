@@ -13,8 +13,9 @@ interface StatsViewProps {
   rooms: Room[];
 }
 
-// DEBRIEF TP6 : `lazy` attend un export par défaut. Avec un export nommé, l'erreur est "Element
-// type is invalid". Solution : `.then((m) => ({ default: m.StatsView }))`.
+// DEBRIEF TP6 : `lazy` attend un export par défaut. Avec un export nommé, TypeScript refuse. Si on
+// force, la boundary n'affiche que le repli et la vraie erreur est dans la console.
+// Solution : `.then((m) => ({ default: m.StatsView }))`.
 export default function StatsView({ rooms }: StatsViewProps) {
   const data = rooms.slice(0, 12).map((room) => ({
     name: room.name.replace(/^(Le|La) /, ""),
