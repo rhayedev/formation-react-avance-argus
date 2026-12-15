@@ -13,7 +13,7 @@ Ce starter correspond à l'état du projet **après les corrections du jour 1** 
 
 ```bash
 npm install
-npx playwright install chromium   # une seule fois, à faire avant le TP7
+npx playwright install chromium   # une seule fois, à faire avant le TP6
 npm run dev
 ```
 
@@ -35,6 +35,12 @@ npm run dev
 - `src/hooks/usePuzzles.ts` : progression des énigmes
 - `src/components/RoomHeader.tsx`, `HintForm.tsx` : typés (props, event handlers)
 - `src/components/EventFeed.tsx` : auto-scroll ; `HintForm.tsx` : focus auto
+
+## Ce qui change par rapport à votre projet du jour 1
+
+- **L'envoi d'indice est neutralisé** : `RoomDetail` écrit l'indice dans la console du navigateur au lieu de l'ajouter au fil. Il revient au jour 3, avec l'API.
+- **Le fil d'événements est vide au départ** : les événements viennent du simulateur de capteurs.
+- `Dashboard` et `Sidebar` sont remplacés par `Console`.
 
 ## Ce qui est spécifique au jour 2
 

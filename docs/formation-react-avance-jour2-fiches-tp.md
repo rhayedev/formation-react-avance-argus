@@ -8,7 +8,7 @@ Document remis aux stagiaires. Chaque TP indique un point de départ, une consig
 ```bash
 unzip argus-starter-jour2-tp4.zip && cd argus-starter-jour2-tp4
 npm install
-npx playwright install chromium    # une seule fois, à faire avant le TP7
+npx playwright install chromium    # une seule fois, à faire avant le TP6
 npm run dev
 ```
 
@@ -31,8 +31,8 @@ Cette séance sert uniquement à **diagnostiquer**. Ne corrigez rien dans le cod
 **Partie A : observer (15 min)**
 
 1. Ouvrir `http://localhost:5173/?rooms=20` avec la console du navigateur ouverte.
-2. Laisser tourner 10 secondes. Pour chaque tick du simulateur, relever combien de compteurs `Render RoomCard: ...` s'incrémentent, et combien de salles ont réellement reçu un événement (le nombre affiché dans chaque carte).
-3. Cliquer sur une salle pour ouvrir son détail. Observer pendant 10 secondes les compteurs `Render EventFeed` et `Render PuzzleList`.
+2. Laisser tourner 8 secondes (environ 5 ticks du simulateur). Pour chaque tick du simulateur, relever combien de compteurs `Render RoomCard: ...` s'incrémentent, et combien de salles ont réellement reçu un événement (le nombre affiché dans chaque carte).
+3. Cliquer sur une salle pour ouvrir son détail. Observer pendant 5 secondes les compteurs `Render EventFeed` et `Render PuzzleList`.
 
 **Partie B : Profiler React (30 min)**
 
@@ -80,8 +80,8 @@ Votre projet du TP4, avec le diagnostic en main. Le React Compiler est **désact
 **Palier 1 : la liste des salles (indispensable)**
 
 1. Envelopper `RoomCard` dans `React.memo`. Relancer et comparer les compteurs `Render RoomCard` avec ceux du TP4. Le résultat est-il celui attendu ? Utiliser le Profiler (**Why did this render?**) pour comprendre pourquoi.
-2. Corriger la cause que vous avez identifiée à l'étape 1 dans `GameSessionContext.tsx`.
-3. Faire de `RoomCard` un composant pur : il ne consomme plus le contexte, il reçoit `isSelected` et `onSelect` en props, et c'est `RoomList` qui lit le contexte. Vérifier que le compteur d'une carte ne s'incrémente plus que lorsque **sa** salle reçoit un événement.
+2. Corriger la cause que vous avez identifiée à l'étape 1, dans le fichier qui définit le Provider (`src/context/GameSessionContext.tsx` dans le starter).
+3. Faire de `RoomCard` un composant pur : il ne consomme plus le contexte, il reçoit `isSelected` et `onSelect` en props, et c'est `RoomList` qui lit le contexte. Vérifier deux choses : le compteur d'une carte ne s'incrémente toujours que lorsque **sa** salle reçoit un événement, et au **changement de sélection**, seules l'ancienne et la nouvelle carte se re-rendent.
 
 **Palier 2 : calcul et panneau de détail**
 
@@ -103,6 +103,8 @@ export default defineConfig({
 ```
 
 7. Retirer vos `useMemo` et `useCallback` manuels (en gardant les `React.memo`) et comparer les compteurs. Qu'est-ce que le compiler a remplacé ? Qu'est-ce qui reste utile à la main ?
+
+**Avant de passer au TP6**, remettre le projet dans l'état du palier 2 : compiler retiré de `vite.config.ts`, `useMemo` et `useCallback` en place. Les tailles de fichiers du TP6 sont données sans le compiler, et le starter du jour 3 repart de cet état. Pour revenir en arrière facilement, faire un commit ou une copie avant l'étape 6.
 
 ### Résultat attendu
 
@@ -168,7 +170,7 @@ Votre projet à l'issue du TP6. Vitest, React Testing Library, `jest-dom` et `js
 
 **Étape 0 : configuration (10 min)**
 
-1. Configurer Vitest dans `vite.config.ts` (bloc `test`, environnement `jsdom`) et créer le fichier de setup qui charge `jest-dom` et nettoie le DOM entre deux tests. Vérifier avec `npm test`.
+1. Configurer Vitest dans `vite.config.ts` (bloc `test`, environnement `jsdom`) et créer le fichier de setup qui charge `jest-dom` et nettoie le DOM entre deux tests. Vérifier avec `npm run test:run` : tant qu'aucun test n'existe, Vitest affiche "No test files found" et sort en erreur, c'est normal. Le premier test de l'étape 1 valide la configuration.
 
 **Étape 1 : tester un composant (20 min)**
 

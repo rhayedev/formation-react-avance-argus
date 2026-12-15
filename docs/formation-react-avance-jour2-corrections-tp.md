@@ -211,6 +211,8 @@ const estimatedMinutes = useMemo(
 
 Vérification avec le compteur `estimateCompletion (calcul coûteux)` : **5 appels** en 8 secondes (un par salle au montage) au lieu de **30** sans `useMemo`. La dépendance est `[room.puzzles]` et non `[room]` : quand une salle reçoit un événement, son objet `room` change mais pas `room.puzzles`. Avec `[room]`, le calcul serait refait à chaque événement (voir FAQ jour 2, Q16).
 
+À savoir : dans ce starter, "Fin estimée" ne change jamais, même quand on résout une énigme. La résolution reste dans le state local de `usePuzzles` et ne modifie pas `room.puzzles`. Même cause pour "Énigmes résolues", toujours à 0 dans la vue Statistiques. L'API du jour 3 règle les deux.
+
 **Étape 5. Panneau de détail** (`src/components/RoomDetail.tsx`) :
 
 ```tsx
@@ -308,6 +310,8 @@ Quatre expériences relevées, toujours après 8 secondes en production :
 | Compiler plus `React.memo` sur `RoomCard`, **sans** `useMemo`/`useCallback` | 2, 3, 3, 1, 1 (somme 10) | 5 appels | stable |
 | Corrigé complet, mais `useMemo`/`useCallback` retirés (garder les `memo`), compiler actif | somme 10 | 5 appels | stable |
 | La même chose, compiler **inactif** | 6, 6, 6, 6, 6 | 30 appels | `PuzzleList` re-rendu chaque seconde (callback instable) |
+
+**État à garder après le palier 3.** Revenir à l'état du palier 2 (compiler retiré, `useMemo` et `useCallback` en place) : les chiffres du TP6 sont relevés sans le compiler (il ajoute environ 5 kB au fichier principal) et le starter du jour 3 repart de cet état.
 
 À retenir pour la synthèse :
 
@@ -488,7 +492,7 @@ afterEach(() => {
 });
 ```
 
-Lancer `npm test` : Vitest démarre, ne trouve aucun test, attend. Avec le setup chargé, les matchers de `jest-dom` (`toBeInTheDocument`, `toHaveFocus`, `toHaveValue`) sont typés et disponibles.
+Lancer `npm run test:run` : Vitest affiche "No test files found" et sort avec le code 1. C'est normal tant qu'aucun test n'existe (`npm test`, en mode continu, attend le premier fichier). Avec le setup chargé, les matchers de `jest-dom` (`toBeInTheDocument`, `toHaveFocus`, `toHaveValue`) sont typés et disponibles.
 
 ### Étape 1 : tester `HintForm`
 
@@ -677,7 +681,7 @@ Exécuté pendant la préparation :
 
 Faire faire cette vérification aux stagiaires : un test qui ne peut jamais échouer n'est pas un test.
 
-Résultat attendu : `npm run test:run` affiche 10 tests passants sur 4 fichiers (3 tests pour `HintForm`, 3 pour `useCountdown`, 2 pour `usePuzzles`, 2 pour `RoomCard`). Le fichier `usePuzzles.test.ts` est un exercice supplémentaire (progression à 0, puis à 50 % après une résolution) à proposer aux plus rapides.
+Résultat attendu : `npm run test:run` affiche 8 tests passants sur 3 fichiers (3 tests pour `HintForm`, 3 pour `useCountdown`, 2 pour `RoomCard`), ou 10 tests sur 4 fichiers avec `usePuzzles.test.ts` (2 tests), un exercice supplémentaire (progression à 0, puis à 50 % après une résolution) à proposer aux plus rapides.
 
 ### Introduction à Playwright (guidée, 15 min)
 

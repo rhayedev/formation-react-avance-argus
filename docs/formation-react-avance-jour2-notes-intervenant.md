@@ -83,7 +83,7 @@ Julien a indiqué que les tests l'intéressent le moins : lui proposer d'être r
 
 **Montrer.** Lancer le starter du jour 2 sur ton poste. Pointer : plusieurs salles à gauche, un simulateur de capteurs qui ajoute un événement à une salle choisie au hasard toutes les 1,5 seconde. "Le projet marche. Il est juste lent à un endroit, et il rend beaucoup plus qu'il ne devrait. Votre mission du matin : le prouver."
 
-**Faire.** Distribuer le zip : `unzip argus-starter-jour2-tp4.zip`, `npm install`, `npm run dev`. `npx playwright install chromium` en tâche de fond (à faire avant 15h45). Vérifier que chacun voit les salles sur `localhost:5173`.
+**Faire.** Distribuer le zip : `unzip argus-starter-jour2-tp4.zip`, `npm install`, `npm run dev`. `npx playwright install chromium` en tâche de fond (à faire avant 14h00 : les tests du TP6 en ont besoin). Vérifier que chacun voit les salles sur `localhost:5173`.
 
 **Si retard.** Raccourcir le rappel à 2 questions.
 
@@ -318,6 +318,8 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 
 **Erreurs attendues.** `onSelect={() => selectRoom(room.id)}` dans `RoomList` avec `onSelect: () => void` côté carte (retour à 6, 6, 6, 6, 6, la bonne solution passe l'identifiant à la fonction : `onSelect(room.id)`) ; dépendance `[room]` au lieu de `[room.puzzles]` ; `useMemo` sur une valeur triviale ; retirer les `console.count` avant d'avoir comparé ; mesurer en `dev` puis comparer à un `preview` (non comparables).
 
+**À signaler à l'oral.** "Fin estimée" ne change jamais, même quand on résout une énigme, et "Énigmes résolues" reste à 0 dans la vue Statistiques : la résolution vit dans le state local de `usePuzzles`, pas dans `room.puzzles`. Ce n'est pas une erreur de `useMemo`. L'API du jour 3 règle les deux.
+
 **Mesure attendue en fin de palier 2.** Une salle ouverte pendant 5 secondes : `Render EventFeed` passe de 9 à 1, `Render PuzzleList` de 9 à 1, `RoomHeader` continue de rendre chaque seconde (c'est normal).
 
 **Défi bonus (si un stagiaire finit tôt).** Déplacer `useCountdown` dans `RoomHeader` et retirer les `memo` des enfants : mesurer. Même résultat avec moins de code.
@@ -330,6 +332,8 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 | Compiler + `React.memo` sur `RoomCard`, sans `useMemo`/`useCallback` | somme 10 | 5 appels | stable |
 | Corrigé complet sans `useMemo`/`useCallback`, compiler actif | somme 10 | 5 appels | stable |
 | La même chose, compiler inactif | 6, 6, 6, 6, 6 | 30 appels | `PuzzleList` re-rendu chaque seconde |
+
+**Avant le déjeuner.** Faire remettre le projet dans l'état du palier 2 (compiler retiré, `useMemo` et `useCallback` en place) : les chiffres du TP6 sont relevés sans le compiler et le jour 3 repart de cet état.
 
 **Les trois choses à retenir en débrief (5 min).**
 
@@ -400,6 +404,8 @@ Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affi
 
 ### Slide 27, Consigne
 
+**Avant de lancer.** Vérifier que `npx playwright install chromium` est terminé chez chacun : l'étape 7 lance `npm run e2e`.
+
 **Lancement (3 min).** "Notez le chiffre du build avant de commencer. Convertissez `StatsView` et `DebugView` en `lazy`, entourez de `Suspense`, ajoutez l'`ErrorBoundary`. Rebuild : comparez. Vérifiez dans Network. Bloquez la requête. Validez avec `npm run e2e` : deux tests sont rouges au départ, ils doivent passer au vert."
 
 **Déroulé et repères.** Le `lazy` s'écrit en 10 minutes, les vérifications prennent le reste.
@@ -425,7 +431,7 @@ Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affi
 
 ## 15h00 à 15h15 : Pause
 
-Pendant la pause : vérifier que `npx playwright install chromium` est terminé chez chacun. Préparer le terminal avec `npm test` ouvert.
+Pendant la pause : préparer le terminal avec `npm test` ouvert.
 
 ---
 
@@ -495,7 +501,7 @@ Pendant la pause : vérifier que `npx playwright install chromium` est terminé 
 
 | Repère | Étape | Ce qu'on doit voir | Action formateur |
 |---|---|---|---|
-| 15h55 | Étape 0 | `npm test` démarre, aucun test, le setup est chargé | Dépanner : `defineConfig` depuis `vitest/config`, chemin du setup |
+| 15h55 | Étape 0 | `npm run test:run` affiche "No test files found" (sortie en erreur normale sans test) | Dépanner : `defineConfig` depuis `vitest/config`, chemin du setup |
 | 16h15 | Étape 1 | `HintForm.test.tsx` vert (3 cas) | Faire remarquer `userEvent.setup()` avant le rendu et `await` sur chaque interaction |
 | 16h35 | Étape 2 | `useCountdown.test.ts` vert (3 cas) | Piège : un seul `act` de 2000 ms. Renvoyer à la slide 32 |
 | 16h40 | Étape 3 (facultative) | `RoomCard.test.tsx` | Si manque de temps : le sacrifier, pas l'étape 2 |
