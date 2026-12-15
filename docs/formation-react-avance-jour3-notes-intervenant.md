@@ -1,13 +1,13 @@
 # Formation React Avancé : Jour 3
 ## Notes d'intervenant (présentation `formation-react-avance-jour3.pptx`, 22 slides)
 
-Document réservé au formateur. Il accompagne la présentation du jour 3 slide par slide et couvre aussi le TP8, le créneau modulable, la finalisation du fil rouge et le bilan, pour tenir le minutage de la grille horaire.
+Document réservé au formateur. Il accompagne la présentation du jour 3 slide par slide et couvre aussi le TP8, le créneau à la carte, la finalisation du fil rouge et le bilan, pour tenir le minutage de la grille horaire.
 
 **Comment l'utiliser.** Chaque slide a un budget de temps. Les textes **À dire** sont rédigés à l'oral, au "vous", à paraphraser. Les autres rubriques sont des consignes pour toi : **Montrer** (démo en direct), **Demander** (question au groupe, avec la réponse attendue), **Pièges** (avec renvoi à la FAQ formateur du jour 3, notée FAQ J3 Qn), **Si retard / Si avance**.
 
 Les budgets incluent questions et démos : compter environ 90 à 110 mots dits par minute.
 
-**Particularité du jour 3.** Seulement 1 heure de théorie sur 7 h 45 de présence. Le jour est presque entièrement pratique : TP8 (2 h), créneau modulable (1 h 45), finalisation et code reviews (1 h). Le risque n'est donc pas de manquer de temps en théorie, mais de rater le **créneau modulable**, qui est le seul contenu non préparé à l'avance. Prévoir de le cadrer dès 9h00 (vote) et de le préparer pendant le TP8, quand les stagiaires sont autonomes.
+**Particularité du jour 3.** Seulement 1 heure de théorie sur 7 h 45 de présence. Le jour est presque entièrement pratique : TP8 (2 h), créneau à la carte (1 h 45), finalisation et code reviews (1 h). Les sujets du créneau ont été choisis par le groupe la veille (formulaires, i18n, IA, conventions) et sont entièrement préparés : voir le guide formateur du créneau.
 
 ---
 
@@ -19,7 +19,7 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 | Jordan | Utilise Zustand en production, s'intéresse moins à TanStack Query | Faire le lien avec ce qu'il connaît : slides 4 à 7 (state client vs serveur). Sa question probable : "pourquoi pas Zustand pour les données de l'API ?" (FAQ J3 Q3). Lui montrer ce que TanStack Query évite de réécrire : cache, dédoublonnage, revalidation, retry |
 | Antoine | Zustand aussi, souhaite optimiser le state et la mémoïsation | Le point qui lui parle : le partage structurel et le lien avec `React.memo` (slide 17, mesures). Il fera le lien jour 2 vers jour 3 de lui-même |
 
-**Pour le créneau modulable**, les attentes recueillies orientent vers : state global avec sélecteurs (Jordan, Antoine, déjà utilisateurs de Zustand), tests (Jordan, Antoine), architecture de projet (Julien). Tailwind intéresse peu (Julien l'utilise déjà avec shadcn, Antoine l'a mis en dernier). Voir la section dédiée plus bas.
+**Pour le créneau à la carte**, le groupe a choisi : formulaires (react-hook-form, TanStack Form), internationalisation, IA appliquée à React, conventions et bonnes pratiques. Voir la section dédiée plus bas et le guide formateur du créneau.
 
 ---
 
@@ -28,16 +28,16 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 | Horaire | Durée | Contenu | Slides | Repère |
 |---|---|---|---|---|
 | 8h15-9h00 | | Préparation | | Voir ci-dessous |
-| 9h00-9h15 | 15 min | Objectifs du jour, **vote du créneau modulable** | 1 à 2 | Slide 3 à 9h15 |
+| 9h00-9h15 | 15 min | Objectifs du jour, annonce du créneau à la carte | 1 à 2 | Slide 3 à 9h15 |
 | 9h15-9h45 | 30 min | Théorie : gestion d'état, état de l'art | 3 à 7 | Slide 8 à 9h45 |
 | 9h45-10h15 | 30 min | Théorie : TanStack Query | 8 à 19 | Slide 20 à 10h15 |
 | 10h15-10h30 | 15 min | Pause | | |
 | 10h30-12h30 | 2 h | **TP8** | 20 | |
 | 12h30-13h30 | 1 h | Déjeuner | | |
-| 13h30-15h15 | 1 h 45 | **Créneau modulable** | 21 | |
+| 13h30-15h15 | 1 h 45 | **Créneau à la carte** : formulaires, i18n, IA, conventions | 21 à 40 | Slide 28 à 14h05, 33 à 14h35, 37 à 15h00 |
 | 15h15-15h30 | 15 min | Pause | | |
 | 15h30-16h30 | 1 h | Finalisation du fil rouge, code reviews croisées | | |
-| 16h30-17h00 | 30 min | Synthèse, bilan, certificat | 22 | |
+| 16h30-17h00 | 30 min | Synthèse, bilan, certificat | 41 | |
 
 **Règle d'or du jour** : la théorie de 9h45 est la plus dense (12 slides en 30 minutes). Si elle déborde, couper dans les slides 11, 12 et 18, jamais dans les slides 10 (`res.ok`), 15 et 16 (mise à jour optimiste) et 19 (hooks et données absentes), qui sont les pièges directs du TP.
 
@@ -51,12 +51,12 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 - [ ] Solution complète dans un dossier à part, `npm install` fait, `npm run dev` fonctionnel. Pour les démos des slides 15 à 17, tu veux pouvoir montrer le résultat sans écrire le code en direct.
 - [ ] `npx playwright install chromium` fait chez chacun (normalement depuis le jour 2).
 - [ ] TanStack Query Devtools : non installé dans le starter. Ne pas le promettre. Si tu veux le montrer, `npm i @tanstack/react-query-devtools` sur ta machine seulement, hors du temps de formation.
-- [ ] Papier ou tableau blanc : vote du créneau modulable, rotation des code reviews, grille de relecture.
-- [ ] Pour le créneau modulable : le projet de démonstration et les trois mini-parcours décrits plus bas (non testés : à parcourir toi-même avant 13h30).
+- [ ] Papier ou tableau blanc : rotation des code reviews, grille de relecture.
+- [ ] Les quatre pages animées du créneau ouvertes dans des onglets, et `argus-starter-jour3-modules.zip` prêt à partager.
 
 ---
 
-## 9h00 à 9h15 : Objectifs du jour et vote (15 min)
+## 9h00 à 9h15 : Objectifs du jour (15 min)
 
 ### Slide 1, Couverture (1 min)
 
@@ -73,15 +73,10 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 
 ### Slide 2, Au programme aujourd'hui (4 min)
 
-**À dire.** "Trois temps. Choisir : on fait le tour des outils de gestion d'état, et on pose une distinction qui va servir toute la journée, le state client et le state serveur. TanStack Query : lire, modifier, synchroniser les données qui vivent sur un serveur. C'est le TP8, deux heures, le gros morceau. Et l'après-midi, un créneau que vous choisissez, puis la finalisation du projet et le bilan. Le fil conducteur : remplacer les données locales d'Argus par une vraie API, sans perdre ce que vous avez gagné hier avec la mémoization."
+**À dire.** "Trois temps. Choisir : on fait le tour des outils de gestion d'état, et on pose une distinction qui va servir toute la journée, le state client et le state serveur. TanStack Query : lire, modifier, synchroniser les données qui vivent sur un serveur. C'est le TP8, deux heures, le gros morceau. Et l'après-midi, les quatre sujets que vous avez choisis : formulaires, internationalisation, IA appliquée à React, conventions. Puis la finalisation du projet et le bilan. Le fil conducteur : remplacer les données locales d'Argus par une vraie API, sans perdre ce que vous avez gagné hier avec la mémoization."
 
-**Faire : le vote du créneau modulable (4 min).**
+**Faire : annoncer l'après-midi (2 min).** Montrer la slide 22 (programme du créneau) en avance si un stagiaire demande comment se répartit l'après-midi.
 
-"Cet après-midi, 1 h 45 à choisir ensemble. Trois pistes que je peux vraiment préparer : state global avec sélecteurs, comme Zustand ; tests plus poussés autour de TanStack Query ; ou Tailwind. Je vous laisse y penser pendant la matinée. Je prendrai la décision à la pause, à 10h15, en fonction de vos réponses."
-
-Écrire les trois options au tableau. Les stagiaires votent à main levée à 10h15. Si le vote est partagé, le critère de départage est : "quelle option profite aux trois à la fois ?".
-
-**Pièges.** Ne pas lancer de discussion de 10 minutes maintenant. Le vote se prend à la pause, la décision définitive à 10h20.
 
 ---
 
@@ -101,7 +96,7 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 
 **Pour Jordan et Antoine.** Ils utilisent Zustand : leur demander ce qui les a conduits à l'adopter et sur quel critère. Ça donne des exemples concrets au groupe. Julien, lui, peut répondre sur Redux Toolkit ou les approches backend de gestion d'état si son expérience en a.
 
-**Pièges.** Ne pas partir dans un comparatif de syntaxe Zustand, Jotai, Redux. Zustand et Jotai sont dans le créneau modulable, pas ici.
+**Pièges.** Ne pas partir dans un comparatif de syntaxe Zustand, Jotai, Redux. Zustand et Jotai ne sont pas au programme : les citer, sans les détailler.
 
 **Si retard.** 5 minutes.
 
@@ -137,7 +132,7 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 
 **Pour Jordan.** C'est ici que son attention doit être captée : "Qu'est-ce que tu devrais écrire à la main dans un store Zustand pour reproduire le cache, le dédoublonnage et la revalidation ?" Laisser-le énumérer, ça vaut mieux que tout argument.
 
-**Pour Julien.** "Tu l'utilises déjà. Quel point t'a surpris à l'usage ?" Une réponse d'expérience vaut mieux que du contenu de slide. Si elle mène à des sujets avancés (SSR, hydratation), les noter pour le créneau modulable.
+**Pour Julien.** "Tu l'utilises déjà. Quel point t'a surpris à l'usage ?" Une réponse d'expérience vaut mieux que du contenu de slide. Si elle mène à des sujets avancés (SSR, hydratation), les noter pour la finalisation de 15h30.
 
 **Transition.** "Voyons comment ça se branche."
 
@@ -157,7 +152,7 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 
 **Montrer.** Le bloc `main.tsx` de la slide. C'est exactement l'étape 0 du TP.
 
-**Pièges.** FAQ J3 Q15. Si un stagiaire demande "et dans Next.js ?" : c'est un cas particulier (un client par requête côté serveur), à renvoyer au créneau modulable si le groupe vote pour.
+**Pièges.** FAQ J3 Q15. Si un stagiaire demande "et dans Next.js ?" : c'est un cas particulier (un client par requête côté serveur), hors du programme de cette session.
 
 ### Slide 10, `useQuery` : lire des données (3 min)
 
@@ -261,7 +256,7 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 
 **Pendant la pause** (5 minutes de ton temps) :
 
-1. Décider du créneau modulable avec les trois stagiaires (vote à main levée à la reprise, 2 minutes), ou si tu as déjà la réponse, annoncer la décision. Noter le choix.
+1. Vérifier que le starter du créneau (`argus-starter-jour3-modules.zip`) est prêt à partager.
 2. Vérifier que chaque poste affiche bien `/api/rooms` et que les tests e2e du TP8 sont à 3 rouges, 1 vert.
 3. Préparer pour toi la zone de démonstration : `http://localhost:5173/api/_chaos?rate=1` dans un onglet, `/api/_reset` dans un autre.
 
@@ -337,7 +332,7 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 ### Défis pour ceux qui finissent tôt
 
 - **Julien** : écrire `select` pour dériver `solvedCount` sans re-rendre quand autre chose change ; ou expliquer par écrit pourquoi `onSettled` invalide plutôt que `onSuccess` (un paragraphe, à relire en review).
-- **Jordan** : écrire un test Vitest pour `useSendHintMutation` avec un `QueryClientProvider` de test (client dédié, `retry: false`). C'est utile pour son objectif testing, et ça sert de matière pour le créneau modulable si le vote va vers les tests. Non préparé : à tenter en autonomie.
+- **Jordan** : écrire un test Vitest pour `useSendHintMutation` avec un `QueryClientProvider` de test (client dédié, `retry: false`). C'est utile pour son objectif testing, Non préparé : à tenter en autonomie.
 - **Antoine** : bonus 18 et 19 de la fiche (`staleTime` pour que le passage d'une salle à l'autre ne recharge pas, `prefetchQuery` au survol). Comparer avec `staleTime: 0` et `staleTime: 30_000` : repasser sur une salle déjà ouverte ne déclenche plus d'état de chargement.
 
 ### Débrief (5 à 10 min selon l'avance, 12h20 ou 12h25)
@@ -357,81 +352,25 @@ Si le temps manque, garder uniquement les questions 2 et 3, qui sont les deux id
 
 ## 12h30 à 13h30 : Déjeuner
 
-**Pendant la pause** (c'est ton seul créneau de préparation, y consacrer 20 minutes) : préparer le créneau modulable selon le vote (voir ci-dessous). Cloner ou dupliquer la solution complète du jour 3 dans un dossier de démonstration, `npm install`, `npm run dev`, vérifier que tout démarre.
+**Pendant la pause** : décompresser `argus-starter-jour3-modules.zip`, `npm install`, `npm run dev`, vérifier que tout démarre. Ouvrir les quatre pages animées dans des onglets (liens dans le guide formateur du créneau).
 
 ---
 
-## 13h30 à 15h15 : Créneau modulable (1 h 45)
+## 13h30 à 15h15 : Créneau à la carte (1 h 45)
 
-### Slide 21, Créneau modulable : à choisir ensemble
+Le groupe a choisi quatre sujets : formulaires, internationalisation, IA appliquée à React, conventions et bonnes pratiques. Le déroulé minuté, les corrigés et les chiffres vérifiés sont dans **`formation-react-avance-jour3-modules-guide-formateur.md`** ; la fiche stagiaires est `formation-react-avance-jour3-modules-fiches-tp.md`.
 
-**Statut du contenu.** Ce créneau est **le seul contenu non préparé à l'avance** de la formation. Il n'est ni testé ni chiffré comme le reste. À toi de le cadrer pour qu'il soit utile sans être improvisé. Les parcours ci-dessous sont des squelettes à parcourir toi-même avant 13h30 : ne pas les présenter comme éprouvés.
+| Horaire | Sujet | Slides | Page animée à projeter d'abord |
+|---|---|---|---|
+| 13h30-13h35 | Annonce du créneau | 21 à 22 | |
+| 13h35-14h05 | Formulaires, **TP9** | 23 à 27 | Formulaires pas à pas |
+| 14h05-14h35 | Internationalisation, **TP10** | 28 à 32 | I18n pas à pas |
+| 14h35-15h00 | IA appliquée à React, **TP11** | 33 à 36 | L'IA dans la boucle |
+| 15h00-15h15 | Conventions et bonnes pratiques | 37 à 40 | Conventions pas à pas (deux parties) |
 
-**Trame commune** (1 h 45 = 105 min).
+**Ordre conseillé pour chaque sujet** : la page animée (5 minutes), deux ou trois slides pour fixer le vocabulaire, puis la slide de TP qui lance la pratique. Les slides de code reprennent le corrigé vérifié.
 
-| Durée | Étape |
-|---|---|
-| 5 min | Rappeler le choix du vote, le résultat attendu à 15h15 |
-| 15 min | Cadrage en démonstration (toi, au vidéoprojecteur) |
-| 65 min | Atelier : chacun sur son poste, suivi individuel |
-| 15 min | Mise en commun : chacun montre un résultat et dit ce qu'il retient |
-| 5 min | Marge |
-
-**Règle.** À 14h45, on arrête les ajouts de fonctionnalités et on consolide ce qui marche : le résultat doit pouvoir être montré à 15h00.
-
-### Option recommandée par défaut : state global avec sélecteurs (Zustand)
-
-**Pourquoi.** Deux stagiaires sur trois utilisent déjà Zustand en production. Plutôt que de leur apprendre à l'utiliser, on leur donne un cadre pour **juger** : quand Zustand est préférable à Context, comment les sélecteurs évitent les rendus inutiles, et pourquoi TanStack Query ne se substitue pas à lui. Le lien avec la mémoization du jour 2 est direct, donc Antoine est servi. Julien y trouve des critères d'architecture.
-
-**Problème proposé (déjà dans la slide 21).** "Une alternative à Context pour les capteurs temps réel."
-
-**Parcours possible (à tester avant).**
-
-1. **Cadrage (15 min).** Reprendre le problème du jour 2 : un contexte qui change souvent re-rend tous ses consommateurs. Écrire un `useSensorStore` avec Zustand : un store contenant, par exemple, `readingsByRoom` et une action `pushReading(roomId, value)`. Montrer qu'un composant qui ne lit que `readingsByRoom[roomId]` via un sélecteur ne re-rend pas quand les autres salles changent. Compteurs `console.count` à l'appui.
-2. **Atelier (65 min).**
-   - Brancher un faux flux (un `setInterval` de test dans un composant, ou un petit script) qui alimente le store.
-   - Afficher dans `RoomCard` un badge "capteur" lu par sélecteur.
-   - Mesurer : combien de cartes re-rendent quand une salle reçoit une valeur ? Refaire la même chose avec un Context : comparer.
-   - Question de réflexion : où faut-il utiliser `useShallow` ? (Quand le sélecteur retourne un nouvel objet ou tableau à chaque appel.)
-3. **Mise en commun (15 min).** Chacun donne son chiffre (rendus avec Context vs avec sélecteur) et une règle de choix en une phrase.
-
-**À dire en conclusion.** "Zustand ne remplace ni Context ni TanStack Query. Il occupe le troisième cas : un état client partagé, modifié souvent, lu par beaucoup de composants éloignés."
-
-**Pièges.** Ne pas mélanger : les salles qui viennent de l'API restent dans TanStack Query. Un stagiaire qui recopie les données serveur dans un store Zustand recrée le problème "deux sources de vérité" de la slide 5.
-
-### Option 2 : tests autour de TanStack Query
-
-**Pourquoi.** Jordan et Antoine ont exprimé l'attente "testing". C'est l'option qui consolide hier et aujourd'hui.
-
-**Parcours possible (à tester avant).**
-
-1. **Cadrage (15 min).** Un composant qui utilise `useQuery` se teste avec un `QueryClientProvider` dédié au test, un client neuf à chaque test avec `retry: false`. Montrer comment fournir une réponse maîtrisée : mocker `fetch`, ou mocker le module `src/api/rooms.ts` avec `vi.mock` (hoisting, vu au jour 2).
-2. **Atelier (65 min).**
-   - Écrire un test de `RoomDetail` : chargement puis affichage (`findByRole`).
-   - Écrire un test de l'état d'erreur : `fetch` qui renvoie 500, on attend le `role="alert"`.
-   - Écrire un test de la mutation d'indice : saisie, envoi, appel du bon endpoint.
-   - Piège : sans `retry: false`, le test d'erreur attend trois tentatives avant de passer en erreur. Le dire dès le début.
-3. **Mise en commun (15 min).** Comparer ce qu'on teste en Vitest et ce que valide déjà Playwright : éviter la duplication. "Un test qui vérifie le même parcours que le e2e a-t-il une raison d'être ?"
-
-**Pour Julien.** Il s'intéresse moins aux tests : lui confier l'angle "quelle frontière je mocke et pourquoi" (réseau, module, ou rien). C'est une question d'architecture.
-
-### Option 3 : Tailwind CSS
-
-**Quand la choisir.** Seulement si le groupe la demande. C'est l'option qui profite le moins : Julien utilise déjà Tailwind et shadcn, Antoine l'a classée en dernier. Si elle sort malgré tout (par exemple au vote), cibler Jordan et proposer un exercice rapide : donner à chaque salle une identité visuelle (couleur par niveau de difficulté) avec les variantes Tailwind, puis comparer avec CSS Modules sur le même composant. Julien tient le rôle de relecteur.
-
-### Autres options de la slide
-
-Formulaires (react-hook-form, TanStack Form), Next.js App Router, i18n : à n'engager que si le groupe les demande **à l'unanimité**, parce qu'elles demandent une préparation que tu n'auras pas le temps de faire. Dans ce cas, proposer plutôt de les traiter oralement en 15 minutes dans la mise en commun et de renvoyer à des ressources.
-
-### Si le groupe est partagé
-
-Ne pas diviser en trois chantiers : tu ne pourras pas suivre tout le monde. Proposer à la place : 60 minutes sur l'option choisie, puis 30 minutes sur la seconde option, **en démonstration uniquement**.
-
-### Si le groupe veut simplement continuer le fil rouge
-
-C'est une réponse acceptable. Proposer de basculer dans les 1 h 45 : fonctionnalités bonus du TP8, couverture de tests de ce qui a été ajouté ce matin (test de `RoomPanel`), nettoyage et amélioration de l'accessibilité. Dans ce cas, la finalisation de 15h30 peut devenir un vrai temps de revue de code approfondie.
-
----
+**Démo à placer au débrief du TP8 ou à 15h00** : la dépendance manquante dans `useMemo`. Sur la solution complète, `[]` au lieu de `[room.puzzles]` laisse « Fin estimée » à 24 min après une énigme résolue (au lieu de 16). La règle `react/exhaustive-deps`, absente de la configuration oxlint d'Argus, l'aurait signalé.
 
 ## 15h15 à 15h30 : Pause
 
@@ -504,7 +443,7 @@ Chacun partage **une** chose apprise en relisant le code d'un autre. Cette consi
 
 ## 16h30 à 17h00 : Synthèse, bilan, certificat (30 min)
 
-### Slide 22, Bilan des trois jours (10 min)
+### Slide 41, Bilan des trois jours (10 min)
 
 **À dire.** "Trois jours, trois niveaux. Les concepts : hooks, Context, refs, réconciliation. Le modèle mental de React. Les pratiques : mesurer, mémoïser avec discernement, découper le code, tester. Et l'écosystème : séparer le state client du state serveur, TanStack Query pour le second. Argus est maintenant mesuré, testé, découpé et branché à une API : le fil rouge complet. La phrase à retenir de la formation : on ne devine pas, on mesure. Et quand on lit un code généré par une IA, on pose toujours la même question : qu'est-ce qui rend ce code correct, et qu'est-ce qui le casserait ?"
 
@@ -523,13 +462,13 @@ Reprendre les questions notées pendant les trois jours (le jour 1 les a collect
 
 - Évaluation à chaud : faire remplir le formulaire de ta structure (Human Coders) selon ta procédure habituelle. Laisser 5 minutes, en silence.
 - Certificat de réussite : à remettre selon ta procédure habituelle. Les trois stagiaires ont passé le critère d'acceptation (tests e2e et vérifications) si leurs `npm run e2e` sont verts : c'est une trace objective du TP8.
-- Fournir la suite : le dépôt du projet, les fiches de cours, les ressources de référence. Donner un chemin concret pour continuer : reprendre le créneau modulable non traité chez eux, ou implémenter une fonctionnalité d'Argus de leur choix en appliquant la grille de relecture.
+- Fournir la suite : le dépôt du projet, les fiches de cours, les ressources de référence. Donner un chemin concret pour continuer : reprendre chez eux un sujet du créneau à la carte qu'ils n'ont pas eu le temps de finir, ou implémenter une fonctionnalité d'Argus de leur choix en appliquant la grille de relecture.
 
 ### Clôture (3 min)
 
 **À dire.** "Merci à tous les trois. Vous avez fait une chose rare : vous avez mesuré avant de corriger, trois jours de suite. C'est ce qui sépare une intuition d'une compétence. Je reste disponible pour vos questions, mes coordonnées sont sur la fiche. Bonne continuation."
 
-**Après le départ (15 min pour toi).** Noter : ce qui a bien marché, ce qui a pris trop de temps, les questions auxquelles tu n'as pas su répondre (à ajouter à la FAQ), le choix du créneau modulable et son résultat.
+**Après le départ (15 min pour toi).** Noter : ce qui a bien marché, ce qui a pris trop de temps, les questions auxquelles tu n'as pas su répondre (à ajouter à la FAQ), le déroulé du créneau à la carte et ce qu'il faudrait ajuster.
 
 ---
 
