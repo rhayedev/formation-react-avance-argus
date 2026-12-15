@@ -1,9 +1,17 @@
+/**
+ * TP7, étape 3 : isoler une dépendance.
+ *
+ * Concept : `vi.mock`. Cours jour 2, §4.8. FAQ jour 2, Q26.
+ */
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Room } from "../types";
 import { RoomCard } from "./RoomCard";
 
+// DEBRIEF TP7 : `vi.mock` est remonté en tête de fichier, avant les imports. La fonction qu'on lui
+// passe ne peut donc pas lire une variable déclarée plus bas.
+// Ne mocker que ce qui est lent, aléatoire ou externe : trop de mocks vident le test de son sens.
 // Le calcul réel est volontairement lent : on le remplace par une version contrôlée.
 vi.mock("../lib/estimateCompletion", () => ({
   estimateCompletion: () => 42,
@@ -27,6 +35,8 @@ describe("RoomCard", () => {
     expect(screen.getByRole("heading", { name: "Le Tombeau Maudit" })).toBeInTheDocument();
     expect(screen.getByText("2 énigme(s)")).toBeInTheDocument();
     expect(screen.getByText("1 événement(s)")).toBeInTheDocument();
+    // DEBRIEF TP7 : 42 prouve que le mock est utilisé. Le vrai calcul donnerait 8 (une énigme
+    // verrouillée, 8 minutes).
     expect(screen.getByText("Fin estimée : 42 min")).toBeInTheDocument();
   });
 

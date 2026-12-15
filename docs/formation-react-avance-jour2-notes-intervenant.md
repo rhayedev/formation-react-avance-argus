@@ -54,7 +54,7 @@ Julien a indiqué que les tests l'intéressent le moins : lui proposer d'être r
 - [ ] Toi, tu as réalisé le TP4 une fois avec le Profiler de **ta** version de l'extension, pour connaître l'apparence exacte de l'interface et les libellés réels de "Why did this render?".
 - [ ] `npx playwright install chromium` lancé sur ta machine (environ 150 Mo). Plan B si le réseau de la salle le bloque : `channel: "chrome"` dans le bloc `use` de `playwright.config.ts` (FAQ J2 Q27), ou démonstration sur ton poste.
 - [ ] React Developer Tools installé chez chaque stagiaire. Sur un poste verrouillé, TP4 en binôme.
-- [ ] La solution complète (`argus-solution-complete-formateur.zip`) décompressée dans un autre dossier, non partagée. Un build de production prêt : `npm run build && npm run preview` pour montrer des chiffres propres.
+- [ ] La solution du jour 2 (`solutions/jour2` dans le dépôt) copiée dans un autre dossier, non partagée. Ses repères `DEBRIEF TPx` et son plan de passage `DEBRIEF-JOUR2.md` servent aux débriefs. Ne pas prendre la solution complète : elle est passée à l'API du jour 3. Un build de production prêt : `npm run build && npm run preview` pour montrer des chiffres propres.
 - [ ] Chrome : un profil propre sans extensions qui fausseraient la mesure, ou au minimum la fenêtre de démonstration préparée.
 - [ ] Tableau blanc ou feuille : prévoir un schéma "Rendu, Comparaison, Commit".
 

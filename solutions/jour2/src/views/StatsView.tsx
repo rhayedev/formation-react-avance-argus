@@ -1,3 +1,11 @@
+/**
+ * Vue Statistiques, chargée à la demande (voir Console.tsx).
+ *
+ * TP6. Cours jour 2, §3.2 et §3.3.
+ */
+
+// DEBRIEF TP6 : c'est `recharts` qui pèse lourd, pas notre code. Il part dans le fichier de cette
+// vue parce qu'elle est la seule à l'importer. Chercher ce qui pèse avant de découper.
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Room } from "../types";
 
@@ -5,6 +13,8 @@ interface StatsViewProps {
   rooms: Room[];
 }
 
+// DEBRIEF TP6 : `lazy` attend un export par défaut. Avec un export nommé, l'erreur est "Element
+// type is invalid". Solution : `.then((m) => ({ default: m.StatsView }))`.
 export default function StatsView({ rooms }: StatsViewProps) {
   const data = rooms.slice(0, 12).map((room) => ({
     name: room.name.replace(/^(Le|La) /, ""),

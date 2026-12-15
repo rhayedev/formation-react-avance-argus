@@ -8,10 +8,11 @@ Fil rouge : **Argus**, la console du maître du jeu d'un escape game (salles, é
 | Dossier | Contenu |
 |---|---|
 | `starters/jour1-tp1` | Projet de départ du jour 1 (TP1 à TP3), défauts volontaires |
-| `starters/jour2-tp4` | Projet de départ du jour 2 (TP4 à TP6) |
-| `starters/jour3-tp8` | Projet de départ du jour 3 (TP7 et TP8), API mock incluse |
+| `starters/jour2-tp4` | Projet de départ du jour 2 (TP4 à TP7) |
+| `starters/jour3-tp8` | Projet de départ du jour 3 (TP8), API mock incluse |
 | `solutions/jour1` | Solution du jour 1 (formateur) |
-| `solutions/complete` | Solution complète des 8 TP (formateur) : 8 tests Vitest, 7 tests Playwright |
+| `solutions/jour2` | Solution du jour 2 (formateur), annotée pour les débriefs : voir `DEBRIEF-JOUR2.md` |
+| `solutions/complete` | État final après le TP8, donc solution du jour 3 (formateur) : 8 tests Vitest, 7 tests Playwright |
 | `docs/` | Cours complets, fiches TP, corrections, FAQ formateur, grille horaire, notes d'intervenant, présentations |
 
 ## Démarrage rapide (n'importe quel projet)

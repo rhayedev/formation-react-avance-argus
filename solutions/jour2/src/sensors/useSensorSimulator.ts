@@ -27,6 +27,9 @@ export function useSensorSimulator(setRooms: Dispatch<SetStateAction<Room[]>>) {
         const message =
           EVENT_MESSAGES[Math.floor(Math.random() * EVENT_MESSAGES.length)];
 
+        // DEBRIEF TP4 : une seule salle reçoit un nouvel objet, les autres gardent leur référence.
+        // C'est cette mise à jour immutable qui rend `React.memo` possible au TP5. Si on recopiait
+        // toutes les salles (`{ ...room }` partout), `memo` ne servirait plus à rien.
         return prev.map((room, index) =>
           index === targetIndex
             ? {

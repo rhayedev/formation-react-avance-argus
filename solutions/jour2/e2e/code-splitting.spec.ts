@@ -5,6 +5,8 @@ import { expect, test } from "@playwright/test";
 
 test.describe("Code splitting (TP6)", () => {
   test("la vue Statistiques n'est téléchargée qu'au premier affichage", async ({ page }) => {
+    // DEBRIEF TP6 : le test écoute les requêtes du navigateur. Il prouve le découpage là où il
+    // compte, sur le réseau, sans rien savoir de `lazy`.
     const statsRequests: string[] = [];
     page.on("request", (request) => {
       if (request.url().includes("StatsView")) statsRequests.push(request.url());
@@ -20,6 +22,7 @@ test.describe("Code splitting (TP6)", () => {
   });
 
   test("un échec de chargement affiche le message de repli sans planter l'application", async ({ page }) => {
+    // DEBRIEF TP6 : l'équivalent automatique de "Block request URL" dans l'onglet Network.
     await page.route(/StatsView/, (route) => route.abort());
     await page.goto("/");
 

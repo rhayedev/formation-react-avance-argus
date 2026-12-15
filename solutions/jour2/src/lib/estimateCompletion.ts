@@ -9,6 +9,8 @@ import type { Puzzle } from "../types";
 export function estimateCompletion(puzzles: Puzzle[]): number {
   console.count("estimateCompletion (calcul coûteux)");
 
+  // DEBRIEF TP4 : c'est la fonction qui domine Bottom-Up dans l'onglet Performance (problème P3).
+  // Distinguer deux questions : combien de fois on rend (P1, P4), combien coûte un rendu (P3).
   let noise = 0;
   for (let i = 1; i < 60_000; i++) {
     noise += Math.sin(i) * Math.cos(i);
