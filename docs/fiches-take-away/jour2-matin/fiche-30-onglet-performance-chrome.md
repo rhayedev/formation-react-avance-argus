@@ -12,7 +12,7 @@
 
 1. Ouvrir Chrome DevTools, onglet **Performance**.
 2. Dans les réglages de capture (engrenage), choisir **CPU : 4x slowdown**. Un ordinateur de développement est bien plus rapide que le téléphone d'un utilisateur : ralentir le processeur rend visibles des problèmes qui passent inaperçus sur une machine puissante.
-3. Lancer l'enregistrement, **reproduire le scénario** quelques secondes, arrêter.
+3. Lancer l'enregistrement, **reproduire le scénario** quelques secondes (ici : 8 à 10 s sans toucher à la page, avec `?rooms=20`), arrêter. Cliquer dans le vide de la chronologie pour que **toute la plage** soit sélectionnée : sinon Bottom-Up n'analyse qu'un morceau.
 4. Sur la ligne **Main**, repérer les **Long tasks**.
 5. Sélectionner une tâche longue et ouvrir l'onglet **Bottom-Up** : une fonction applicative qui domine la liste (ici, un calcul appelé depuis le corps d'un composant) désigne ce qu'il faut optimiser.
 
@@ -32,6 +32,8 @@ En mode développement, React 19.2 insère dans l'onglet Performance des pistes 
 ## Le piège classique
 
 **Mesurer sans ralentir le processeur** : sur une machine de développement rapide, une tâche de 30 ms semble anodine, alors qu'elle dure 120 ms sur un mobile. À l'inverse, ne tirez pas de conclusion d'une mesure unique : refaites le même scénario plusieurs fois.
+
+**Chercher un nom de fonction dans un build de production** : `npm run preview` sert du code minifié, Bottom-Up affiche alors des noms comme `qB` au lieu de `estimateCompletion`. Pour **identifier** la fonction coupable, enregistrez sur le serveur de développement ; pour **chiffrer** un avant/après, comparez deux builds de production entre eux.
 
 ## Questions fréquentes
 
