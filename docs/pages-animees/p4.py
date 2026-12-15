@@ -41,17 +41,52 @@ export default function roomSummary(props: any) {
 }'''
 import html
 lines = BEFORE.split("\n")
-STAGE = '<div class="file"><div class="fn">roomSummary.tsx, à relire</div><ol id="file">' + "".join(f"<li>{html.escape(l) or ' '}</li>" for l in lines) + '</ol></div>\n<div class="tags" id="tags"><span class="tag" id="t1">nommage</span><span class="tag" id="t2">props</span><span class="tag" id="t3">données serveur</span><span class="tag" id="t4">state dérivé</span><span class="tag" id="t5">événements</span><span class="tag" id="t6">accessibilité</span></div>'
+STAGE = '<div class="file"><div class="fn" id="fname">roomSummary.tsx, à relire</div><ol id="file">' + "".join(f"<li>{html.escape(l) or ' '}</li>" for l in lines) + '</ol></div>\n<div class="tags" id="tags"><span class="tag" id="t1">nommage</span><span class="tag" id="t2">props</span><span class="tag" id="t3">données serveur</span><span class="tag" id="t4">state dérivé</span><span class="tag" id="t5">événements</span><span class="tag" id="t6">accessibilité</span></div>'
 STEPS = r"""
 const T=["t1","t2","t3","t4","t5","t6"];
 const LI=()=>[...document.querySelectorAll("#file li")];
-function reset(){LI().forEach((l)=>l.className="");T.forEach((t)=>$(t).className="tag")}
+const BEFORE_HTML=$("file").innerHTML;
+const AFTER=`import { useRoomQuery } from "../api/rooms";
+
+interface RoomSummaryProps {
+  roomId: string;
+  onSelect: (id: string) => void;
+}
+
+export function RoomSummary({ roomId, onSelect }: RoomSummaryProps) {
+  const { data: room, isError } = useRoomQuery(roomId);
+
+  if (!room) {
+    return isError ? <p role="alert">Salle introuvable.</p> : <p role="status">Chargement…</p>;
+  }
+
+  const solved = room.puzzles.filter((p) => p.status === "solved").length;
+
+  function handleClick() {
+    onSelect(roomId);
+  }
+
+  return (
+    <button type="button" className="room-summary" onClick={handleClick}>
+      <h3>{room.name}</h3>
+      <p>{solved}/{room.puzzles.length}</p>
+    </button>
+  );
+}`.split("\n");
+function reset(){
+  $("file").innerHTML=BEFORE_HTML;$("fname").textContent="roomSummary.tsx, à relire";
+  LI().forEach((l)=>l.className="");T.forEach((t)=>$(t).className="tag");
+}
+function showAfter(){
+  $("file").innerHTML=AFTER.map((l)=>`<li class="fixed">${esc(l)||" "}</li>`).join("");
+  $("fname").textContent="RoomSummary.tsx, relu et corrigé";
+}
 function focus(lines,tag,done){
   LI().forEach((l,k)=>{l.className=lines.includes(k+1)?"hl":"dim"});
   done.forEach((t)=>$(t).classList.add("tool"));
   if(tag)$(tag).classList.add("on");
 }
-function tally(found,tool){setN(0,found);setN(1,tool);setN(2,26)}
+function tally(found,tool){setN(0,found);setN(1,tool);setN(2,LI().length)}
 const S=[
  {t:"Un composant à relire",
   x:`<p>Ce composant fonctionne. Il affiche le nom d'une salle et ses énigmes résolues, et il se sélectionne au clic.</p><p>Il enfreint pourtant six conventions courantes d'un projet React. On les prend une par une, avec la même question à chaque fois : <b>un outil pourrait-il le vérifier à ma place ?</b></p>`,
@@ -92,35 +127,20 @@ const S=[
   w:`Vérifiable par un outil : oui. Avec le plugin <code>jsx-a11y</code> d'oxlint, les règles <code>click-events-have-key-events</code> et <code>no-static-element-interactions</code> le signalent.`,
   run(){focus([19,21],"t6",["t1","t2","t3","t4","t5"]);tally(6,4)}},
  {t:"La version relue",
-  x:`<p>Six écarts, dont quatre auraient pu être signalés par un outil avant toute relecture (vérifié avec oxlint sur ce fichier : 10 erreurs). C'est la conclusion à tirer pour la code review de 15h30 : <b>ce qu'un outil peut vérifier, on le confie à l'outil</b>, et la relecture humaine garde les questions de conception.</p>`,
-  code:`interface RoomSummaryProps {
-  roomId: string;
-  onSelect: (id: string) => void;
-}
-
-export function RoomSummary({ roomId, onSelect }: RoomSummaryProps) {
-  const { data: room, isError } = useRoomQuery(roomId);
-
-  if (!room) {
-    return isError ? <p role="alert">Salle introuvable.</p> : <p role="status">Chargement…</p>;
+  x:`<p>À gauche, le composant corrigé : six écarts levés. Quatre d'entre eux auraient pu être signalés par un outil avant toute relecture (vérifié avec oxlint sur la version d'origine : 10 erreurs ; 0 sur la version corrigée).</p><p>C'est la conclusion à tirer pour la code review de 15h30 : <b>ce qu'un outil peut vérifier, on le confie à l'outil</b>, et la relecture humaine garde les questions de conception.</p>`,
+  code:`// .oxlintrc.json : les règles qui auraient relevé 4 écarts sur 6
+{
+  "plugins": ["react", "typescript", "jsx-a11y"],
+  "rules": {
+!    "react/rules-of-hooks": "error",
+!    "react/exhaustive-deps": "error",
+!    "typescript/no-explicit-any": "error",
+!    "jsx-a11y/click-events-have-key-events": "error",
+!    "jsx-a11y/no-static-element-interactions": "error"
   }
-
-  const solved = room.puzzles.filter((p) => p.status === "solved").length;
-
-  function handleClick() {
-    onSelect(roomId);
-  }
-
-  return (
-    <button type="button" className="room-summary" onClick={handleClick}>
-      <h3>{room.name}</h3>
-      <p>{solved}/{room.puzzles.length}</p>
-    </button>
-  );
 }`,
-  w:`Configuration oxlint utilisée pour vérifier ces règles : plugins <code>react</code>, <code>typescript</code>, <code>jsx-a11y</code> ; règles <code>react/rules-of-hooks</code>, <code>typescript/no-explicit-any</code>, <code>react/exhaustive-deps</code>, <code>jsx-a11y/click-events-have-key-events</code>, <code>jsx-a11y/no-static-element-interactions</code>.`,
-  run(){LI().forEach((l)=>l.className="fixed");T.forEach((t)=>$(t).classList.add("tool"));tally(6,4)}}
-];
+  w:`Les deux écarts restants, state dérivé et nommage des gestionnaires, relèvent de la relecture : c'est là que la code review humaine apporte le plus.`,
+  run(){showAfter();T.forEach((t)=>$(t).classList.add("tool"));setN(0,6);setN(1,4);setN(2,AFTER.length)}}];
 """
 build("conventions.html",
   TITLE="Conventions pas à pas",
