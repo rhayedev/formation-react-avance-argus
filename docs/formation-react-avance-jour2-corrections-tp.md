@@ -282,7 +282,7 @@ export const PuzzleList = memo(function PuzzleList({ puzzles, onSolve }: PuzzleL
 
 Mesure : une salle ouverte pendant 5 secondes, `Render EventFeed` passe de **9** à **1** (aucun événement reçu dans la fenêtre), `Render PuzzleList` de 9 à 1. `RoomHeader` n'est pas mémoïsé : il doit rendre chaque seconde.
 
-> **Discussion de fin de palier.** Mémoïser quatre enfants est un moyen de compenser un state placé trop haut. L'alternative est de déplacer `useCountdown` dans `RoomHeader` : rien d'autre ne re-rend. Poser la question au groupe avant de montrer la solution (FAQ jour 2, Q15).
+> **Discussion de fin de palier.** Mémoïser quatre enfants est un moyen de compenser un state placé trop haut. L'alternative est de déplacer `useCountdown` dans `RoomHeader` et de mettre un seul `memo` sur `RoomDetail` (sans lui, le panneau rend encore à chaque tick du simulateur). Poser la question au groupe avant de montrer la solution (FAQ jour 2, Q15).
 
 ### Palier 3 : comparer avec le React Compiler
 
@@ -440,9 +440,9 @@ Points à expliciter :
 ### Erreurs fréquentes
 
 - **Export nommé.** `lazy(() => import("./StatsView"))` avec un `export function StatsView` : erreur "Element type is invalid". Corriger avec un export par défaut ou `.then((m) => ({ default: m.StatsView }))`.
-- **`lazy()` déclaré dans le composant.** À chaque rendu, une nouvelle fonction `lazy` est créée, donc React considère que c'est un nouveau composant : démontage, remontage, perte de l'état et clignotement du fallback à chaque tick du simulateur. Très fréquent, et la correction (remonter la déclaration au niveau du module) est immédiate.
+- **`lazy()` déclaré dans le composant.** À chaque rendu, un nouveau `lazy` est créé, que React doit résoudre de nouveau : la vue est masquée et le fallback clignote à chaque tick du simulateur. Très fréquent, et la correction (remonter la déclaration au niveau du module) est immédiate.
 - **Pas de `Suspense` au-dessus d'un composant `lazy`** : erreur explicite de React. À faire lire dans la console.
-- **`ErrorBoundary` placé à l'intérieur du `Suspense`** : l'erreur de chargement n'est pas attrapée.
+- **Aucune `ErrorBoundary` au-dessus du composant `lazy`** : l'erreur de chargement fait planter toute l'application. À l'intérieur du `Suspense` mais au-dessus du composant `lazy`, elle fonctionne aussi.
 - **Oublier la `key` sur la boundary** : le message d'erreur reste affiché après le changement d'onglet.
 - **Conclure d'après `npm run dev`.** En développement, Vite sert les modules séparément, la taille d'un bundle n'a pas de sens : le build de production est la bonne mesure.
 
@@ -728,7 +728,7 @@ Points à montrer : même philosophie que RTL (sélection par rôle), attentes a
 
 ### Erreurs fréquentes
 
-- **`toBeInTheDocument is not a function`** : le fichier de setup n'est pas déclaré dans `setupFiles`, ou n'importe pas `@testing-library/jest-dom/vitest`.
+- **`Invalid Chai property: toBeInTheDocument`** : le fichier de setup n'est pas déclaré dans `setupFiles`, ou n'importe pas `@testing-library/jest-dom/vitest`.
 - **`document is not defined`** : environnement `jsdom` non configuré (`environment: "jsdom"`).
 - **Tests qui se contaminent** : `cleanup` oublié dans le setup, ou `vi.useRealTimers()` oublié après un test avec timers simulés.
 - **Importer `describe`/`it`/`expect` depuis nulle part** : Vitest n'a pas de globals par défaut, tout s'importe depuis `"vitest"`.

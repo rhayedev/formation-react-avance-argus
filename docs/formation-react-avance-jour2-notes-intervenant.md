@@ -289,7 +289,7 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 
 ### Slide 20, Composants purs et limites de la mémoization (3 min)
 
-**À dire.** "Trois idées. Un composant pur : même props, même rendu, aucun effet de bord pendant le rendu. C'est ce que `memo` suppose. Un coût réel : comparer des props, garder des valeurs en mémoire, du code plus difficile à lire. Et une alternative : rapprocher le state de son usage. Exemple dans Argus : le minuteur met à jour le state de `RoomDetail` chaque seconde, donc ses quatre enfants rendent chaque seconde. Je peux mémoïser les quatre enfants, ou déplacer le minuteur dans `RoomHeader`, qui est le seul à l'afficher. Dans le second cas, plus rien d'autre ne rend. Mémoïser, c'est compenser un state placé trop haut."
+**À dire.** "Trois idées. Un composant pur : même props, même rendu, aucun effet de bord pendant le rendu. C'est ce que `memo` suppose. Un coût réel : comparer des props, garder des valeurs en mémoire, du code plus difficile à lire. Et une alternative : rapprocher le state de son usage. Exemple dans Argus : le minuteur met à jour le state de `RoomDetail` chaque seconde, donc ses quatre enfants rendent chaque seconde. Je peux mémoïser les quatre enfants, ou déplacer le minuteur dans `RoomHeader`, qui est le seul à l'afficher. Dans le second cas, les autres ne rendent plus chaque seconde, et un seul `memo` sur `RoomDetail` arrête aussi les rendus venus du simulateur. Mémoïser, c'est compenser un state placé trop haut."
 
 **Demander.** "Entre mémoïser quatre enfants et déplacer un hook, lequel choisissez-vous et pourquoi ?" (FAQ J2 Q15.) Laisser le débat 1 minute : Antoine sera concerné.
 
@@ -322,7 +322,7 @@ Pendant la pause : vérifier que chacun a conservé le tableau de diagnostic (il
 
 **À dire à l'oral (palier 2).** « Fin estimée » et « Énigmes résolues » ne bougent jamais dans le starter : les événements du simulateur n'avancent pas les énigmes, et une énigme résolue à la main reste dans le state local de `usePuzzles`. Ce n'est pas un bug de leur code, seuls les compteurs de rendu comptent.
 
-**Défi bonus (si un stagiaire finit tôt).** Déplacer `useCountdown` dans `RoomHeader` et retirer les `memo` des enfants : mesurer. Même résultat avec moins de code.
+**Défi bonus (si un stagiaire finit tôt).** Déplacer `useCountdown` dans `RoomHeader` et retirer les `memo` des enfants : mesurer. `EventFeed` rend encore à chaque tick du simulateur (4 fois en 5 s au lieu de 8). Ajouter un seul `memo` sur `RoomDetail` : on retombe à 1, avec moins de code.
 
 **Palier 3 : le compiler.** **À la fin du palier 3, faire remettre le projet en état** : compiler désactivé (`plugins: [react()]`), `memo`, `useMemo` et `useCallback` manuels remis. Le jour 3 repart de cet état. Si le temps le permet, laisser les stagiaires l'activer eux-mêmes (le plugin est déjà installé). Sinon, démonstration de 5 minutes sur ton poste, en suivant les quatre expériences ci-dessous. Vérifier que le compiler est actif : `npm run build`, puis `grep -c memo_cache_sentinel dist/assets/index-*.js` doit renvoyer un nombre supérieur à 0. Dans le Profiler, les composants compilés portent le badge "Memo ✨".
 
@@ -365,7 +365,7 @@ Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affi
 
 ### Slide 24, `React.lazy` et `Suspense` (9 min)
 
-**À dire.** "`lazy` prend une fonction qui fait un import dynamique et retourne un composant chargé à la demande. Tant que le composant n'a jamais été affiché, aucun octet de son code n'est téléchargé. `Suspense` définit ce qui s'affiche pendant le chargement : un repli, ici 'Chargement'. Trois règles. Un : on déclare `lazy` au niveau du module, jamais dans un composant. Si je le déclare dans le corps, chaque rendu crée un nouveau composant lazy, React considère que c'est un autre composant, démonte, remonte, perd le state et fait clignoter le fallback. C'est l'erreur la plus fréquente du TP. Deux : le composant doit avoir un export par défaut. Pour un export nommé, on adapte avec un `.then` qui retourne `{ default: m.StatsView }`. Trois : tout `lazy` doit être sous un `Suspense`, sinon React lève une erreur explicite."
+**À dire.** "`lazy` prend une fonction qui fait un import dynamique et retourne un composant chargé à la demande. Tant que le composant n'a jamais été affiché, aucun octet de son code n'est téléchargé. `Suspense` définit ce qui s'affiche pendant le chargement : un repli, ici 'Chargement'. Trois règles. Un : on déclare `lazy` au niveau du module, jamais dans un composant. Si je le déclare dans le corps, chaque rendu crée un nouveau `lazy` que React doit résoudre de nouveau : la vue est masquée et le fallback clignote à chaque tick. C'est l'erreur la plus fréquente du TP. Deux : le composant doit avoir un export par défaut. Pour un export nommé, on adapte avec un `.then` qui retourne `{ default: m.StatsView }`. Trois : tout `lazy` doit être sous un `Suspense`, sinon React lève une erreur explicite."
 
 **Montrer (3 min, en live).** Dans le starter, convertir à la main `StatsView` en lazy : écrire la déclaration, entourer de `Suspense`. Lancer `npm run dev`, cliquer sur l'onglet Statistiques, ouvrir Network : un nouveau fichier est demandé au premier clic. Puis ajouter volontairement le `lazy` dans le corps du composant et montrer le clignotement du fallback. Annuler. (Ne montrer qu'une seule vue : l'autre est l'objet du TP.)
 
@@ -392,7 +392,7 @@ Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affi
 3. Retirer le `key={view}` de la boundary, refaire : le message d'erreur reste quand on change d'onglet.
 4. Passer en **Slow 4G** pour voir le fallback "Chargement" plusieurs secondes.
 
-**Demander.** "Pourquoi `ErrorBoundary` est-il à l'extérieur et non à l'intérieur du `Suspense` ?" (L'erreur est levée pendant la tentative de rendu du composant lazy, donc elle remonte vers la boundary la plus proche au-dessus : FAQ J2 Q19.)
+**Demander.** "Pourquoi `ErrorBoundary` est-il à l'extérieur et non à l'intérieur du `Suspense` ?" (L'erreur est levée pendant la tentative de rendu du composant lazy, donc elle remonte vers la boundary la plus proche au-dessus : FAQ J2 Q19. À l'intérieur du `Suspense` mais au-dessus du composant lazy, elle marcherait aussi. L'essentiel est qu'il y en ait une.)
 
 **Transition.** "Dans le TP, vous aurez les deux vues, Statistiques et Debug, à découper et à protéger. Vous mesurerez avant et après avec `npm run build`, vous bloquerez la requête à la main, et les deux tests Playwright fournis doivent passer au vert."
 
@@ -417,7 +417,7 @@ Pendant la pause : ouvrir le projet solution, vérifier que `npm run build` affi
 
 **Posture.** TP en autonomie. Utiliser le temps pour revenir sur le TP5 de chaque stagiaire : relire son code, vérifier qu'il sait expliquer pourquoi `memo` seul ne servait à rien.
 
-**Erreurs attendues.** Export nommé ; `lazy` déclaré dans le composant (très fréquent, clignotement du fallback) ; pas de `Suspense` au-dessus d'un composant lazy ; `ErrorBoundary` à l'intérieur de `Suspense` ; oublier la `key` sur la boundary ; conclure d'après `npm run dev`.
+**Erreurs attendues.** Export nommé ; `lazy` déclaré dans le composant (très fréquent, clignotement du fallback) ; pas de `Suspense` au-dessus d'un composant lazy ; aucune `ErrorBoundary` au-dessus du composant lazy ; oublier la `key` sur la boundary ; conclure d'après `npm run dev`.
 
 **Bonus (pour les plus rapides).** Précharger la vue Statistiques au survol de l'onglet : `onMouseEnter={() => import("../views/StatsView")}`. Le module est alors déjà en cache au clic.
 
