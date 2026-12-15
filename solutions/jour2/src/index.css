@@ -1,0 +1,38 @@
+:root {
+  --color-bg: #0b0f14;
+  --color-surface: #131a22;
+  --color-surface-raised: #1a232d;
+  --color-border: #263241;
+  --color-text: #dbe4ec;
+  --color-text-muted: #7f8fa1;
+  --color-amber: #f2a154;
+  --color-cyan: #4fd1c5;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input {
+  font-family: inherit;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
