@@ -395,7 +395,7 @@ describe("useCountdown", () => {
 });
 ```
 
-Piège à connaître : `useCountdown` arme son timer suivant **après** chaque re-render. Un seul `act(() => vi.advanceTimersByTime(2000))` ne fait donc avancer le décompte que d'une seconde (le deuxième timer n'existe pas encore pendant le bloc). On avance une seconde à la fois, dans des `act` séparés, comme dans l'exemple ci-dessus. Pensez aussi à `vi.useRealTimers()` dans un `afterEach` pour ne pas contaminer les tests suivants.
+Piège à connaître : `useCountdown` arme son timer suivant **une fois le rendu fait**, quand `secondsLeft` a changé. Un seul `act(() => vi.advanceTimersByTime(2000))` ne fait donc avancer le décompte que d'une seconde (le deuxième timer n'existe pas encore pendant le bloc). On avance une seconde à la fois, dans des `act` séparés, comme dans l'exemple ci-dessus. Pensez aussi à `vi.useRealTimers()` dans un `afterEach` pour ne pas contaminer les tests suivants.
 
 `vi.useFakeTimers()` remplace les timers réels par des timers contrôlés manuellement (`vi.advanceTimersByTime`) : indispensable pour tester `useCountdown` (jour 1, §3.5) sans attendre réellement les secondes qui s'écoulent. `act(...)` garantit que les mises à jour de state déclenchées par l'avancée du timer sont traitées avant l'assertion suivante.
 

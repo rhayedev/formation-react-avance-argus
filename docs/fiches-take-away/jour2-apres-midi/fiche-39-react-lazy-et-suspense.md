@@ -44,7 +44,7 @@ const StatsView = lazy(() =>
 
 ## Le piège classique
 
-**Déclarer `lazy` dans le corps d'un composant.** À chaque rendu, une nouvelle fonction `lazy` est créée, donc un nouveau type de composant : l'ancien est détruit (fiche 24), le chargement relancé et l'état perdu. `lazy(...)` se déclare **au niveau du module**, une seule fois.
+**Déclarer `lazy` dans le corps d'un composant.** À chaque rendu, un nouveau `lazy` est créé, que React doit résoudre de nouveau : la vue est masquée et le fallback clignote. `lazy(...)` se déclare **au niveau du module**, une seule fois.
 
 Autre piège : un fallback qui occupe une taille très différente du contenu final, provoquant un décalage visuel brutal.
 

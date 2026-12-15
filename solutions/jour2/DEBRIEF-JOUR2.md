@@ -61,7 +61,7 @@ Document formateur. À ouvrir à côté du code : chaque point renvoie à un rep
 | `estimateCompletion` en 8 s | 30 | 5 |
 | `Render EventFeed`, salle ouverte, en 5 s | 9 | 1, plus 1 par événement reçu par cette salle |
 
-**Le piège de la dernière question.** Descendre le minuteur ne suffit pas : le simulateur fait rendre `App`, donc `RoomDetail`, à chaque tick. Mesuré sur 5 s avec des timers simulés : `EventFeed` rend 8 fois au départ, 4 fois avec le minuteur déplacé, 1 fois si on ajoute `memo` sur `RoomDetail`. C'est un compromis : quand la salle ouverte reçoit un événement, tout le panneau rend, alors qu'avec quatre `memo` seul `EventFeed` rend.
+**Le piège de la dernière question.** Descendre le minuteur ne suffit pas : le simulateur fait rendre `App`, donc `RoomDetail`, à chaque tick. Mesuré sur 5 s avec des timers simulés : `EventFeed` rend 8 fois au départ, 4 fois avec le minuteur déplacé, 1 fois si on ajoute `memo` sur `RoomDetail`. C'est un compromis : quand la salle ouverte reçoit un événement, tout le panneau rend, alors qu'avec quatre `memo`, seul `EventFeed` rend parmi les enfants mémoïsés.
 
 Si on te demande pourquoi 8 ici et 9 dans le tableau : à 3 s, la seconde et le tick du simulateur peuvent tomber dans le même rendu.
 

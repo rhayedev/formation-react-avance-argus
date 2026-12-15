@@ -177,7 +177,7 @@ Pour vérifier que le compiler est actif : le bundle de production contient des 
 
 ### Q25. Mon test de hook avec `vi.useFakeTimers()` reste bloqué : après `advanceTimersByTime(2000)`, le compteur n'a baissé que d'une seconde. Pourquoi ?
 
-**Rappel de théorie.** `useCountdown` arme un nouveau `setTimeout` après chaque re-render. Dans un seul `act(...)`, les mises à jour de state ne sont appliquées qu'à la sortie du bloc : le deuxième timer n'existe donc pas encore quand `advanceTimersByTime` consomme les 2 secondes.
+**Rappel de théorie.** `useCountdown` arme un nouveau `setTimeout` une fois le rendu fait, quand `secondsLeft` a changé. Dans un seul `act(...)`, les mises à jour de state ne sont appliquées qu'à la sortie du bloc : le deuxième timer n'existe donc pas encore quand `advanceTimersByTime` consomme les 2 secondes.
 
 **Réponse courte.** Avancer une seconde à la fois, chaque avance dans son propre `act(...)`. C'est l'erreur la plus fréquente sur ce test, rencontrée en préparant le corrigé. Autre oubli classique : ne pas restaurer les vrais timers (`vi.useRealTimers()` dans un `afterEach`) et contaminer les tests suivants.
 
@@ -185,7 +185,7 @@ Pour vérifier que le compiler est actif : le bundle de production contient des 
 
 **Rappel de théorie.** Vitest remonte automatiquement les appels `vi.mock(...)` en tête du fichier avant les imports (hoisting). Le composant testé importe donc déjà la version remplacée du module.
 
-**Réponse courte.** C'est une transformation faite par Vitest, pas un comportement standard de JavaScript. Conséquence pratique : la fabrique passée à `vi.mock` ne peut pas référencer des variables définies plus bas dans le fichier. Pour partager une valeur, utiliser `vi.hoisted(...)`.
+**Réponse courte.** C'est une transformation faite par Vitest, pas un comportement standard de JavaScript. Conséquence pratique : quand la fabrique passée à `vi.mock` s'exécute, aucune variable du fichier n'est encore initialisée, même déclarée au-dessus. Pour partager une valeur, utiliser `vi.hoisted(...)`.
 
 ### Q27. `npx playwright install chromium` échoue ou est trop lent dans la salle de formation, que faire ?
 

@@ -37,7 +37,7 @@ describe("useCountdown", () => {
 
 ## Le piège classique : une seconde par `act`
 
-`useCountdown` arme son timer suivant **après chaque re-rendu**. Un seul `act(() => vi.advanceTimersByTime(2000))` ne fait avancer le décompte que d'**une seconde** : le deuxième timer n'existe pas encore pendant ce bloc. On avance **une seconde à la fois**, dans des `act` séparés, comme ci-dessus.
+`useCountdown` arme son timer suivant **une fois le rendu fait**, quand `secondsLeft` a changé. Un seul `act(() => vi.advanceTimersByTime(2000))` ne fait avancer le décompte que d'**une seconde** : le deuxième timer n'existe pas encore pendant ce bloc. On avance **une seconde à la fois**, dans des `act` séparés, comme ci-dessus.
 
 Autres pièges :
 
