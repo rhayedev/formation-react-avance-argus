@@ -358,6 +358,8 @@ Si le temps manque, garder uniquement les questions 2 et 3, qui sont les deux id
 
 ## 13h30 à 16h30 : Après-midi expert (refondu le 16 décembre)
 
+**Texte complet à lire, slide par slide** : `formation-react-avance-jour3-apres-midi-script-intervenant.md`. Les notes ci-dessous en sont le résumé, avec le minutage et les blocages.
+
 **Pourquoi.** Les cours sont à distance et les stagiaires n'ont pas de dépôt partagé : la relecture croisée de 15h30 n'est pas possible. Tout l'après-midi sert à pousser les quatre sujets choisis au niveau expert.
 
 **Principe : vous parlez peu, mais juste.** Les pages animées se parcourent seules (envoyez le lien dans le chat), les défis sont **vérifiés par des tests fournis** (rouges au départ, verts quand c'est fini), chaque débrief commence par « qui partage son écran ? ». Pour chaque slide ci-dessous : l'**intention** (ce que la slide doit laisser), le **texte à dire** (à lire tel quel si besoin), ce qu'il faut **montrer**, les **questions** avec leurs réponses attendues, les **blocages** probables et la **transition**. Tout chiffre cité a été vérifié sur les corrigés.
