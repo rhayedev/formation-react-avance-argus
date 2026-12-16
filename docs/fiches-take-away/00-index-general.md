@@ -11,7 +11,7 @@ La formation est découpée en six demi-journées. Chaque demi-journée a son in
 | **Jour 2, matin** | 24 à 37 | Rendu, mesure, mémoization, React Compiler | [jour2-matin](jour2-matin/00-index-jour2-matin.md) |
 | **Jour 2, après-midi** | 38 à 48 | Code splitting, tests (Vitest, RTL, Playwright) | [jour2-apres-midi](jour2-apres-midi/00-index-jour2-apres-midi.md) |
 | **Jour 3, matin** | 49 à 60 | Gestion d'état, TanStack Query | [jour3-matin](jour3-matin/00-index-jour3-matin.md) |
-| **Jour 3, après-midi** | 61 à 78 | Synthèses, grille de relecture, créneau à la carte : formulaires, i18n, IA, conventions et bonnes pratiques | [jour3-apres-midi](jour3-apres-midi/00-index-jour3-apres-midi.md) |
+| **Jour 3, après-midi** | 61 à 82 | Synthèses, grille de relecture, créneau à la carte : formulaires, i18n, IA, conventions et bonnes pratiques | [jour3-apres-midi](jour3-apres-midi/00-index-jour3-apres-midi.md) |
 
 ## Retrouver une notion par sujet
 
@@ -40,6 +40,10 @@ La formation est découpée en six demi-journées. Chaque demi-journée a son in
 | Typer des composants avec TypeScript | 76, 06 |
 | Erreurs, accessibilité, sécurité, outillage | 77 |
 | Quel hook pour quel besoin | 78 |
+| Un formulaire avec une liste de lignes | 79 |
+| Charger une langue à la demande, dates relatives | 80 |
+| Prouver un choix de hook par un test | 81 |
+| Évaluer un relecteur IA | 82 |
 
 ## Comment lire une fiche
 

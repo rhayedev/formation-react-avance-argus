@@ -51,9 +51,18 @@ Sujets choisis par le groupe : formulaires, internationalisation, IA appliquée 
 | [77 - Robustesse](fiche-77-robustesse-erreurs-a11y-securite-outillage.md) | erreurs, accessibilité, sécurité (`VITE_` est public), outillage |
 | [78 - Quel hook pour quel besoin ?](fiche-78-quel-hook-pour-quel-besoin.md) | l'ordre des questions, le tableau des hooks, `useEffect` ou `useMemo`, `useMemo` ou `useCallback`, `useRef` ou `useState` |
 
+### Défis experts (après-midi refondu)
+
+| Fiche | Pour retrouver |
+|---|---|
+| [79 - Un tableau de champs](fiche-79-tableau-de-champs.md) | `superRefine` et `path: [i, champ]`, `useFieldArray`, `mode="array"`, `valueAsNumber` |
+| [80 - Langue à la demande, dates relatives](fiche-80-langue-a-la-demande-et-dates-relatives.md) | `import()` dynamique, `addResourceBundle`, `Intl.RelativeTimeFormat` |
+| [81 - Prouver un choix de hook par un test](fiche-81-prouver-un-choix-de-hook-par-un-test.md) | `Profiler`, `rerender`, `vi.mock(…, { spy: true })` |
+| [82 - Évaluer un relecteur IA](fiche-82-evaluer-un-relecteur-ia.md) | vérité terrain, rappel et précision, sous-agent, hook Stop, `deny` |
+
 ## Où ça sert
 
 | Moment | Fiches utiles |
 |---|---|
-| Finalisation du fil rouge (15h30 à 16h30) | 61, 62, 72 à 78 |
-| Rotation des relectures de code | 62, 72 à 78 |
+| Défis experts de l'après-midi | 79 à 82, avec 63 à 71 et 78 |
+| Relire du code React (en équipe ou avec une IA) | 62, 72 à 78, 82 |
