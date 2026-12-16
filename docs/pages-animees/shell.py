@@ -52,7 +52,9 @@ kbd{font:600 12px var(--mono);border:1px solid var(--line);border-radius:4px;pad
 """
 LIG = '\n*{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}\n'
 
-SHELL_HTML = r"""<title>{TITLE}</title>
+SHELL_HTML = r"""<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{TITLE}</title>
 <meta name="claude:search" content="{SEARCH}">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
