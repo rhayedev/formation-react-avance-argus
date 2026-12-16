@@ -202,5 +202,5 @@ Un avis argumenté, écrit en trois lignes, pour chaque exercice : ce que l'assi
 **Durée indicative** : 15 min, puis à appliquer lors d'une relecture de code.
 
 1. Lire les fiches take away 72 à 78 (conventions, organisation, conception de composants, state et effets, TypeScript, robustesse, quel hook pour quel besoin) et choisir **une** bonne pratique que votre équipe n'applique pas encore, avec sa raison d'être.
-2. Pendant la code review de 15h30, relever dans le code d'un autre stagiaire **trois écarts** à la grille, chacun avec la ligne concernée et la correction proposée.
+2. Lors d'une relecture de code (celle d'un collègue, ou le code d'un autre stagiaire), relever **trois écarts** à la grille, chacun avec la ligne concernée et la correction proposée.
 3. Pour chaque écart, dire si la règle pourrait être **vérifiée par un outil** (TypeScript, oxlint, un test) plutôt que par une relecture.
