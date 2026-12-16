@@ -360,7 +360,7 @@ Si le temps manque, garder uniquement les questions 2 et 3, qui sont les deux id
 
 **Pourquoi.** Les cours sont à distance et les stagiaires n'ont pas de dépôt partagé : la relecture croisée de 15h30 n'est pas possible. Tout l'après-midi sert à pousser les quatre sujets choisis au niveau expert.
 
-**Principe : vous parlez peu.** Les slides sont courtes, les pages animées se parcourent seules (envoyez le lien dans le chat de la visio), les défis sont **vérifiés par des tests fournis** (rouges au départ, verts quand c'est fini), et chaque débrief commence par « qui partage son écran ? ». Les phrases « À dire » ci-dessous sont le minimum : deux ou trois phrases par slide.
+**Principe : vous parlez peu, mais juste.** Les pages animées se parcourent seules (envoyez le lien dans le chat), les défis sont **vérifiés par des tests fournis** (rouges au départ, verts quand c'est fini), chaque débrief commence par « qui partage son écran ? ». Pour chaque slide ci-dessous : l'**intention** (ce que la slide doit laisser), le **texte à dire** (à lire tel quel si besoin), ce qu'il faut **montrer**, les **questions** avec leurs réponses attendues, les **blocages** probables et la **transition**. Tout chiffre cité a été vérifié sur les corrigés.
 
 **Fichiers et liens à envoyer dans le chat.**
 
@@ -373,7 +373,7 @@ Si le temps manque, garder uniquement les questions 2 et 3, qui sont les deux id
 | 15h10 | lien « Hooks pas à pas » (et « Conventions pas à pas », à lire après la formation) |
 | 15h50 | lien « L'IA dans la boucle » |
 
-Les corrigés (`argus-corrige-defis-experts.zip`, `argus-corrige-defi-i18n.zip`) restent pour vous : vous pouvez projeter un corrigé au débrief si personne n'a fini.
+Les corrigés (`argus-corrige-defis-experts.zip`, `argus-corrige-defi-i18n.zip`) restent pour vous : projetez-en un au débrief si personne n'a fini.
 
 **Minutage.**
 
@@ -397,154 +397,312 @@ Les corrigés (`argus-corrige-defis-experts.zip`, `argus-corrige-defi-i18n.zip`)
 | 16h20 | Débrief IA : chacun partage son tableau | 10 min |
 | 16h30 | Slide 48, bilan | |
 
-**Si vous êtes fatigué.** Pour les slides de contenu, envoyez le lien de la page animée et laissez 5 minutes de lecture : vous ne présentez que les slides de défi. Pour un débrief, faites projeter un corrigé et posez seulement la première question.
+**Si vous êtes fatigué.** Pour les slides de contenu, envoyez le lien de la page animée et laissez 5 minutes de lecture : ne présentez que les slides de défi. Pour un débrief, faites projeter un corrigé et posez seulement la première question.
 
-**Si le temps manque.** Les « pour aller plus loin » de la fiche passent en travail après la formation. Le défi 2 peut se limiter à la partie 1 (l'anglais à la demande).
+**Si le temps manque.** Les « pour aller plus loin » de la fiche passent en travail après la formation. Le défi 2 peut se limiter à la partie 1. Le défi 4 peut se limiter aux versions 1 et 2.
+
+---
 
 ### Slide 21, l'après-midi (20 s)
 
-**À dire.** "Cet après-midi : les quatre sujets que vous avez choisis, poussés jusqu'au niveau expert. Peu de théorie, beaucoup de pratique, et des défis vérifiés par des tests."
+**Intention.** Annoncer le changement de format sans s'excuser : c'est un après-midi plus exigeant, pas un après-midi de remplacement.
 
-### Slide 22, Le programme de l'après-midi (2 min)
+**À dire.** "Cet après-midi, on reprend les quatre sujets que vous avez choisis, et on les pousse jusqu'au niveau expert. Peu de théorie, beaucoup de pratique, et des défis vérifiés par des tests : vous saurez vous-mêmes quand c'est fini."
 
-**À dire.** "Chaque bloc suit le même rythme : une page animée ou quelques slides, un TP ou un défi, puis un débrief où l'un de vous partage son écran. Les défis sont dans `src/expert`, avec leurs tests : rouges au départ, verts quand c'est fini. La commande : `npm run test:defis`."
+### Slide 22, Le programme de l'après-midi (3 min)
 
-**Faire.** Envoyer le starter expert et la fiche des défis. Faire lancer `npm install`, puis `npm run test:run` : 8 tests verts.
+**Intention.** Que chacun ait le starter installé et comprenne les deux commandes avant 13h35.
+
+**À dire.** "Chaque bloc suit le même rythme : une page animée que vous parcourez seuls, quelques slides, un TP ou un défi, puis un débrief où l'un de vous partage son écran. Les défis sont dans le dossier `src/expert`, avec leurs tests. Deux commandes : `npm run test:run` pour le projet, qui doit être vert, et `npm run test:defis` pour les défis, qui sont rouges au départ. C'est normal, c'est le but."
+
+**Faire.** Envoyer le starter et la fiche des défis dans le chat. Demander à chacun : `npm install`, puis `npm run test:run` (8 tests verts). Attendre trois « ok » dans le chat.
+
+**Blocages probables.** Quelqu'un lance `npm run test:defis` et s'inquiète des 10 échecs : "C'est le point de départ, ils passeront au vert un par un." Quelqu'un garde son propre projet : il peut, mais les défis 1, 3 et 4 sont dans `src/expert` du starter ; le plus simple est de copier ce dossier, `vitest.defis.config.ts` et le script `test:defis` dans son projet.
+
+**Transition.** "On commence par les formulaires. Je vous envoie une page animée : cinq minutes chacun, à votre rythme."
 
 ### 13h35, page « Formulaires pas à pas » (5 min, chacun seul)
 
-**Faire.** Envoyer le lien. Les étapes 0 à 9 se parcourent en 4 minutes. Rien à dire : répondre aux questions.
+**Intention.** Remplacer les slides 23 à 26 par une lecture active : chacun voit les rendus et le trajet d'une soumission.
 
-### Slides 23 à 26 (antisèche, pas de présentation)
+**Faire.** Envoyer le lien. Dire : "Avancez avec la flèche droite, jusqu'à l'étape 9. Les étapes 10 et 11 serviront pour le défi." Pendant la lecture : silence, répondre aux questions dans le chat.
 
-À laisser affichées pendant le TP9 selon la bibliothèque choisie : 24 (schéma), 25 (react-hook-form), 26 (TanStack Form). Une phrase si quelqu'un bloque :
+**Ce que la page montre** (pour répondre aux questions) : étape 1, un `useState` fait 8 rendus du formulaire pour 8 frappes ; étape 2, `register` en fait 0 et seul le compteur isolé avec `useWatch` re-rend ; étapes 3 à 7, le schéma, la règle croisée, la sortie du schéma, l'attente du serveur, l'erreur serveur ; étapes 8 et 9, TanStack Form (mesuré : 8 frappes, 0 rendu du formulaire, 8 rendus du seul champ) et le piège des valeurs brutes.
 
-- Slide 23 : "Contrôlé, un rendu par frappe ; non contrôlé, la valeur reste dans le DOM."
-- Slide 24 : "`.trim()` transforme la valeur, et `path` range l'erreur sous le bon champ."
-- Slide 25 : "`mutateAsync`, pas `mutate` : sinon le formulaire se vide même si le serveur refuse."
-- Slide 26 : "TanStack Form valide sans transformer : on reparse dans `onSubmit`."
+### Slide 23, Formulaires : contrôlé ou non contrôlé (antisèche)
 
-### Slide 27, react-hook-form ou TanStack Form (1 min)
+**Intention.** Fixer le vocabulaire si une question arrive ; pas de présentation.
 
-**À dire.** "Choisissez votre bibliothèque. Le schéma est le même, les tests aussi. Il me faut au moins une personne sur chacune." Proposer TanStack Form à Julien.
+**À dire si on vous interroge.** "Contrôlé : la valeur vit dans un state React, chaque frappe provoque un rendu. Non contrôlé : la valeur reste dans le DOM, branchée par une ref, et React ne re-rend pas pendant la frappe. Ce qui doit suivre la frappe, comme un compteur, on l'isole dans un petit composant."
 
-### Slide 28, TP9 (13h40, 15 min)
+**Pour Antoine.** "Pourquoi `watch("message")` dans `HintForm` ferait-il re-rendre tout le formulaire ?" Réponse : `watch` abonne le composant qui l'appelle ; `useWatch` dans un enfant n'abonne que l'enfant. C'est le palier 3 du TP5 appliqué aux formulaires.
 
-**À dire.** "Quinze minutes : le schéma, le formulaire, l'erreur serveur. Le débrief croisé se fera avec celui du défi."
+### Slide 24, Les règles dans un schéma zod (antisèche, étape 1 du TP9)
 
-**Piège à surveiller.** `mutate` au lieu de `mutateAsync` dans `RoomDetail`.
+**À dire si besoin.** "Toutes les règles au même endroit, testables sans React. `.trim()` transforme la valeur : le formulaire contient des espaces, l'indice validé n'en a plus, d'où deux types, `z.input` et `z.output`. Et `path: ["puzzleId"]` range l'erreur de la règle croisée sous le champ Énigme ; sans `path`, elle remonte à la racine du formulaire."
 
-### Slide 29, Un tableau de champs (1 min, 13h55)
+**Pour Julien.** Il connaît zod : "Explique en une phrase la différence entre `z.input` et `z.output`."
 
-**À dire.** "Le défi : jusqu'à trois indices programmés. La difficulté : une règle entre deux lignes. Elle va sur le tableau, avec `superRefine`, et `path` range l'erreur sous la bonne ligne."
+### Slide 25, Un formulaire qui attend le serveur (antisèche, react-hook-form)
 
-### Slide 30, Défi 1 (15 min)
+**À dire si besoin.** "`handleSubmit` appelle votre fonction avec la sortie du schéma. Votre fonction attend `mutateAsync` : tant qu'elle n'a pas fini, `isSubmitting` est vrai et le bouton passe à « Envoi… ». Si le serveur refuse, `setError("root.server")`, et le texte reste dans le champ."
 
-**À dire.** "Les tests disent ce qui est attendu : lisez-les d'abord. Les indices sont dans la fiche, dans l'ordre."
+**Blocages probables.**
+1. `mutate` au lieu de `mutateAsync` dans `RoomDetail` : `mutate` ne renvoie rien, le formulaire croit avoir fini tout de suite et se vide même si le serveur refuse. C'est le plus fréquent.
+2. Le test du focus échoue : `setFocus` passe par un `setTimeout`, il faut `await waitFor(...)`.
+3. `useForm<HintFormValues>()` râle avec le resolver : enlever le générique.
+
+### Slide 26, Le même formulaire avec TanStack Form (antisèche)
+
+**À dire si besoin.** "Même schéma, passé tel quel dans `validators` : zod implémente Standard Schema. Chaque champ est un `form.Field` avec sa valeur et son `handleChange`. La ligne à ne pas oublier : `hintSchema.parse(value)` dans `onSubmit`, sinon le message part avec ses espaces."
+
+**Blocages probables.** Erreurs affichées en `[object Object]` : afficher `errors[0]?.message`. Bouton qui ne passe pas à « Envoi… » : `form.Subscribe` sur `state.isSubmitting`. Rien ne se passe à l'envoi : appeler `form.handleSubmit()` après `e.preventDefault()`. Erreur serveur : un `useState` local.
+
+### Slide 27, react-hook-form ou TanStack Form (1 min à 13h38, puis au débrief)
+
+**Intention.** Que chacun choisisse, avec au moins une personne par bibliothèque.
+
+**À dire.** "Vous choisissez. Le schéma est le même, et les tests aussi : ils cherchent les champs par leur rôle et leur libellé, comme un utilisateur, donc ils ne savent pas quelle bibliothèque est dessous. Il me faut au moins une personne sur chacune pour comparer à la fin." Proposer TanStack Form à Julien.
+
+**Le tableau, si on vous demande de le commenter.** La ligne qui compte : « Valeurs reçues à l'envoi ». react-hook-form donne la sortie du schéma, TanStack Form les valeurs brutes. Le poids : 358 kB avec react-hook-form, 378 kB avec TanStack Form, soit 111 et 112 kB compressés : ce n'est pas un critère.
+
+### Slide 28, TP9 (lancement à 13h40, 15 min)
+
+**À dire.** "Quinze minutes : le schéma, le formulaire avec la bibliothèque de votre choix, l'erreur serveur. L'étape 4 de la fiche, la comparaison, se fera au débrief, avec le défi."
+
+**Faire.** Vers 13h48, demander dans le chat : "Qui a son schéma ? Qui a `mutateAsync` dans `RoomDetail` ?" Vers 13h52 : "Testez la panne : ouvrez `/api/_chaos?rate=1`, envoyez un indice, puis `rate=0`."
+
+**Transition à 13h55.** "Arrêtez-vous où vous en êtes : le défi repart d'un fichier vide. On reviendra sur le TP9 au débrief."
+
+### Slide 29, Un tableau de champs (2 min, 13h55)
+
+**Intention.** Donner l'idée qui débloque le défi : la règle entre deux lignes vit sur le tableau.
+
+**À dire.** "Le défi : le maître du jeu programme jusqu'à trois indices, chacun avec un délai, par exemple dans 5 minutes, puis dans 12. Le formulaire devient un tableau de lignes. La difficulté, c'est la règle : chaque délai doit dépasser celui de la ligne précédente. Une ligne ne connaît pas sa voisine, donc cette règle ne peut pas vivre dans le schéma d'une ligne. Elle va sur le tableau, avec `superRefine`, et le `path`, l'index de la ligne puis le nom du champ, range l'erreur sous la ligne fautive."
+
+**Montrer.** Pointer `path: [i, "delayMinutes"]` sur la slide.
+
+**À ajouter.** "Côté bibliothèque : `useFieldArray` avec react-hook-form, `form.Field` en mode tableau avec TanStack Form. Les indices de la fiche sont dans l'ordre : lisez-les seulement si vous bloquez."
+
+### Slide 30, Défi 1 (13h57-14h10)
+
+**À dire.** "Ouvrez `src/expert/forms/HintPlanForm.test.tsx` avant d'écrire une ligne : les tests décrivent exactement ce qui est attendu, jusqu'aux libellés. Chaque ligne est un `fieldset` avec sa `legend`, « Indice 1 », « Indice 2 ». Commande : `npm run test:defis -- forms`."
+
+**Blocages probables, avec la réponse.**
+- Les tests ne trouvent pas les lignes : il faut `<fieldset>` et `<legend>Indice 1</legend>`, et les `label` doivent **entourer** les champs (« Message », « Délai (min) »).
+- Toutes les lignes affichent « Indiquez un délai en minutes. » et les tests 3 à 5 échouent : il manque `valueAsNumber: true` dans le `register` du délai (vérifié). Le champ envoie une chaîne, `z.number()` la refuse.
+- L'erreur de délai s'affiche au mauvais endroit, ou pas du tout : vérifier `path: [i, "delayMinutes"]` et lire `errors.hints?.[index]?.delayMinutes?.message`.
+- TanStack Form : les noms des sous-champs sont `hints[0].message` (crochets), et les erreurs se lisent par `form.Subscribe` sur `state.fieldMeta`. Le test 5 échoue avec des espaces : il manque le reparse dans `onSubmit`.
+- « Retirer » doit être désactivé quand il reste une ligne, « Ajouter un indice » quand il y en a trois.
+
+**Pour Julien** (s'il finit tôt) : "Écris l'autre version et vérifie que les mêmes tests passent sans les toucher."
 
 ### 14h10, débrief formulaires (5 min)
 
-**Demander.** "Qui partage son écran ?" Puis, au choix :
+**À dire.** "Qui partage son écran ? Montrez-nous votre schéma, puis votre composant."
 
-- "Que reçoit `onSubmit` avec react-hook-form ? Et avec TanStack Form ?" (La sortie du schéma ; les valeurs brutes, à reparser.)
-- "Pourquoi la règle des délais va-t-elle sur le tableau ?" (Une ligne ne connaît pas sa voisine.)
-- "Sans `valueAsNumber` ?" (Le délai arrive en chaîne, zod le refuse.)
+**Questions, dans l'ordre.**
+1. "Que reçoit votre fonction d'envoi avec react-hook-form ? Et avec TanStack Form ?" Attendu : la sortie du schéma, nettoyée ; les valeurs brutes, à reparser. C'est le piège du TP9 comme du défi.
+2. "Pourquoi la règle des délais va-t-elle sur le tableau ?" Attendu : une ligne ne connaît pas sa voisine.
+3. "Que se passe-t-il sans `valueAsNumber` ?" Attendu : le délai arrive en chaîne, zod le refuse, toutes les lignes sont en erreur.
 
-**Réponse à connaître.** Avec react-hook-form, le test de suppression passe même avec `key={index}` : la bibliothèque resynchronise ses champs (vérifié). `field.id` reste ce que demande la documentation, et devient indispensable dès qu'une ligne a un state local.
+**Réponse à connaître, si quelqu'un a mis `key={index}`.** Avec react-hook-form, le test de suppression passe quand même : la bibliothèque resynchronise les champs qu'elle a enregistrés (vérifié). `field.id` reste ce que demande sa documentation, et devient indispensable dès qu'une ligne a un state local, par exemple un aperçu déplié : on retrouve les clés d'index du bloc conventions. Ne pas dire que le test le prouve.
+
+**Transition.** "Les formulaires sont faits. On passe à la traduction de l'interface."
 
 ### Slide 31, Internationaliser sans framework (1 min, 14h15)
 
-**À dire.** "i18next n'a rien à voir avec Next.js : c'est une bibliothèque indépendante. On traduit l'interface, pas les données du serveur. Je vous envoie la page animée : cinq minutes chacun."
+**Intention.** Lever la confusion i18next / Next.js dès la première phrase, puis envoyer la page.
 
-### Slides 32 à 34 (antisèche pendant le TP10)
+**À dire.** "Premier point, parce que la question revient toujours : i18next n'a rien à voir avec Next.js. C'est une bibliothèque JavaScript indépendante, qui fonctionne dans une application Vite comme la nôtre ; react-i18next y ajoute un hook, `useTranslation`. On traduit l'interface, pas les données du serveur. Et la langue par défaut est explicite, le français, pas la langue du navigateur : Playwright tourne dans un navigateur en anglais, et nos tests attendent du français. Je vous envoie la page animée : quatre minutes."
 
-- Slide 32 : "La configuration doit aussi être importée dans le setup des tests."
-- Slide 33 : "En français, 0 est au singulier : « 0 événement »."
-- Slide 34 : "Une phrase entière par clé, jamais deux traductions collées."
+**Faire.** Envoyer le lien « I18n pas à pas ». Dire : "Jusqu'à l'étape 7 ; la 8 sert pour le défi, la 9 est un bac à sable."
 
-### Slide 35, TP10 (14h20, 15 min)
+**Demander (facultatif).** "Quelles alternatives connaissez-vous ?" react-intl, Lingui, ou `Intl` seul pour une petite application.
 
-**À dire.** "Quinze minutes : configuration, composants traduits, pluriels. Un test va casser : c'est prévu."
+### Slide 32, Configurer, puis typer les clés (antisèche, étape 1 du TP10)
 
-### Slide 36, Charger une langue à la demande (1 min, 14h35)
+**À dire si besoin.** "Deux vérifications offertes par le compilateur. `satisfies Translation` sur l'anglais : une clé oubliée ne compile pas. `CustomTypeOptions` : une faute de frappe dans `t()` ne compile pas. Les deux ont été vérifiées en cassant exprès."
 
-**À dire.** "Le défi : ne charger l'anglais que quand on en a besoin. Un `import()` dynamique devient un fichier séparé au build. Et une date relative, « il y a 2 minutes », sans clé de traduction : `Intl` le fait."
+**Blocages probables.**
+1. Tous les tests de texte cassent : la configuration n'est pas importée dans `src/test/setup.ts`, donc `t()` renvoie les clés.
+2. Double échappement des apostrophes : `escapeValue: false`, React échappe déjà.
+3. Question d'équipe : "Et avec des traducteurs ?" On garde souvent du JSON ; la vérification des clés passe alors par un test, celui du corrigé compare les clés des deux langues.
 
-**Faire.** Envoyer `argus-defi-i18n.zip` (le corrigé du TP10 avec les tests du défi) à ceux qui préfèrent repartir de là.
+### Slide 33, Les pluriels viennent d'Intl (antisèche, étape 2)
 
-### Slide 37, Défi 2 (15 min)
+**À dire si besoin.** "i18next ne connaît pas les règles de pluriel : il les demande à `Intl.PluralRules`. En français, 0 est au singulier, « 0 événement » ; en anglais, « 0 events »."
 
-**À dire.** "Quatre tests rouges, deux verts qui vérifient que la bascule marche toujours. Deux tests du TP10 vont casser : adaptez-les."
+**Montrer si on doute.** Dans la console du navigateur : `new Intl.PluralRules("fr").select(0)` renvoie `"one"`, `new Intl.PluralRules("en").select(0)` renvoie `"other"`.
+
+### Slide 34, Les pièges de l'internationalisation (antisèche, étape 3)
+
+**À dire si besoin.** "Une phrase entière par clé, ponctuation comprise. La première version du corrigé collait deux traductions avec « : », et l'anglais affichait « Supervision desk : 5 rooms », avec l'espace français avant les deux-points."
+
+**Question piège.** "Interface en anglais, j'envoie un indice : le fil affiche « Indice : Look under the rug ». Qui doit traduire « Indice » ?" Le préfixe vient du serveur ; la bonne réponse : le serveur envoie un code d'événement, le client le traduit.
+
+### Slide 35, TP10 (lancement à 14h20, 15 min)
+
+**À dire.** "Quinze minutes : configuration, composants traduits, pluriels. Un test va casser en route, celui de la carte qui cherchait « 2 énigme(s) » : c'est prévu, mettez-le à jour."
+
+**Pour Jordan.** "Ce test avait-il tort ?" Non : il testait un comportement visible. On le met à jour, et on fixe la langue dans le setup pour que les tests ne dépendent pas de la langue choisie.
+
+**Transition à 14h35.** "Arrêtez-vous : le défi part du corrigé du TP10, que je vous envoie. Vous pouvez aussi rester sur votre projet si votre TP10 est fini."
+
+### Slide 36, Charger une langue à la demande (2 min, 14h35)
+
+**Intention.** Faire comprendre qu'un `import()` dynamique est un découpage de code, comme le `lazy` du jour 2.
+
+**À dire.** "Aujourd'hui, le français et l'anglais sont tous deux dans le bundle principal, alors que chaque utilisateur n'en lit qu'un. Le défi : ne charger l'anglais qu'au premier passage en anglais. Vous connaissez le mécanisme depuis le jour 2 : un `import()` dynamique, et Vite en fait un fichier séparé au build. On l'ajoute à i18next avec `addResourceBundle`, puis on bascule. Deuxième partie : « il y a 2 minutes », sans clé de traduction, parce que `Intl.RelativeTimeFormat` connaît déjà la grammaire de chaque langue."
+
+**Faire.** Envoyer `argus-defi-i18n.zip`.
+
+### Slide 37, Défi 2 (14h37-14h50)
+
+**À dire.** "Six tests : quatre rouges, deux verts qui vérifient que la bascule de langue marche toujours. Ils doivent rester verts. Deux tests du TP10 vont casser : ils supposaient l'anglais déjà chargé. Adaptez-les, c'est une partie du défi."
+
+**Blocages probables, avec la réponse.**
+- Le test 2 reste rouge alors que tout marche : il lit le fichier `src/i18n/index.ts` et refuse tout `import { en } from "./en"` statique. Un `import type` est accepté, il disparaît à la compilation.
+- Le test 4 (le sélecteur) échoue : `LanguageSwitcher` appelle encore `i18n.changeLanguage` directement ; il doit appeler la fonction `changeLanguage` exportée par `src/i18n`.
+- `formatRelativeTime` renvoie « dans 2 minutes » : la valeur doit être **négative** pour le passé.
+- « dans 0 seconde » ou « il y a 0 seconde » au lieu de « maintenant » : il manque `numeric: "auto"` (vérifié).
+- Les deux tests du TP10 : passer par `changeLanguage`, et comparer les clés en important `fr.ts` et `en.ts` directement.
+
+**Pour aller plus loin, si quelqu'un a fini.** L'application démarre en français puis bascule quand l'anglais était enregistré : exporter une promesse depuis `src/i18n` et l'attendre dans `main.tsx` avant le premier rendu (fait dans le corrigé, vérifié dans Chromium).
 
 ### 14h50, débrief i18n (5 min)
 
-**Demander.** "Qui partage son build ?" Faire voir le fichier `en-….js` (1 kB dans le corrigé ; le bundle principal passe de 296 à 295 kB).
+**À dire.** "Qui partage son écran avec la sortie de `npm run build` ?"
 
-**Question.** "Le gain vaut-il la complexité ici ?" (Pas pour 1 kB. Il compte avec de nombreuses langues ou de gros fichiers de traduction.)
+**Montrer.** Le fichier `en-….js` dans la sortie du build : 1 kB dans le corrigé ; le bundle principal passe de 296 à 295 kB.
+
+**Questions.**
+1. "Le gain vaut-il la complexité ici ?" Attendu : pas pour 1 kB. Il compte avec de nombreuses langues ou de gros fichiers de traduction.
+2. "Que voit l'utilisateur pendant le chargement ?" Attendu : un instant de français si on ne l'attend pas, d'où la promesse attendue avant le rendu.
+3. "Pourquoi `Intl.RelativeTimeFormat` plutôt qu'une clé « il y a {{n}} minutes » ?" Attendu : la grammaire (ordre des mots, pluriels, « maintenant », « hier ») est déjà dans le navigateur, pour chaque langue.
+
+**Transition.** "Pause jusqu'à 15h10. Ensuite : les hooks."
 
 ### 14h55, pause (15 min)
 
 ### 15h10, page « Hooks pas à pas » (5 min, chacun seul)
 
-**Faire.** Envoyer le lien. La page montre, pour chacun des cinq hooks mal choisis du défi 3, le symptôme à l'écran puis la correction. Le défi devient faisable en 20 minutes après cette lecture.
+**Intention.** Que chacun ait vu les cinq symptômes avant le défi 3 : le défi devient faisable en 20 minutes.
 
-### Slides 38 et 39, conventions (1 min en tout)
+**Faire.** Envoyer le lien. Dire : "Parcourez les étapes 0 à 8. Chaque étape montre un hook mal choisi : le symptôme à l'écran, puis la correction. Ce sont les cinq tests du défi qui suit."
 
-**À dire.** "Ce qu'un outil peut vérifier, on le lui confie. Attention à `exhaustive-deps` : oxlint l'active par défaut, mais en avertissement, et un avertissement, personne ne le lit. Les six défauts de la slide 39 sont détaillés dans la page « Conventions pas à pas », à lire après la formation."
+### Slides 38 et 39, conventions (2 min en tout)
+
+**Intention.** Une seule idée : ce qu'un outil peut vérifier, on le lui confie. Et corriger ce que j'avais dit sur `exhaustive-deps`.
+
+**À dire (slide 38).** "Ce qu'un outil peut vérifier, on le lui confie, la relecture humaine garde la conception. Une précision sur la ligne des dépendances : la règle `exhaustive-deps` n'est pas dans le fichier de configuration d'Argus, mais oxlint l'active par défaut, en avertissement. `npm run lint` signale donc déjà une dépendance oubliée. Le problème : un avertissement, personne ne le lit. Le bon réflexe, c'est de la passer en erreur."
+
+**À dire (slide 39).** "Six défauts cachés dans du code qui marche. Les deux premiers ne sont pas des problèmes de performance, ce sont des bugs de state, reproduits par des tests : un composant défini dans un composant est recréé à chaque rendu et perd son state ; une clé d'index attache le state à la position, pas à l'élément. Le détail est dans la page « Conventions pas à pas », à lire après la formation."
+
+**Demander (si le temps le permet).** "Lequel avez-vous déjà vu en production ?" Souvent la clé d'index et le contexte instable.
 
 ### Slide 40, Quel hook pour quel besoin ? (2 min)
 
-**À dire.** "On part du besoin, pas du hook. Lisez de haut en bas : la première ligne qui correspond donne le hook. `useEffect` est en dernier : c'est le dernier recours."
+**Intention.** Donner une méthode de choix, pas une liste à retenir.
 
-### Slide 41, Trois confusions fréquentes (1 min)
+**À dire.** "On part du besoin, pas du hook. Lisez de haut en bas, la première ligne qui correspond donne le hook. La donnée vient du serveur : `useQuery`, on l'a fait ce matin. Elle se calcule : aucun hook, une constante pendant le rendu, `useMemo` seulement si c'est coûteux. Elle change sur un clic et l'écran doit suivre : `useState`. Elle doit survivre aux rendus sans s'afficher, un minuteur, un élément du DOM : `useRef`. Et seulement si rien de tout ça ne convient, parce qu'il faut parler à quelque chose d'extérieur à React : `useEffect`, avec son nettoyage. C'est le dernier recours."
 
-**À dire.** "Trois questions que vous m'avez posées pendant ces trois jours. La plus utile : on mémoïse ce qu'on transmet."
+**Montrer.** La colonne de droite : chaque exemple existe dans le starter (`useCountdown` pour l'effet, `HintForm` et `EventFeed` pour les refs).
 
-**Pour Julien.** Sa variante `useCallback` du jour 2 est le problème 5 du défi.
+**Si on vous demande les hooks absents** (`useId`, `useTransition`, `useSyncExternalStore`, `use`) : fiche 78, avec leur usage et ce pour quoi ils ne servent pas.
+
+### Slide 41, Trois confusions fréquentes (1 min 30)
+
+**À dire.** "Trois questions que vous m'avez posées ces trois jours. `useEffect` ou `useMemo` pour une valeur calculée ? `useMemo`, ou rien : vérifié par un test, l'effet fait deux rendus, et le premier affiche une valeur fausse. `useMemo` ou `useCallback` ? On mémoïse ce qu'on transmet : une fonction passée à un enfant `memo`, `useCallback` ; une fonction qu'on appelle pendant le rendu, c'est son résultat qu'il faut, donc `useMemo`. `useRef` ou `useState` ? L'écran doit-il changer quand la valeur change ?"
+
+**Pour Julien.** "Ta variante `useCallback` du jour 2, c'est le problème 5 du défi qui arrive." Mesuré : 25 calculs contre 20 avec `useMemo`, et 20 partout avec le React Compiler.
+
+**Pour Antoine.** "Avec le React Compiler, laquelle de ces trois confusions disparaît ?" La deuxième : le compilateur mémoïse lui-même. Les deux autres restent : ce sont des questions de justesse, pas de performance.
 
 ### Slide 42, Organiser, concevoir, durcir (20 s)
 
-**À dire.** "Le reste est dans les fiches 72 à 78."
+**À dire.** "Le reste est dans les fiches 72 à 78, avec des exemples qui compilent. Gardez la 78 ouverte pour le défi."
 
 ### Slide 43, Défi 3 (15h20, 20 min)
 
-**À dire.** "Un test à la fois. Lisez son nom, trouvez la ligne, corrigez, passez au suivant."
+**Intention.** Chacun corrige les cinq problèmes lui-même, guidé par les tests.
+
+**À dire.** "Le fichier est `src/expert/hooks/RoomInsights.tsx`, la commande `npm run test:defis -- hooks`. Un test à la fois : lisez son nom, trouvez la ligne en cause, corrigez, passez au suivant. Les noms des tests sont des indices."
+
+**Les cinq corrections attendues**, pour aider sans donner la réponse d'emblée :
+
+| Test | Ce qui ne va pas | Correction | Indice à donner d'abord |
+|---|---|---|---|
+| 1. un seul commit au montage | `useState` + `useEffect` pour `solvedCount` | calcul pendant le rendu | "Cette valeur se calcule-t-elle ?" |
+| 2. titre de l'onglet | `useEffect(…, [])` | `[room.name]` | "Que lit cet effet ?" |
+| 3. le nom suit la prop | `useState(room.name)` | lire `room.name` | "Quand `useState` lit-il sa valeur initiale ?" |
+| 4. le compteur s'affiche | `useRef` + `sentRef.current += 1` | `useState` | "L'écran doit-il changer ?" |
+| 5. un seul calcul | `useCallback` appelé dans le JSX | `useMemo(…, [room.puzzles])` | "De quoi avez-vous besoin : la fonction ou le résultat ?" |
+
+**Variantes vérifiées, à reconnaître pendant que vous circulez.**
+- `useMemo(…, [])` pour le test 5 : le test échoue (deuxième partie : la fin estimée doit passer à 8 min quand une énigme est résolue). C'est la démo de la dépendance oubliée, en direct.
+- Un effet **sans tableau de dépendances** pour le test 2 : le test passe, l'effet tourne à chaque rendu. Acceptable pour une écriture aussi légère que le titre, mais ce n'est pas l'intention : à discuter au débrief.
+- `useMemo` pour `solvedCount` au test 1 : le test passe, mais un `filter` sur trois énigmes ne mérite pas de mémoïsation.
+- Comment les tests mesurent : le test 1 compte les commits avec un `Profiler` ; le test 5 espionne `estimateCompletion` avec `vi.mock(…, { spy: true })`.
+
+**Pour aller plus loin, si quelqu'un a fini.** Oxlint sur la version d'origine : il ne voit qu'un problème sur cinq, en avertissement. Puis `useOnlineStatus` avec `useSyncExternalStore`.
 
 ### 15h40, débrief hooks (10 min)
 
-**Demander.** "Qui partage son écran ?" Faire passer les cinq corrections, une par une.
+**À dire.** "Qui partage son écran ? On passe les cinq corrections, une par une, en une phrase chacune."
 
 **Questions.**
+1. "Lesquels de ces problèmes se voient à l'écran ?" Attendu : le titre de l'onglet, le nom, le compteur. Le commit en trop et les calculs en trop ne se voient qu'en mesurant.
+2. "Lesquels un outil aurait-il trouvés seul ?" Attendu : un seul, la dépendance oubliée, et seulement en avertissement (vérifié avec oxlint).
+3. "Quelqu'un a-t-il supprimé le tableau de dépendances au lieu de le compléter ?" Si oui : le test passe, l'effet tourne à chaque rendu ; correct ici, mais un effet coûteux ou un abonnement ferait des dégâts.
 
-- "Lesquels se voient à l'écran ?" (Le titre de l'onglet, le nom, le compteur. Le commit en trop et les calculs en trop ne se voient qu'en mesurant.)
-- "Lesquels un outil aurait-il trouvés ?" (Un seul : la dépendance oubliée, en avertissement. Vérifié avec oxlint.)
+**Transition.** "Vous connaissez maintenant les cinq réponses de ce fichier. Dans le dernier défi, c'est vous qui notez une IA dessus."
 
-**Transition.** "Vous connaissez maintenant les cinq réponses. Dans le dernier défi, c'est vous qui notez une IA."
+### Slide 44, L'IA appliquée à React : trois réflexes (2 min, 15h50)
 
-### Slides 44 à 46, IA (5 min, 15h50)
+**Intention.** Donner la grille de lecture du défi 4.
 
-- Slide 44 : "Trois réflexes : dire à l'assistant ce qu'il ne voit pas, lui donner une vérification, lui demander des preuves."
-- Slide 45 : "Une consigne, il peut la juger non applicable. Un hook ou une règle `deny`, il ne peut pas les contourner."
-- Slide 46 : "Histoire vraie : notre propre corrigé, écrit avec l'aide d'une IA, testait `isError` avant la donnée. Tous les tests étaient verts. Dix secondes de panne réseau effaçaient l'écran de la salle. C'est un test de panne qui l'a trouvé."
+**À dire.** "Trois réflexes, tirés de la documentation officielle de Claude Code, mais valables avec n'importe quel assistant. Un : lui dire ce qu'il ne peut pas voir, le symptôme, ce que « fini » veut dire, les commandes. Pas la structure du projet : il la lit. Deux : lui donner une vérification, une commande qui répond oui ou non. Sinon, c'est vous qui servez de suite de tests. Trois : lui demander des preuves, la commande lancée et sa sortie, pas « tous les tests passent »."
 
-### Slide 47, Défi 4 (15h55, 25 min)
+**Faire.** Envoyer le lien « L'IA dans la boucle » ; l'étape 8 prépare le défi.
 
-**À dire.** "Vous connaissez les cinq problèmes de ce fichier : notez un relecteur IA, comme on évalue un modèle. Trois versions, un tableau : vrais problèmes trouvés, fausses alertes, remarques de style."
+### Slide 45, Suggéré ou imposé (1 min)
 
-**Répartition.** Julien (qui veut challenger les LLM) fait la version 3 avec Claude Code s'il y a accès. Sans Claude Code, la version 3 se fait par allers-retours à la main.
+**À dire.** "Ce qu'on écrit dans un prompt ou un CLAUDE.md, l'assistant le suit presque toujours, mais il peut le juger non applicable. Ce qui n'a aucune exception passe par l'outillage : un hook, une règle `deny`, la CI. Dans le défi, la version 3 utilise les deux : un hook qui lance les tests et renvoie l'assistant au travail tant qu'ils sont rouges, et une règle qui lui interdit de modifier les tests."
 
-**Ne pas annoncer de score attendu** : il dépend de l'assistant et de la consigne. Ce qui compte, c'est l'écart entre les versions.
+**Pour Julien.** "Dans ton équipe, qu'est-ce qui devrait passer de la consigne à l'outillage ?"
+
+### Slide 46, Juger le code produit (1 min 30)
+
+**À dire.** "Histoire vraie. Le corrigé du jour 3 de cette formation, écrit avec l'aide d'une IA, testait `isError` avant la donnée. Tous les tests étaient verts. Mais après un rafraîchissement raté, TanStack Query passe `isError` à vrai en gardant la donnée : environ dix secondes de panne réseau, et l'écran de la salle était remplacé par une erreur. C'est un test de panne qui l'a trouvé, pas la relecture. Le starter de cet après-midi contient le correctif, `!room` au lieu de `isError`. Celui qui fusionne reste responsable du code."
+
+### Slide 47, Défi 4 : mesurer un relecteur IA (15h55, 25 min)
+
+**Intention.** Évaluer un outil comme on évalue un modèle : avec une vérité terrain.
+
+**À dire.** "Vous connaissez les cinq problèmes de ce fichier : vous êtes en position de noter un relecteur IA. Le fichier : `src/expert/ia/RoomInsights.a-relire.tsx`, la version d'origine, sans indice dans les commentaires. Trois versions : une consigne naïve, puis une consigne avec une grille et « un scénario concret par problème », puis l'outillage. À chaque fois, notez dans le tableau de la fiche : combien de vrais problèmes sur cinq, combien de fausses alertes, combien de remarques de style."
+
+**Répartition.** Julien fait la version 3 avec Claude Code s'il y a accès : sous-agent dans `.claude/agents/`, hook `Stop` qui lance `npm run test:defis --silent -- --run hooks 1>&2 || exit 2`, règle `deny` sur `Edit(./src/expert/**/*.test.tsx)`. Sans Claude Code : la version 3 se fait par allers-retours, en donnant le composant et les tests à l'assistant et en lui renvoyant les échecs.
+
+**Rappels utiles.**
+- Une « fausse alerte » : un problème signalé qui n'en est pas un, ou qu'on ne peut pas reproduire.
+- Pour la version 3 avec Claude Code, remettre d'abord `src/expert/hooks/RoomInsights.tsx` dans son état d'origine (copie du fichier `a-relire`), sinon il n'y a rien à corriger.
+- Le corrigé contient un exemple de sous-agent et de `settings.json` (dossier `.claude`), la commande du hook a été vérifiée.
+
+**Ne pas annoncer de score attendu** : il dépend de l'assistant et de la consigne. Ce qui compte, c'est l'écart entre les versions. Seul point de comparaison sûr : oxlint, 1 sur 5.
 
 ### 16h20, débrief IA (10 min)
 
-**Demander.** Chacun partage son tableau, une minute chacun.
+**À dire.** "Chacun partage son tableau, une minute chacun."
 
 **Questions.**
-
-- "La version qui trouve le plus de problèmes est-elle celle qui fait le moins de fausses alertes ?"
-- "Qu'est-ce qui a le plus changé le résultat : la consigne, ou la vérification automatique ?"
+1. "La version qui trouve le plus de vrais problèmes est-elle celle qui fait le moins de fausses alertes ?" Faire nommer les deux notions : trouver tout, et ne signaler que du vrai.
+2. "Qu'est-ce qui a le plus changé le résultat : la consigne, ou la vérification automatique ?"
+3. "Que mettriez-vous demain dans le CLAUDE.md, un sous-agent ou un hook de votre équipe ?"
 
 **Conclure.** "L'outil propose, la vérification décide. Et celui qui fusionne reste responsable du code."
+
+**Transition.** "On termine par le bilan des trois jours."
 
 ---
 
