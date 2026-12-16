@@ -70,7 +70,7 @@ Autres pièges :
 
 ## Questions fréquentes
 
-**`mutate` ou `mutateAsync` ?** `mutate` suffit presque toujours (les callbacks gèrent le suivi). `mutateAsync` retourne une promesse et sert quand on enchaîne du code après la mutation.
+**`mutate` ou `mutateAsync` ?** `mutate` suffit presque toujours (les callbacks gèrent le suivi). `mutateAsync` retourne une promesse et sert quand on enchaîne du code après la mutation, ou quand un formulaire doit attendre la réponse du serveur avant de se vider (`isSubmitting` de react-hook-form, fiche 65).
 
 **Où afficher l'erreur ?** `isError` et `error` sont exposés par `useMutation` comme par `useQuery`.
 

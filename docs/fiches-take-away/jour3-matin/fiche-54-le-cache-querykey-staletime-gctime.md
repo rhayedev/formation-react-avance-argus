@@ -47,6 +47,22 @@ useQuery({
 
 Autre piège : un `gcTime` **inférieur** au `staleTime`, qui purge l'entrée alors qu'elle est encore jugée fraîche.
 
+## Le scénario qui fait comprendre
+
+Sur Argus, avec `useRoomQuery` (`staleTime` à 0, `gcTime` à 5 min par défaut) :
+
+| Ce que fait le MJ | Ce qui se passe |
+|---|---|
+| Ouvre la salle A | Pas de cache : écran de chargement, puis requête |
+| Passe à la salle B | A n'est plus affichée : elle reste en cache, son compte à rebours de 5 min démarre |
+| Revient à A au bout de 2 min | Affichage **immédiat** depuis le cache ; donnée périmée, donc requête **en arrière-plan** (`isFetching` vrai, `isPending` faux) |
+| Revient à A au bout de 10 min | Le cache a été vidé : écran de chargement, comme la première fois |
+| Avec `staleTime: 30_000`, revient à A au bout de 20 s | Affichage immédiat et **aucune requête** : la donnée est encore fraîche |
+
+Une image : un yaourt au frigo. `staleTime`, c'est la date jusqu'à laquelle on le mange sans réfléchir ; après, on le mange quand même, mais on va en racheter. `gcTime`, c'est combien de temps on le laisse au frigo quand plus personne n'en mange, avant de le jeter.
+
+Le polling (`refetchInterval`) ne dépend d'aucun des deux : il relance la requête à intervalle fixe.
+
 ## Questions fréquentes
 
 **Comment forcer un rafraîchissement ?** `queryClient.invalidateQueries(...)` (fiche suivante) ou `refetch()`.
@@ -59,3 +75,4 @@ Autre piège : un `gcTime` **inférieur** au `staleTime`, qui purge l'entrée al
 - `staleTime` (défaut 0) : durée de fraîcheur. `gcTime` (défaut 5 min) : durée de conservation
 - `staleTime` évite des requêtes ; il ne règle ni le cache ni le spinner
 - La donnée en cache s'affiche d'abord, puis se revalide
+- `staleTime`, c'est quand redemander ; `gcTime`, c'est quand oublier

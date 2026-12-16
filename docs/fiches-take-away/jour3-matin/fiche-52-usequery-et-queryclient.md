@@ -40,10 +40,12 @@ function useRoomsQuery() {
 }
 
 function RoomList() {
-  const { data: rooms, isPending, isError, error } = useRoomsQuery();
+  const { data: rooms, isError, error } = useRoomsQuery();
 
-  if (isPending) return <Spinner />;
-  if (isError) return <ErrorMessage message={error.message} />;
+  // On décide d'après l'absence de données, pas d'après isError (fiche 60).
+  if (!rooms) {
+    return isError ? <ErrorMessage message={error.message} /> : <Spinner />;
+  }
 
   return (
     <>
@@ -70,7 +72,7 @@ Autres pièges :
 
 ## Questions fréquentes
 
-**`data` est-il toujours défini après `isPending` ?** Après un `if (isPending) return` et un `if (isError) return`, TypeScript sait que `data` est défini. En revanche, pendant un rafraîchissement qui échoue, `data` reste présent : voir la fiche 60.
+**`data` est-il toujours défini après le test ?** Oui : après `if (!rooms) return …`, TypeScript sait que `rooms` est défini. On teste l'absence de données plutôt que `isError`, car pendant un rafraîchissement qui échoue, `isError` est vrai **et** `data` reste présent : un `if (isError) return` effacerait un écran parfaitement affichable (fiche 60).
 
 **Où mettre `queryFn` ?** Dans un hook dédié (`useRoomsQuery`) ou un objet `queryOptions` (fiche 59), pas inline dans chaque composant.
 
