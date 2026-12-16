@@ -49,10 +49,11 @@ Sujets choisis par le groupe : formulaires, internationalisation, IA appliquée 
 | [75 - State et effets : les bonnes pratiques](fiche-75-state-et-effets-bonnes-pratiques.md) | où vit chaque donnée, unions discriminées, `key` pour réinitialiser |
 | [76 - TypeScript pour React](fiche-76-typescript-pour-react.md) | props, unions, composants génériques, `satisfies`, pas d'`enum` |
 | [77 - Robustesse](fiche-77-robustesse-erreurs-a11y-securite-outillage.md) | erreurs, accessibilité, sécurité (`VITE_` est public), outillage |
+| [78 - Quel hook pour quel besoin ?](fiche-78-quel-hook-pour-quel-besoin.md) | l'ordre des questions, le tableau des hooks, `useEffect` ou `useMemo`, `useMemo` ou `useCallback`, `useRef` ou `useState` |
 
 ## Où ça sert
 
 | Moment | Fiches utiles |
 |---|---|
-| Finalisation du fil rouge (15h30 à 16h30) | 61, 62, 72 à 77 |
-| Rotation des relectures de code | 62, 72 à 77 |
+| Finalisation du fil rouge (15h30 à 16h30) | 61, 62, 72 à 78 |
+| Rotation des relectures de code | 62, 72 à 78 |

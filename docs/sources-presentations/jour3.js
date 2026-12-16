@@ -177,9 +177,9 @@ const L = require("./lib");
   ], tip: "Même schéma pour les deux : les règles ne dépendent pas de la bibliothèque. Bundle mesuré sur Argus : 236 kB au départ, 358 kB avec react-hook-form, 378 kB avec TanStack Form (111 et 112 kB gzip).",
     notes: "Au TP9, chacun choisit sa bibliothèque ; le débrief compare les deux versions côte à côte. Corrigé : HintForm.tsx (react-hook-form, 7 tests) et HintFormTanstack.tsx (TanStack Form, 4 tests). Les tests passent par les rôles et les textes : les mêmes scénarios valent pour les deux." });
 
-  L.tp(ctx, { name: "TP9 : un vrai formulaire d'indice", duration: "35 min", goal: "Les règles dans un schéma, un envoi qui attend le serveur, une erreur qui ne fait rien perdre. Deux bibliothèques, un seul schéma.",
+  L.tp(ctx, { name: "TP9 : un vrai formulaire d'indice", duration: "25 min", goal: "Les règles dans un schéma, un envoi qui attend le serveur, une erreur qui ne fait rien perdre. Deux bibliothèques, un seul schéma.",
     steps: ["Schéma zod : 5 à 140 caractères, énigme visée, ton, règle croisée", "HintForm avec react-hook-form OU TanStack Form, au choix ; mutateAsync dans RoomDetail", "Erreur serveur avec /api/_chaos?rate=1, erreurs accessibles, au moins 3 tests", "Débrief croisé : comparer les deux versions. Aide : fiches 63 à 66"],
-    notes: "Répartition conseillée : Julien (déjà sur TanStack Query) prend TanStack Form, Jordan et Antoine react-hook-form, ou l'inverse selon les envies. Il faut au moins une personne par bibliothèque pour le débrief. Corrigé vérifié : 14 tests verts, parcours rejoué dans Chromium, panne serveur comprise." });
+    notes: "Répartition conseillée : Julien (déjà sur TanStack Query) prend TanStack Form, Jordan et Antoine react-hook-form, ou l'inverse selon les envies. Il faut au moins une personne par bibliothèque pour le débrief. Corrigé vérifié : 16 tests verts, parcours rejoué dans Chromium, panne serveur comprise." });
 
   // ---------- i18n ----------
   L.bulletsSlide(ctx, { title: "Internationaliser sans framework", bullets: [
@@ -210,7 +210,7 @@ const L = require("./lib");
     right: { h: "À faire", items: ["Une phrase entière par clé, ponctuation comprise", "count, et des clés _one et _other", "Intl.DateTimeFormat(i18n.resolvedLanguage)", "Le serveur envoie un code, le client le traduit"] },
     notes: "L'exemple de concaténation vient de la première version du corrigé : l'espace français avant les deux-points apparaissait en anglais." });
 
-  L.tp(ctx, { name: "TP10 : Argus en français et en anglais", duration: "30 min", goal: "Une bascule sans rechargement, des pluriels justes, des clés vérifiées par le compilateur.",
+  L.tp(ctx, { name: "TP10 : Argus en français et en anglais", duration: "25 min", goal: "Une bascule sans rechargement, des pluriels justes, des clés vérifiées par le compilateur.",
     steps: ["fr.ts de référence, en.ts avec satisfies, configuration et typage des clés", "Traduire l'en-tête, les onglets, les cartes, les énigmes, le fil, le formulaire", "Pluriels, heure localisée, sélecteur de langue et attribut lang", "Le test qui casse, puis un test de bascule. Aide : fiches 67 à 69"],
     notes: "Corrigé vérifié : 11 tests verts, bascule et persistance rejouées dans Chromium. Bundle principal : 296 kB." });
 
@@ -237,7 +237,7 @@ const L = require("./lib");
     tip: "Histoire vraie : la solution du jour 3, écrite avec l'aide d'une IA, testait `isError` avant la donnée. Aucun test ne simulait une panne.",
     notes: "C'est le fichier RoomDetail.a-relire.tsx de l'exercice B. Mesuré au jour 2 (défi D8.1) en bloquant /api/rooms." });
 
-  L.tp(ctx, { name: "TP11 : faire produire, puis juger", duration: "25 min", goal: "Avec l'assistant de votre choix : des tests générés passés aux mutants, une relecture contre-relue.",
+  L.tp(ctx, { name: "TP11 : faire produire, puis juger", duration: "20 min", goal: "Avec l'assistant de votre choix : des tests générés passés aux mutants, une relecture contre-relue.",
     steps: ["A : faire écrire les tests de useCountdown, puis appliquer deux mutants", "B : faire relire RoomDetail.a-relire.tsx : pas de style, un scénario par problème", "C : écrire un CLAUDE.md de 5 à 10 lignes, le comparer avec /init", "Livrable : trois lignes d'avis par exercice. Aide : fiches 70 et 71"],
     notes: "Julien présente son contre-avis sur l'exercice B. Sans accès à Claude Code, l'exercice C se fait sur papier." });
 
@@ -261,13 +261,31 @@ const L = require("./lib");
     ["Clé secrète en VITE_", "publiée dans le bundle", "scanner de secrets en CI"],
   ], notes: "Page animée, partie 2. Les deux premiers comportements ont été reproduits par des tests Vitest. Règles oxlint : react/no-unstable-nested-components, react/no-array-index-key, react/jsx-no-constructed-context-values." });
 
+  L.table(ctx, { title: "Quel hook pour quel besoin ?", header: ["Besoin", "Hook", "Exemple Argus"], colW: [4.6, 3.4, 3.9], rows: [
+    ["Une donnée du serveur", "useQuery", "useRoomQuery(roomId)"],
+    ["Une valeur calculable", "rien ; useMemo si coûteux", "estimateCompletion dans RoomCard"],
+    ["Une valeur qui change et s'affiche", "useState (useReducer si liées)", "l'onglet actif de Console"],
+    ["Une fonction transmise à un enfant memo", "useCallback", "handleHintSubmit dans RoomDetail"],
+    ["Une valeur non affichée, un élément DOM", "useRef", "inputRef, feedEndRef"],
+    ["Se synchroniser avec l'extérieur", "useEffect, avec nettoyage", "le setTimeout de useCountdown"],
+    ["Partager dans une branche", "useContext", "useGameSession()"],
+  ], tip: "useEffect en dernier recours : ni pour un calcul, ni pour un clic, ni pour un chargement. Les autres hooks : fiche 78.",
+    notes: "Lire le tableau de haut en bas : la première ligne qui correspond donne le hook. Les exemples sont tous dans la solution complète d'Argus. useReducer n'est pas utilisé dans Argus : un minuteur avec démarrer, pause, remise à zéro en serait un bon cas." });
+
+  L.cards(ctx, { title: "Trois confusions fréquentes", items: [
+    { h: "useEffect ou useMemo ?", t: "Pour une valeur calculée : useMemo, ou rien. Un effet ajoute un rendu, et ce rendu affiche l'ancienne valeur." },
+    { h: "useMemo ou useCallback ?", t: "On mémoïse ce qu'on transmet. Une fonction appelée pendant le rendu : useMemo sur son résultat." },
+    { h: "useRef ou useState ?", t: "L'écran doit-il changer quand la valeur change ? Oui : useState. Non : useRef." },
+  ], tip: "Une dépendance oubliée ne se voit pas : « Fin estimée » reste à 24 min au lieu de 16. La règle react/exhaustive-deps la signale.",
+    notes: "Les trois questions posées par le groupe pendant la formation. useMemo ou useCallback : mesuré au jour 2 sur 20 salles, la variante useCallback appelée dans le JSX donne 25 appels d'estimation contre 20 avec useMemo ; avec le React Compiler, les deux donnent 20. useEffect ou useMemo : vérifié, l'effet produit un rendu supplémentaire avec la valeur périmée." });
+
   L.cards(ctx, { title: "Organiser, concevoir, durcir", items: [
     { h: "Organiser", t: "Par fonctionnalité ; tests et styles à côté du code." },
     { h: "Concevoir", t: "Composer avec `children` ; `ref` est une prop en React 19." },
     { h: "State et effets", t: "Chaque donnée à sa place ; `key` pour réinitialiser." },
     { h: "Robustesse", t: "Error Boundaries par zone ; `VITE_` est public." },
-  ], tip: "Détails et exemples : fiches take away 72 à 77. À appliquer dès la code review de 15h30.",
-    notes: "72 conventions, 73 organisation, 74 conception de composants, 75 state et effets, 76 TypeScript, 77 robustesse." });
+  ], tip: "Détails et exemples : fiches take away 72 à 78. À appliquer dès la code review de 15h30.",
+    notes: "72 conventions, 73 organisation, 74 conception de composants, 75 state et effets, 76 TypeScript, 77 robustesse, 78 quel hook pour quel besoin." });
 
   L.flow(ctx, { title: "La code review de 15h30", steps: [
     { h: "Relever", t: "Trois écarts dans le code d'un autre stagiaire, avec la ligne." },

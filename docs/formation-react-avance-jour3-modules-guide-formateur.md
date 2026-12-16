@@ -12,21 +12,21 @@ Déroulé minuté, corrigés et chiffres mesurés pour les quatre sujets votés 
 | `solutions/jour3-tp9-formulaires` | `src/forms/hintSchema.ts`, `HintForm.tsx` (react-hook-form, 7 tests), `HintFormTanstack.tsx` (TanStack Form, 4 tests), 16 tests au total |
 | `solutions/jour3-tp10-i18n` | `src/i18n/` (fr, en, configuration, typage), `LanguageSwitcher.tsx`, composants traduits, 11 tests |
 | `solutions/jour3-tp11-ia` | `CLAUDE.md` de référence, `.claude/settings.json` (hook `Stop` et règles `deny`), `RoomDetail.a-relire.tsx` |
-| slides | deck du jour 3, slides 21 à 41 : annonce (21-22), formulaires (23-28), i18n (29-33), IA (34-37), conventions (38-41) ; bilan du jour en 42 |
+| slides | deck du jour 3, slides 21 à 43 : annonce (21-22), formulaires (23-28), i18n (29-33), IA (34-37), conventions et hooks (38-43) ; bilan du jour en 44 |
 | pages animées | à projeter en ouverture de chaque sujet (flèches ou Espace pour avancer, R pour rejouer) : [Formulaires pas à pas](https://claude.ai/artifact/Vx1cfh69PYgf2inLVbkfEn), [I18n pas à pas](https://claude.ai/artifact/SQQPVvjzxwQPyoW6JMFSYB), [L'IA dans la boucle](https://claude.ai/artifact/B1vEfspM3qT1xdzRWgWhZF), [Conventions pas à pas](https://claude.ai/artifact/SM4rtTdGjL7WyoZtTTJWzw). Sources HTML dans `docs/pages-animees/` |
 
 ## Déroulé
 
 | Horaire | Contenu | Repère |
 |---|---|---|
-| 13h30-13h35 | Annonce : 4 sujets, 2 TP pratiques, 1 exercice critique, 1 grille | distribuer le starter s'il n'est pas déjà installé |
-| 13h35-13h40 | Page animée « Formulaires » | le message : le DOM garde la valeur, React ne re-rend pas à chaque frappe |
-| 13h40-14h05 | **TP9**, react-hook-form ou TanStack Form au choix | 13h48 schéma fini ; 13h58 formulaire branché ; 14h02 tests ; 14h02-14h05 débrief croisé |
+| 13h30-13h33 | Annonce (slides 21 et 22) : 4 sujets, 2 TP pratiques, 1 exercice critique, 1 grille | distribuer le starter s'il n'est pas déjà installé |
+| 13h33-13h40 | Page animée « Formulaires » (étapes 0 à 9), puis slide 27 pour présenter le choix | le message : le schéma porte les règles ; react-hook-form et TanStack Form ne re-rendent que ce qui suit la frappe |
+| 13h40-14h05 | **TP9**, react-hook-form ou TanStack Form au choix | 13h45 schéma fini ; 13h57 formulaire branché ; 14h02 tests ; 14h02-14h05 débrief croisé |
 | 14h05-14h10 | Page animée « i18n » | le message : une clé, une règle de pluriel, un format |
 | 14h10-14h35 | **TP10** | 14h18 configuration ; 14h30 composants traduits |
 | 14h35-14h40 | Page animée « L'IA dans la boucle » | le message : l'outil propose, la vérification décide |
-| 14h40-15h00 | **TP11**, exercices A et B | débrief de 5 min sur l'exercice B |
-| 15h00-15h15 | Page animée « Conventions » et grille | annoncer l'usage à 15h30 |
+| 14h40-15h00 | **TP11**, exercices A et B | 14h48 fin de l'exercice A ; 14h55 fin de l'exercice B ; 14h55-15h00 débrief sur l'exercice B (slide 36) |
+| 15h00-15h15 | Page animée « Conventions » (8 min), slides 40 et 41 « quel hook pour quel besoin » (4 min), grille | annoncer l'usage à 15h30 |
 
 **Si le temps manque** : le débrief croisé du TP9 se fait sur les deux corrigés projetés côte à côte (2 min), le TP10 s'arrête après l'étape 2, l'exercice C du TP11 se fait en démonstration.
 
@@ -246,7 +246,7 @@ Si un stagiaire n'a pas d'accès à Claude Code, il fait l'exercice C sur papier
 
 ## Atelier conventions et bonnes pratiques
 
-**Support.** La page « Conventions pas à pas », en deux parties (17 étapes, environ 10 minutes en projection), puis les fiches take away 72 à 77 pour la code review de 15h30.
+**Support.** La page « Conventions pas à pas », en deux parties (17 étapes, environ 8 minutes en projection, étape 16 sautée), puis les slides 40 et 41 (quel hook pour quel besoin) et les fiches take away 72 à 78 pour la code review de 15h30.
 
 **Partie 1, relire (étapes 0 à 7).** Un composant `roomSummary.tsx` qui fonctionne, six écarts visibles : nommage, `any`, `fetch` dans un effet, state dérivé, nommage des gestionnaires, `<div onClick>`. Quatre sont signalés par oxlint (10 erreurs sur l'original, 0 sur la version corrigée).
 
@@ -264,6 +264,15 @@ Si un stagiaire n'a pas d'accès à Claude Code, il fait l'exercice C sur papier
 Sur l'original, oxlint relève 4 erreurs et 1 avertissement ; la version repensée n'en a aucun et passe `tsc` strict. Bilan affiché à la dernière étape : **12 écarts, dont 7 vérifiables par un outil**.
 
 **Les fiches.** 72 conventions de code (nommage, exports, ordre dans un composant), 73 organisation (par fonctionnalité, colocation, barrel files), 74 conception de composants (composition, `ComponentProps`, `ref` en React 19), 75 state et effets (où vit chaque donnée, unions discriminées, `key`), 76 TypeScript (unions de props, génériques, pas d'`enum` avec `erasableSyntaxOnly`, vérifié), 77 robustesse (Error Boundaries par zone, accessibilité, sécurité, outillage). Les exemples de code des fiches 74 à 76 compilent en TypeScript strict.
+
+**Quel hook pour quel besoin (slides 40 et 41, fiche 78).** Ajouté à la demande du groupe. Un tableau de décision qui part du besoin (serveur, calcul, interaction, valeur non affichée, synchronisation, partage), chaque ligne illustrée par un fichier du starter, puis trois confusions fréquentes avec des chiffres vérifiés :
+
+| Confusion | Réponse | Vérifié |
+|---|---|---|
+| `useEffect` ou `useMemo` pour une valeur calculée | `useMemo`, ou rien | test Vitest sur une salle de 2 énigmes : effet = 2 rendus, le premier affiche 0 ; `useMemo` = 1 rendu à 16 |
+| `useMemo` ou `useCallback` | on mémoïse ce qu'on transmet | jour 2, 20 salles en production : `useCallback` appelé dans le JSX = 25 calculs, `useMemo` = 20 ; 20 et 20 avec le React Compiler |
+| `useRef` ou `useState` | l'écran doit-il suivre ? | |
+| `[]` au lieu de `[room.puzzles]` | `react/exhaustive-deps` | solution complète du TP8 : « Fin estimée » reste à 24 min au lieu de 16 |
 
 **Questions à poser au groupe.**
 

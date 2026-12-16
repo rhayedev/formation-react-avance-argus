@@ -7,7 +7,7 @@ Quatre sujets choisis par le groupe, de 13h30 à 15h15 :
 | 13h30-14h05 | Formulaires : react-hook-form ou TanStack Form, avec zod | TP9 |
 | 14h05-14h35 | Internationalisation sans framework : react-i18next | TP10 |
 | 14h35-15h00 | L'IA appliquée à React : déléguer, vérifier, juger | TP11 |
-| 15h00-15h15 | Bonnes pratiques et conventions | page animée en deux parties, fiches 72 à 77, appliquées à la code review de 15h30 |
+| 15h00-15h15 | Bonnes pratiques et conventions, quel hook pour quel besoin | page animée en deux parties, fiches 72 à 78, appliquées à la code review de 15h30 |
 
 ## Point de départ commun
 
@@ -34,7 +34,7 @@ Les TP9 et TP10 sont **indépendants** : faites un commit entre les deux, ou rep
 
 ## TP9 : Un vrai formulaire d'indice
 
-**Durée indicative** : 35 min
+**Durée indicative** : 25 min, débrief compris
 
 Deux bibliothèques, **au choix** : react-hook-form ou TanStack Form. Le schéma zod est le même pour les deux. Il faut au moins une personne sur chaque bibliothèque : le débrief compare les deux versions.
 
@@ -51,13 +51,13 @@ Le texte envoyé à l'API est construit ainsi : `[Direct · Ouvrir le coffre] Le
 
 ### Consigne
 
-**Étape 1 : le schéma (8 min)**
+**Étape 1 : le schéma (5 min)**
 
 1. Créer `src/forms/hintSchema.ts` avec un schéma zod pour `message`, `puzzleId` (chaîne vide pour « Indice général ») et `tone` (`"nudge"` ou `"direct"`).
 2. Ajouter la règle entre deux champs : un indice direct sans énigme est refusé, **et l'erreur s'affiche sous le champ Énigme**.
 3. Exporter deux types déduits du schéma : les valeurs du formulaire et l'indice validé. Pourquoi ne sont-ils pas forcément identiques ?
 
-**Étape 2 : le formulaire (15 min)**
+**Étape 2 : le formulaire (12 min)**
 
 4. Réécrire `HintForm` avec la bibliothèque choisie. Il reçoit maintenant `puzzles` en plus de `onSubmit`.
    - **react-hook-form** : `useForm` avec `resolver: zodResolver(hintSchema)` (import depuis `@hookform/resolvers/zod`), puis `register` sur chaque champ.
@@ -67,12 +67,12 @@ Le texte envoyé à l'API est construit ainsi : `[Direct · Ouvrir le coffre] Le
 7. Accessibilité : chaque champ a un label, un champ invalide porte `aria-invalid`, les erreurs sont annoncées (`role="alert"`).
 8. Le bouton (« Envoi… ») et le compteur « 23/140 » ne doivent faire re-rendre **qu'eux-mêmes**, pas tout le formulaire.
 
-**Étape 3 : vérifier (7 min)**
+**Étape 3 : vérifier (5 min)**
 
 9. Adapter `HintForm.test.tsx`. Cas à couvrir au minimum : envoi d'un message nettoyé puis formulaire vidé, message trop court, indice direct sans énigme, erreur du serveur. Les tests passent par les rôles et les textes : ils ne dépendent pas de la bibliothèque choisie.
 10. Dans l'application, simuler une panne : ouvrir `http://localhost:5173/api/_chaos?rate=1`, envoyer un indice, puis revenir à `rate=0`.
 
-**Étape 4 : débrief croisé (5 min)**
+**Étape 4 : débrief croisé (3 min)**
 
 11. Mettre les deux versions côte à côte (la vôtre et celle d'un voisin) et répondre ensemble :
     - champs non contrôlés (`register`) ou contrôlés (`field.state.value`) : qu'est-ce que ça change à l'écriture ?
@@ -155,7 +155,7 @@ L'interface bascule entre les deux langues sans rechargement, les pluriels sont 
 
 ## TP11 : L'IA appliquée à React
 
-**Durée indicative** : 25 min. Avec l'assistant de votre choix (Claude dans le navigateur, Claude Code, ou un autre).
+**Durée indicative** : 20 min, débrief compris. Avec l'assistant de votre choix (Claude dans le navigateur, Claude Code, ou un autre).
 
 ### Contexte
 
@@ -163,7 +163,7 @@ Un assistant produit vite du code plausible. Ce TP ne mesure pas sa vitesse : il
 
 ### Consigne
 
-**Exercice A : faire écrire des tests, puis les juger (12 min)**
+**Exercice A : faire écrire des tests, puis les juger (8 min)**
 
 1. Demandez à l'assistant d'écrire les tests de `src/hooks/useCountdown.ts`. Donnez-lui le fichier, et dites-lui ce qu'il ne peut pas deviner : Vitest, React Testing Library, timers simulés.
 2. Lancez les tests. Puis appliquez **les mutants** ci-dessous, un par un : les tests générés les détectent-ils ?
@@ -171,7 +171,7 @@ Un assistant produit vite du code plausible. Ce TP ne mesure pas sa vitesse : il
    - remplacer `secondsLeft <= 0` par `secondsLeft === 0`.
 3. Notez sur la grille : les tests vérifient-ils un comportement visible ou des détails d'implémentation ? Utilisent-ils `act` correctement ? Quels cas manquent ?
 
-**Exercice B : faire relire, puis contre-relire (10 min)**
+**Exercice B : faire relire, puis contre-relire (7 min)**
 
 4. Donnez à l'assistant le fichier `RoomDetail.a-relire.tsx` (fourni par le formateur) avec cette consigne : « Relis ce composant. Signale uniquement les problèmes de correction, pas de style. Pour chaque problème, donne un scénario concret qui le déclenche. »
 5. Comparez sa réponse avec votre propre lecture. A-t-il trouvé le vrai problème ? A-t-il inventé des problèmes ? Pouvez-vous **reproduire** chaque scénario qu'il propose ?
@@ -195,6 +195,6 @@ Un avis argumenté, écrit en trois lignes, pour chaque exercice : ce que l'assi
 
 **Durée indicative** : 15 min, puis appliqué pendant la code review croisée de 15h30.
 
-1. Lire les fiches take away 72 à 77 (conventions, organisation, conception de composants, state et effets, TypeScript, robustesse) et choisir **une** bonne pratique que votre équipe n'applique pas encore, avec sa raison d'être.
+1. Lire les fiches take away 72 à 78 (conventions, organisation, conception de composants, state et effets, TypeScript, robustesse, quel hook pour quel besoin) et choisir **une** bonne pratique que votre équipe n'applique pas encore, avec sa raison d'être.
 2. Pendant la code review de 15h30, relever dans le code d'un autre stagiaire **trois écarts** à la grille, chacun avec la ligne concernée et la correction proposée.
 3. Pour chaque écart, dire si la règle pourrait être **vérifiée par un outil** (TypeScript, oxlint, un test) plutôt que par une relecture.
