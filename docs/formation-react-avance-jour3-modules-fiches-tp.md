@@ -157,6 +157,8 @@ L'interface bascule entre les deux langues sans rechargement, les pluriels sont 
 
 ## TP11 : L'IA appliquée à React
 
+> **Cet après-midi, ce TP est remplacé par le défi expert 4** (mesurer un relecteur IA). Il reste disponible pour s'entraîner après la formation.
+
 **Durée indicative** : 20 min, débrief compris. Avec l'assistant de votre choix (Claude dans le navigateur, Claude Code, ou un autre).
 
 ### Contexte
@@ -195,7 +197,9 @@ Un avis argumenté, écrit en trois lignes, pour chaque exercice : ce que l'assi
 
 ## Atelier : bonnes pratiques et conventions
 
-**Durée indicative** : 15 min, puis appliqué pendant la code review croisée de 15h30.
+> **Cet après-midi, cet atelier est remplacé par le défi expert 3** (cinq hooks mal choisis). La grille reste utile pour relire du code dans votre équipe.
+
+**Durée indicative** : 15 min, puis à appliquer lors d'une relecture de code.
 
 1. Lire les fiches take away 72 à 78 (conventions, organisation, conception de composants, state et effets, TypeScript, robustesse, quel hook pour quel besoin) et choisir **une** bonne pratique que votre équipe n'applique pas encore, avec sa raison d'être.
 2. Pendant la code review de 15h30, relever dans le code d'un autre stagiaire **trois écarts** à la grille, chacun avec la ligne concernée et la correction proposée.
