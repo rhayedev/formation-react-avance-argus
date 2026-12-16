@@ -234,6 +234,21 @@ export const en = { /* … */ } satisfies Translation;`},
 
 // Mieux : un code et des paramètres, traduits par le client
 !{ type: "hint", message }`},
+ {t:"Pour le défi 2 : charger une langue à la demande",
+  x:`<p>Aujourd'hui, le français et l'anglais sont tous deux dans le bundle principal, alors que chaque utilisateur n'en lit qu'un. Le défi : ne charger l'anglais <b>qu'au premier passage en anglais</b>.</p><p>Un <code>import()</code> dynamique devient un fichier séparé au build. On l'ajoute à i18next avec <code>addResourceBundle</code>, puis on bascule.</p>`,
+  code:`const loaders = {
+!  en: () => import("./en").then((m) => m.en),
+};
+
+export async function changeLanguage(lng: Language) {
+  const loaded = i18n.hasResourceBundle(lng, "translation");
+  if (lng !== "fr" && !loaded) {
+!    const resources = await loaders[lng]();
+!    i18n.addResourceBundle(lng, "translation", resources);
+  }
+  await i18n.changeLanguage(lng);
+}`,
+  w:`Mesuré sur le corrigé : <code>en-….js</code> pèse 1 kB au build. Deuxième partie du défi : « il y a 2 minutes » avec <code>Intl.RelativeTimeFormat</code>, sans clé de traduction.`},
  {t:"À vous de jouer",
   x:`<p>Changez la langue et le nombre : la forme, la clé et le texte sont calculés en direct par le navigateur, avec les mêmes règles qu'i18next.</p><p>Essayez 0, 1 et 2 dans les deux langues.</p>`,
   code:`t("room.events", { count })`,

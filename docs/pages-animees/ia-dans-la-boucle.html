@@ -208,6 +208,17 @@ const S=[
   run(){setN(1,3);setN(2,3);path([["a3","ok"],["a4","ok"],["a5","ko"]]);
     line(200,'<span class="g">✓ Tests 8 passed</span>');line(700,'<span class="m">Network : /api/rooms bloqué…</span>');line(1700,'<span class="r">après ~10 s : écran de la salle remplacé par une erreur</span>');
     at(1700,()=>{$("a5s").textContent="un test de panne trouve ce que les tests verts ne voyaient pas"})}},
+ {t:"Pour le défi 4 : noter un relecteur",
+  x:`<p>Pour juger un relecteur, il faut connaître la réponse. Après le défi 3, vous connaissez les <b>cinq problèmes</b> de <code>RoomInsights</code> : c'est votre vérité terrain.</p><p>Faites relire le fichier d'origine trois fois (consigne naïve, consigne avec grille, outillage) et notez à chaque fois : vrais problèmes trouvés, <b>fausses alertes</b>, remarques de style.</p>`,
+  code:`---
+name: relecteur-hooks
+description: Signale les hooks mal choisis, preuve à l'appui.
+tools: Read, Grep, Glob
+---
+!Pour chaque problème : la ligne, un scénario
+!concret, la correction en une phrase.
+!Sans scénario concret, ne le signale pas.`,
+  w:`Point de comparaison : oxlint, avec la configuration d'Argus, ne voit qu'un problème sur cinq (la dépendance oubliée, en avertissement). L'exemple ci-dessus est un sous-agent Claude Code (<code>.claude/agents/relecteur-hooks.md</code>).`},
  {t:"À retenir",
   x:`<p><b>Dites-lui ce qu'il ne peut pas voir</b> : le symptôme, ce que « fini » veut dire, les commandes.</p><p><b>Donnez-lui une vérification, et demandez des preuves</b> : la commande et sa sortie.</p><p><b>Gardez le jugement</b> : imposez par l'outillage ce qui n'a pas d'exception, cherchez les scénarios non testés, signez ce que vous fusionnez.</p>`,
   run(){nodes(A,"ok");["r1","r2","r3","r4"].forEach((id)=>$(id).classList.add("on"));setN(0,"2");setN(1,"3");setN(2,"3")},

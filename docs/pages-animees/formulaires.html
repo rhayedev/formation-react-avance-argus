@@ -255,8 +255,27 @@ export type Hint = z.output<typeof hintSchema>;
     setServerError("L'indice n'a pas pu être envoyé. Réessayez.");
   }
 }`,
-  w:`C'est la question du débrief croisé du TP9. Les tests, écrits avec les rôles et les textes, sont les mêmes pour les deux versions.`,
+  w:`C'est une question du débrief des formulaires (TP9 et défi 1). Les tests, écrits avec les rôles et les textes, sont les mêmes pour les deux versions.`,
   run(){labels(LT);const d=type("  Regardez sous le tapis  ",45);at(d,()=>{vals("  Regardez sous le tapis  ","","nudge");const e=submitTo(2,true);at(e,()=>out(`"  Regardez sous le tapis  "  (brut)`));at(e+900,()=>{$(P[3]).classList.add("on");out(`"Regardez sous le tapis"  (après parse)`)});at(e+1500,()=>{$(P[3]).classList.remove("on");$(P[3]).classList.add("ok")})})}},
+ {t:"Pour le défi 1 : un tableau de champs",
+  x:`<p>Le défi : programmer jusqu'à trois indices, chacun avec un délai. Le formulaire devient un <b>tableau de lignes</b> : <code>useFieldArray</code> avec react-hook-form, <code>&lt;form.Field mode="array"&gt;</code> avec TanStack Form.</p><p>La règle « chaque délai dépasse le précédent » concerne <b>deux lignes</b> : une ligne ne connaît pas sa voisine. Elle va donc sur le tableau, et <code>path</code> range l'erreur sous la ligne fautive.</p>`,
+  code:`const TROP_TOT =
+  "Chaque délai doit dépasser celui de l'indice précédent.";
+
+hints: z.array(plannedHintSchema).min(1).max(3)
+!  .superRefine((hints, ctx) => {
+    hints.forEach((hint, i) => {
+      const prev = hints[i - 1];
+      if (prev && hint.delayMinutes <= prev.delayMinutes) {
+        ctx.addIssue({
+          code: "custom",
+!          path: [i, "delayMinutes"],
+          message: TROP_TOT,
+        });
+      }
+    });
+  }),`,
+  w:`Un champ nombre vide vaut <code>NaN</code> : <code>z.number({ error: "…" })</code> le refuse avec un message lisible. Avec react-hook-form, <code>register(…, { valueAsNumber: true })</code> et <code>key={field.id}</code>.`},
  {t:"À retenir",
   x:`<p><b>Une seule source de vérité</b> : les règles vivent dans le schéma, testable sans React, et partagé par les deux bibliothèques.</p><p><b>Moins de rendus</b> : <code>register</code> laisse la valeur au DOM et <code>useWatch</code> isole ce qui suit la frappe ; <code>form.Field</code> et <code>form.Subscribe</code> font de même avec des champs contrôlés.</p><p><b>Le serveur fait partie du formulaire</b> : une promesse, un état d'envoi, une erreur qui ne fait rien perdre.</p><p><b>La différence qui piège</b> : react-hook-form transmet la sortie du schéma, TanStack Form les valeurs brutes.</p>`,
   code:`// react-hook-form
