@@ -1,0 +1,286 @@
+<title>Hooks pas à pas</title>
+<meta name="claude:search" content="Leçon animée pas à pas sur le choix des hooks React (useState, useMemo, useCallback, useRef, useEffect), appliquée au composant RoomInsights de la console Argus. Cinq hooks mal choisis, chacun montré avec son symptôme à l'écran puis sa correction, et ce qu'un outil de lint en voit. Cours interactif sur fond sombre.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:#161b22;--line:#30363d;--ink:#e6edf3;--mute:#8b949e;--or:#f0883e;--or2:#ffb37a;--gr:#3fb950;--bl:#58a6ff;--rd:#f85149;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,code,.mono,kbd,.step,.num b,.brand{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header .brand{font:700 22px var(--mono);color:var(--or);letter-spacing:.06em}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 Inter,system-ui,sans-serif;margin:.2em 0 .25em}
+header p{color:var(--mute);margin:0;max-width:62ch}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px}
+.node{position:relative;border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:600 14.5px var(--mono);background:#0f141b;transition:border-color .25s,box-shadow .25s,background .25s,opacity .25s}
+.node small{display:block;font:400 13px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.node.on{border-color:var(--or);box-shadow:0 0 0 3px rgba(240,136,62,.25);background:#1d1610}
+.node.ok{border-color:var(--gr);box-shadow:0 0 0 3px rgba(63,185,80,.18);background:#0f1d14}
+.node.ko{border-color:var(--rd);box-shadow:0 0 0 3px rgba(248,81,73,.2);background:#241112}
+.node.off{opacity:.35}
+.flow{display:grid;gap:8px}
+.flow .node+.node::before{content:"";position:absolute;left:24px;top:-9px;height:8px;border-left:2px solid var(--line)}
+.side{display:grid;gap:14px}
+.step{font:600 14px var(--mono);color:var(--or)}
+h2{font:700 clamp(24px,2.6vw,32px)/1.15 Inter,sans-serif;margin:0}
+.txt p{margin:.4em 0}
+.txt code,.why code,.stage code{font:500 .92em var(--mono);color:var(--or2)}
+pre{margin:0;background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:12px 0;font:500 13.5px/1.6 var(--mono);overflow-x:auto}
+pre span{display:block;padding:0 14px;white-space:pre}
+pre span.hl{background:rgba(240,136,62,.16);box-shadow:inset 3px 0 var(--or)}
+pre span.bad{background:rgba(248,81,73,.14);box-shadow:inset 3px 0 var(--rd)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.num{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.num b{display:block;font:700 clamp(26px,3.2vw,38px)/1.1 var(--mono)}
+.num span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.num.a b{color:var(--or)}.num.b b{color:var(--or2)}.num.c b{color:var(--gr)}
+.why{font-size:14.5px;color:var(--mute);border-left:3px solid var(--bl);padding:4px 10px}
+.why:empty{display:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:#21262d;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+button.go{background:var(--or);color:#1a0f05;border-color:var(--or)}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.dots button{min-height:28px;min-width:28px;padding:0;font:600 12px var(--mono);border-radius:50%}
+.dots button.cur{background:var(--or);color:#1a0f05;border-color:var(--or)}
+.foot{color:var(--mute);font-size:13px}
+kbd{font:600 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.lbl{font:600 12px var(--mono);color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.tab{display:flex;align-items:center;gap:8px;background:#0f141b;border:1px solid var(--line);border-radius:10px 10px 0 0;border-bottom:0;padding:8px 12px;font:500 13.5px Inter,sans-serif;max-width:340px}
+.tab i{width:10px;height:10px;border-radius:50%;background:var(--or);flex:none}
+.tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel{background:#0f141b;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:14px 16px;display:grid;gap:6px}
+.panel h3{margin:0 0 4px;font:700 20px Inter,sans-serif}
+.panel p{margin:0;font-size:15px;color:var(--mute)}
+.panel p b{color:var(--ink);font:600 15px var(--mono)}
+.wv{color:var(--rd)!important;text-decoration:underline wavy rgba(248,81,73,.6);text-underline-offset:4px}
+.good{color:var(--gr)!important}
+.fbtn{justify-self:start;margin-top:6px;min-height:36px;border-radius:7px;padding:0 12px;background:#21262d;border:1px solid var(--line);font:600 13.5px Inter,sans-serif;display:inline-flex;align-items:center;transition:transform .12s}
+.fbtn.press{transform:scale(.94);border-color:var(--or)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;font:500 13px var(--mono);min-height:3.2em}
+.box b{display:block;font:600 11.5px Inter,sans-serif;color:var(--mute);margin-bottom:3px}
+.log{display:grid;gap:4px;font:500 13px var(--mono);min-height:7.5em}
+.log div{padding:4px 8px;border-radius:6px;background:#0f141b;border:1px solid var(--line);animation:in .25s ease-out}
+.log div.k{border-color:rgba(248,81,73,.55)}
+.log div.g{border-color:rgba(63,185,80,.55)}
+@keyframes in{from{opacity:0;transform:translateY(-3px)}}
+ol.q{margin:.3em 0;padding-left:1.3em}ol.q li{margin:.15em 0}
+
+*{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+</style>
+
+<header class="band"><div class="wrap">
+  <div class="brand">ARGUS</div>
+  <h1>Hooks pas à pas</h1>
+  <p>Cinq hooks mal choisis dans un composant qui a l'air juste : pour chacun, le symptôme à l'écran, puis la correction. Quel hook pour quel besoin, et ce qu'un outil en voit.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="stage" aria-label="Schéma animé">
+<div>
+  <div class="tab"><i></i><span id="h-tab">Le manoir · Argus</span></div>
+  <div class="panel" aria-label="RoomInsights">
+    <h3 id="h-name">Le manoir</h3>
+    <p>Énigmes résolues : <b id="h-solved">1/3</b></p>
+    <p>Fin estimée : <b id="h-est">16</b> min</p>
+    <p>Indices rapides envoyés : <b id="h-sent">0</b></p>
+    <span class="fbtn" id="h-btn">Envoyer un indice rapide</span>
+  </div>
+</div>
+<div class="row2">
+  <div class="box" id="h-props"><b>Props reçues du parent</b>room.name = "Le manoir"</div>
+  <div class="box" id="h-mem"><b>En mémoire dans le composant</b>·</div>
+</div>
+<div class="lbl">Ce qui se passe</div>
+<div class="log" id="h-log"></div>
+</section>
+  <section class="side" aria-live="polite">
+    <div class="step" id="stepn"></div>
+    <h2 id="title"></h2>
+    <div class="txt" id="txt"></div>
+    <div class="nums" id="nums">
+      <div class="num a"><b id="n0">·</b><span>commits (rendus validés)</span></div>
+      <div class="num b"><b id="n1">·</b><span>calculs d'estimation</span></div>
+      <div class="num c"><b id="n2">·</b><span>valeurs fausses à l'écran</span></div>
+    </div>
+    <div class="why" id="why"></div>
+    <pre id="code"></pre>
+    <div class="ctl">
+      <button id="prev">Précédent</button>
+      <button id="replay">Rejouer</button>
+      <button id="next" class="go">Suivant</button>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="foot">Clavier : <kbd>→</kbd> ou <kbd>Espace</kbd> pour avancer, <kbd>←</kbd> pour revenir, <kbd>R</kbd> pour rejouer.</p>
+  </section>
+</div></main>
+
+<script>
+{
+const $=(id)=>document.getElementById(id);
+const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cur=0,timers=[];
+const at=(ms,f)=>timers.push(setTimeout(f,red?0:ms));
+const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+const esc=(s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const cls=(id,c,on)=>$(id).classList.toggle(c,on);
+const nodes=(ids,state)=>ids.forEach((id)=>{const e=$(id);e.classList.remove("on","ok","ko","off");if(state)e.classList.add(state)});
+function setN(i,v){$("n"+i).textContent=v}
+function countTo(i,to,ms){if(red||!to){setN(i,to);return}for(let k=1;k<=to;k++)at(ms*k/to,()=>setN(i,k))}
+function codeHtml(src){return src.split("\n").map((l)=>l.startsWith("!")?`<span class="hl">${esc(l.slice(1))||" "}</span>`:l.startsWith("?")?`<span class="bad">${esc(l.slice(1))||" "}</span>`:`<span>${esc(l)||" "}</span>`).join("")}
+
+let commits=0,estimates=0,wrong=0;
+function reset(){
+  $("h-tab").textContent="Le manoir · Argus";$("h-name").textContent="Le manoir";
+  $("h-solved").textContent="1/3";$("h-est").textContent="16";$("h-sent").textContent="0";
+  ["h-tab","h-name","h-solved","h-est","h-sent"].forEach((id)=>$(id).classList.remove("wv","good"));
+  $("h-props").innerHTML="<b>Props reçues du parent</b>room.name = \"Le manoir\"";
+  $("h-mem").innerHTML="<b>En mémoire dans le composant</b>·";
+  $("h-log").innerHTML="";
+  commits=0;estimates=0;wrong=0;
+}
+function log(msg,kind){const d=document.createElement("div");d.textContent=msg;if(kind)d.className=kind;$("h-log").appendChild(d);while($("h-log").children.length>6)$("h-log").firstChild.remove()}
+function mem(txt){$("h-mem").innerHTML="<b>En mémoire dans le composant</b>"+esc(txt)}
+function props(txt){$("h-props").innerHTML="<b>Props reçues du parent</b>"+esc(txt)}
+function commit(){commits++;setN(0,commits)}
+function bad(id){$(id).classList.add("wv");$(id).classList.remove("good");wrong++;setN(2,wrong)}
+function good(id){$(id).classList.remove("wv");$(id).classList.add("good")}
+function press(){$("h-btn").classList.add("press");at(140,()=>$("h-btn").classList.remove("press"))}
+const S=[
+ {t:"Un composant qui a l'air juste",
+  x:`<p><code>RoomInsights</code> affiche l'analyse d'une salle : son nom, sa progression, une estimation de fin, un compteur d'indices rapides. À l'écran, tout semble correct.</p><p>Il contient pourtant <b>cinq hooks mal choisis</b>. On les prend un par un : d'abord le symptôme, puis la correction. Ce sont les cinq tests du défi 3.</p>`,
+  code:`export function RoomInsights({ room }: RoomInsightsProps) {
+  const [roomName] = useState(room.name);
+  const [solvedCount, setSolvedCount] = useState(0);
+  useEffect(() => { setSolvedCount(/* … */) }, [room.puzzles]);
+  useEffect(() => { document.title = /* … */ }, []);
+  const estimate = useCallback((p) => estimateCompletion(p), []);
+  const sentRef = useRef(0);
+  // …
+}`,
+  run(){setN(0,0);setN(1,0);setN(2,0);at(300,()=>{commit();estimates++;setN(1,estimates);log("Montage : tout s'affiche")})}},
+ {t:"Quel hook pour quel besoin ?",
+  x:`<p>On part du besoin, pas du hook. La première réponse « oui » donne le hook :</p><ol class="q"><li>Vient du serveur ? <code>useQuery</code></li><li>Se calcule ? <b>aucun hook</b> ; <code>useMemo</code> si c'est coûteux</li><li>Change sur un clic, et l'écran doit suivre ? <code>useState</code></li><li>Survit aux rendus sans s'afficher ? <code>useRef</code></li><li>Partagé par une branche ? <code>useContext</code></li><li>Se synchronise avec l'extérieur ? <code>useEffect</code>, avec nettoyage</li></ol>`,
+  w:`<code>useEffect</code> est le dernier recours : ni pour un calcul, ni pour un clic, ni pour un chargement. Le tableau complet : fiche 78.`},
+ {t:"1. Une valeur calculable dans un effet",
+  x:`<p><code>solvedCount</code> se calcule à partir de <code>room.puzzles</code>. Le stocker dans un state synchronisé par un effet coûte <b>un rendu de plus</b>, et ce premier rendu affiche une <b>valeur fausse</b> : « 0/3 ».</p><p>Correction : un calcul pendant le rendu. Un seul commit, la bonne valeur tout de suite.</p>`,
+  code:`?const [solvedCount, setSolvedCount] = useState(0);
+?useEffect(() => {
+?  setSolvedCount(room.puzzles.filter(isSolved).length);
+?}, [room.puzzles]);
+
+!const solvedCount = room.puzzles.filter(isSolved).length;`,
+  w:`Vérifié par le test 1 du défi : 2 commits au montage avec l'effet, 1 sans.`,
+  run(){setN(0,0);setN(2,0);$("h-solved").textContent="·";
+   at(400,()=>{commit();$("h-solved").textContent="0/3";bad("h-solved");mem("solvedCount = 0");log("Rendu 1 : solvedCount vaut 0","k")});
+   at(1300,()=>log("Effet : setSolvedCount(1)"));
+   at(1900,()=>{commit();$("h-solved").textContent="1/3";$("h-solved").classList.remove("wv");mem("solvedCount = 1");log("Rendu 2 : « 1/3 »")});
+   at(3200,()=>log("Corrigé : calculé pendant le rendu, 1 seul commit","g"))}},
+ {t:"2. Un effet légitime, une dépendance oubliée",
+  x:`<p>Mettre à jour le titre de l'onglet, c'est bien un effet : on se synchronise avec quelque chose d'extérieur à React. Mais le tableau de dépendances est vide : l'effet ne se relance jamais.</p><p>Le parent passe à une autre salle : le titre de l'onglet <b>reste sur l'ancienne</b>.</p>`,
+  code:`useEffect(() => {
+  document.title = \`\${room.name} · Argus\`;
+?}, []);
+!}, [room.name]);`,
+  w:`C'est le seul des cinq qu'un outil voit : oxlint le signale, en avertissement par défaut.`,
+  run(){setN(2,0);at(500,()=>{props("room.name = \"Le laboratoire\"");log("Le parent affiche une autre salle")});
+   at(1100,()=>{$("h-name").textContent="Le laboratoire";log("Rendu : le nom change")});
+   at(1800,()=>{bad("h-tab");log("Effet ignoré : [] ne contient pas room.name","k")});
+   at(3200,()=>{$("h-tab").textContent="Le laboratoire · Argus";good("h-tab");log("Corrigé : [room.name], le titre suit","g")})}},
+ {t:"3. Une prop copiée dans un state",
+  x:`<p><code>useState(room.name)</code> ne lit la prop <b>qu'au premier rendu</b> : c'est une valeur initiale. Quand le parent change de salle, le state garde l'ancien nom.</p><p>Correction : lire la prop. Et si on voulait vraiment repartir de zéro à chaque salle, ce serait <code>key={room.id}</code> côté parent, pas un effet.</p>`,
+  code:`?const [roomName] = useState(room.name);
+!const roomName = room.name;`,
+  run(){setN(2,0);at(500,()=>{props("room.name = \"Le laboratoire\"");log("Le parent affiche une autre salle")});
+   at(1100,()=>{mem("roomName = \"Le manoir\" (copie du 1er rendu)");bad("h-name");log("Rendu : roomName garde sa valeur initiale","k")});
+   at(2600,()=>{$("h-name").textContent="Le laboratoire";good("h-name");mem("·");log("Corrigé : on lit room.name","g")})}},
+ {t:"4. Un ref pour une valeur affichée",
+  x:`<p>Modifier <code>sentRef.current</code> ne provoque <b>aucun rendu</b>. La valeur augmente en mémoire, l'écran reste à 0.</p><p>Une seule question pour choisir : <b>l'écran doit-il changer</b> quand la valeur change ? Oui : <code>useState</code>. Non : <code>useRef</code>.</p>`,
+  code:`?const sentRef = useRef(0);
+?<button onClick={() => (sentRef.current += 1)}>
+
+!const [sentCount, setSentCount] = useState(0);
+!<button onClick={() => setSentCount((n) => n + 1)}>`,
+  run(){setN(2,0);mem("sentRef.current = 0");
+   at(500,()=>{press();mem("sentRef.current = 1");log("Clic : sentRef.current = 1, aucun rendu","k")});
+   at(1200,()=>{press();mem("sentRef.current = 2");bad("h-sent");log("Clic : sentRef.current = 2, l'écran affiche 0","k")});
+   at(2700,()=>{$("h-sent").textContent="2";good("h-sent");mem("sentCount = 2 (state)");log("Corrigé : useState, chaque clic re-rend","g")})}},
+ {t:"5. Mémoïser la fonction au lieu du résultat",
+  x:`<p><code>useCallback</code> garde la même <b>fonction</b> d'un rendu à l'autre. Mais on l'<b>appelle</b> pendant le rendu : le calcul coûteux est refait à chaque fois.</p><p>On mémoïse ce qu'on transmet. Ici, on n'a pas besoin de la fonction, mais de son <b>résultat</b> : <code>useMemo</code>.</p>`,
+  code:`?const estimate = useCallback((p) => estimateCompletion(p), []);
+?<p>Fin estimée : {estimate(room.puzzles)} min</p>
+
+!const estimatedMinutes = useMemo(
+!  () => estimateCompletion(room.puzzles), [room.puzzles]);`,
+  w:`Mesuré au jour 2 sur 20 salles : 25 calculs avec la variante <code>useCallback</code>, 20 avec <code>useMemo</code>. Dans le test 5 du défi : 3 rendus avec les mêmes énigmes, 1 seul calcul attendu.`,
+  run(){setN(1,0);estimates=0;
+   [0,1,2].forEach((k)=>at(300+k*650,()=>{estimates++;setN(1,estimates);log(`Rendu ${k+1} (mêmes énigmes) : estimateCompletion recalculé`,"k")}));
+   at(2600,()=>{setN(1,1);log("Corrigé : useMemo, 1 seul calcul pour les 3 rendus","g")})}},
+ {t:"Ce qu'un outil voit",
+  x:`<p>Sur ces cinq problèmes, oxlint (configuration d'Argus) en signale <b>un</b> : la dépendance oubliée, et seulement en <b>avertissement</b>. Les quatre autres sont du code valide : il faut un test, une mesure ou une relecture.</p><p>Deux réflexes : passer <code>exhaustive-deps</code> en erreur, et écrire le test qui révèle le reste. C'est ce que font les cinq tests du défi 3.</p>`,
+  code:`$ npx oxlint src/expert/hooks
+warning react-hooks(exhaustive-deps): React Hook useEffect
+  has a missing dependency: 'room.name'
+
+// .oxlintrc.json
+!"rules": { "react-hooks/exhaustive-deps": "error" }`,
+  run(){log("Problèmes dans le composant : 5");at(500,()=>log("Vus par oxlint : 1, en avertissement","k"));at(1000,()=>log("Vus seulement par un test ou une mesure : 4"))},
+  w:`Point de départ du défi 4 : un relecteur IA fait-il mieux que l'outil ? Vous connaissez les cinq réponses, vous pourrez le noter.`},
+ {t:"À retenir",
+  x:`<p><b>Une valeur calculable</b> se calcule pendant le rendu, <code>useMemo</code> si c'est coûteux.</p><p><b>Une prop</b> se lit, elle ne se copie pas.</p><p><b>L'écran doit suivre</b> : <code>useState</code> ; sinon <code>useRef</code>.</p><p><b>On mémoïse ce qu'on transmet</b> : la fonction (<code>useCallback</code>) ou le résultat (<code>useMemo</code>).</p><p><b>Un effet</b> synchronise avec l'extérieur, avec toutes ses dépendances.</p>`,
+  code:`export function RoomInsights({ room }: RoomInsightsProps) {
+  const solvedCount = room.puzzles.filter(isSolved).length;
+  useEffect(() => { document.title = \`\${room.name} · Argus\` }, [room.name]);
+  const estimatedMinutes = useMemo(
+    () => estimateCompletion(room.puzzles), [room.puzzles]);
+  const [sentCount, setSentCount] = useState(0);
+  // room.name se lit directement dans le JSX
+}`,
+  run(){setN(0,1);setN(1,1);setN(2,0);["h-name","h-solved","h-est","h-sent","h-tab"].forEach(good);log("Version corrigée : 1 commit au montage, 1 calcul, 0 valeur fausse","g")},
+  w:`Les chiffres de la version corrigée : 1 commit au montage, 1 calcul d'estimation, 0 valeur fausse à l'écran. Les cinq tests du défi 3 passent.`}
+];
+
+function show(i){
+  cur=Math.max(0,Math.min(S.length-1,i));
+  const s=S[cur];
+  clear();
+  $("stepn").textContent=`Étape ${cur} sur ${S.length-1}`;
+  $("title").textContent=s.t;
+  $("txt").innerHTML=s.x;
+  $("why").innerHTML=s.w||"";
+  $("code").hidden=!s.code;
+  $("code").innerHTML=s.code?codeHtml(s.code):"";
+  [0,1,2].forEach((k)=>setN(k,"·"));
+  $("prev").disabled=cur===0;$("next").disabled=cur===S.length-1;
+  document.querySelectorAll(".dots button").forEach((b,k)=>b.classList.toggle("cur",k===cur));
+  try{history.replaceState(null,"","#etape-"+cur)}catch(e){}
+  reset();
+  if(s.run)s.run();
+}
+$("dots").innerHTML=S.map((_,k)=>`<button aria-label="Étape ${k}">${k}</button>`).join("");
+$("dots").addEventListener("click",(e)=>{const b=e.target.closest("button");if(b)show([...b.parentNode.children].indexOf(b))});
+$("prev").onclick=()=>show(cur-1);
+$("next").onclick=()=>show(cur+1);
+$("replay").onclick=()=>show(cur);
+addEventListener("keydown",(e)=>{
+  if(e.target.closest&&e.target.closest("input,textarea,select"))return;
+  if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();show(cur+1)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();show(cur-1)}
+  else if(e.key==="r"||e.key==="R")show(cur);
+});
+const m=location.hash.match(/^#etape-(\d+)$/);
+show(m?+m[1]:0);
+addEventListener("hashchange",()=>{const n=location.hash.match(/^#etape-(\d+)$/);if(n&&+n[1]!==cur)show(+n[1])});
+}
+</script>

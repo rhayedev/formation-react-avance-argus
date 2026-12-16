@@ -130,15 +130,16 @@ const L = require("./lib");
     steps: ["QueryClientProvider, liste des salles (chargement, erreur, polling)", "Détail d'une salle, mutation d'indice avec invalidation", "Mise à jour optimiste, testée avec /api/_chaos?rate=1", "Acceptation : npm run e2e -- e2e/tp8.spec.ts. Aide : fiche de cours jour 3, §2.1 à §2.10"],
     notes: "Au départ : 3 tests rouges et 1 vert. À la fin : 4 verts." });
 
-  L.section(ctx, { num: 3, title: "Créneau à la carte", sub: "Formulaires, internationalisation, IA appliquée à React, conventions et bonnes pratiques", time: "13h30 à 15h15" });
+  L.section(ctx, { num: 3, title: "Créneau à la carte", sub: "Formulaires, internationalisation, hooks et conventions, IA appliquée à React : jusqu'au niveau expert", time: "13h30 à 16h30" });
 
-  L.table(ctx, { title: "Le programme du créneau", header: ["Horaire", "Sujet", "Format"], colW: [2.0, 6.6, 3.3], rows: [
-    ["13h30", "Formulaires : react-hook-form ou TanStack Form, avec zod", "TP9"],
-    ["14h05", "Internationalisation : react-i18next", "TP10"],
-    ["14h35", "L'IA appliquée à React", "TP11"],
-    ["15h00", "Conventions et bonnes pratiques", "grille, puis code review"],
-  ], tip: "Chaque sujet s'ouvre sur sa page animée pas à pas. Starter commun : la fin du TP8, bibliothèques déjà installées.",
-    notes: "Starter : argus-starter-jour3-modules.zip. Il contient aussi le correctif !room dans RoomDetail. Pages animées : liens dans le guide formateur." });
+  L.table(ctx, { title: "Le programme de l'après-midi", header: ["Horaire", "Sujet", "Format"], colW: [2.0, 6.4, 3.5], rows: [
+    ["13h35", "Formulaires : react-hook-form ou TanStack Form, avec zod", "TP9, puis défi 1"],
+    ["14h15", "Internationalisation : react-i18next", "TP10, puis défi 2"],
+    ["14h55", "Pause", ""],
+    ["15h10", "Hooks et conventions", "défi 3"],
+    ["15h50", "IA appliquée à React", "défi 4"],
+  ], tip: "Chaque défi est vérifié par des tests fournis : rouges au départ, verts quand c'est fini. Débrief en partage d'écran.",
+    notes: "Starter : argus-starter-jour3-expert.zip (le starter du créneau, plus les défis dans src/expert). Commandes : npm run test:run (8 verts), npm run test:defis (rouges au départ). Défi 2 : argus-defi-i18n.zip, à distribuer à 14h35. Consignes complètes : fiche des défis experts." });
 
   // ---------- Formulaires ----------
   L.compare(ctx, { title: "Formulaires : contrôlé ou non contrôlé",
@@ -177,9 +178,20 @@ const L = require("./lib");
   ], tip: "Même schéma pour les deux : les règles ne dépendent pas de la bibliothèque. Bundle mesuré sur Argus : 236 kB au départ, 358 kB avec react-hook-form, 378 kB avec TanStack Form (111 et 112 kB gzip).",
     notes: "Au TP9, chacun choisit sa bibliothèque ; le débrief compare les deux versions côte à côte. Corrigé : HintForm.tsx (react-hook-form, 7 tests) et HintFormTanstack.tsx (TanStack Form, 4 tests). Les tests passent par les rôles et les textes : les mêmes scénarios valent pour les deux." });
 
-  L.tp(ctx, { name: "TP9 : un vrai formulaire d'indice", duration: "25 min", goal: "Les règles dans un schéma, un envoi qui attend le serveur, une erreur qui ne fait rien perdre. Deux bibliothèques, un seul schéma.",
-    steps: ["Schéma zod : 5 à 140 caractères, énigme visée, ton, règle croisée", "HintForm avec react-hook-form OU TanStack Form, au choix ; mutateAsync dans RoomDetail", "Erreur serveur avec /api/_chaos?rate=1, erreurs accessibles, au moins 3 tests", "Débrief croisé : comparer les deux versions. Aide : fiches 63 à 66"],
+  L.tp(ctx, { name: "TP9 : un vrai formulaire d'indice", duration: "15 min", goal: "Les règles dans un schéma, un envoi qui attend le serveur, une erreur qui ne fait rien perdre. Deux bibliothèques, un seul schéma.",
+    steps: ["Schéma zod : 5 à 140 caractères, énigme visée, ton, règle croisée", "HintForm avec react-hook-form OU TanStack Form, au choix ; mutateAsync dans RoomDetail", "Erreur serveur avec /api/_chaos?rate=1, erreurs accessibles, au moins 3 tests", "Débrief croisé avec celui du défi 1. Aide : fiches 63 à 66"],
     notes: "Répartition conseillée : Julien (déjà sur TanStack Query) prend TanStack Form, Jordan et Antoine react-hook-form, ou l'inverse selon les envies. Il faut au moins une personne par bibliothèque pour le débrief. Corrigé vérifié : 16 tests verts, parcours rejoué dans Chromium, panne serveur comprise." });
+
+  L.codeSlide(ctx, { title: "Un tableau de champs", bullets: [
+    "Une règle entre deux lignes va sur le tableau : une ligne ne connaît pas sa voisine.",
+    "path: [i, \"delayMinutes\"] range l'erreur sous la ligne fautive.",
+    "react-hook-form : useFieldArray, key={field.id}. TanStack Form : form.Field mode=\"array\".",
+  ], label: "src/expert/forms/hintPlanSchema.ts", code: "z.object({\n  hints: z.array(plannedHintSchema)\n    .min(1).max(3)\n    .superRefine((hints, ctx) => {\n      hints.forEach((hint, i) => {\n        const previous = hints[i - 1];\n        if (previous &&\n          hint.delayMinutes <= previous.delayMinutes) {\n          ctx.addIssue({\n            code: \"custom\",\n            path: [i, \"delayMinutes\"],\n            message: \"Chaque délai doit dépasser…\",\n          });\n        }\n      });\n    }),\n})", codeH: 4.9, split: 4.6,
+    notes: "Corrigé vérifié avec les deux bibliothèques : les mêmes 5 tests passent. Un champ nombre vide vaut NaN : z.number({ error }) le refuse avec un message lisible. Avec react-hook-form, une clé d'index ne casse pas le test de suppression (la bibliothèque resynchronise ses champs) : field.id reste ce que demande la documentation." });
+
+  L.tp(ctx, { name: "Défi 1 : programmer une série d'indices", duration: "15 min", goal: "Jusqu'à trois indices, chacun avec un délai croissant. Vérifié par 5 tests fournis.",
+    steps: ["Fichier : src/expert/forms/HintPlanForm.tsx, avec la bibliothèque de votre choix", "npm run test:defis -- forms : passer les 5 tests au vert, sans les modifier", "Délais croissants, erreur sous la bonne ligne, plan nettoyé à l'envoi", "Indices et questions de débrief : fiche des défis, défi 1"],
+    notes: "Débrief à 14h10 : un stagiaire partage son écran. Question clé : pourquoi la règle va sur le tableau et pas sur la ligne." });
 
   // ---------- i18n ----------
   L.bulletsSlide(ctx, { title: "Internationaliser sans framework", bullets: [
@@ -210,36 +222,20 @@ const L = require("./lib");
     right: { h: "À faire", items: ["Une phrase entière par clé, ponctuation comprise", "count, et des clés _one et _other", "Intl.DateTimeFormat(i18n.resolvedLanguage)", "Le serveur envoie un code, le client le traduit"] },
     notes: "L'exemple de concaténation vient de la première version du corrigé : l'espace français avant les deux-points apparaissait en anglais." });
 
-  L.tp(ctx, { name: "TP10 : Argus en français et en anglais", duration: "25 min", goal: "Une bascule sans rechargement, des pluriels justes, des clés vérifiées par le compilateur.",
+  L.tp(ctx, { name: "TP10 : Argus en français et en anglais", duration: "15 min", goal: "Une bascule sans rechargement, des pluriels justes, des clés vérifiées par le compilateur.",
     steps: ["fr.ts de référence, en.ts avec satisfies, configuration et typage des clés", "Traduire l'en-tête, les onglets, les cartes, les énigmes, le fil, le formulaire", "Pluriels, heure localisée, sélecteur de langue et attribut lang", "Le test qui casse, puis un test de bascule. Aide : fiches 67 à 69"],
     notes: "Corrigé vérifié : 11 tests verts, bascule et persistance rejouées dans Chromium. Bundle principal : 296 kB." });
 
-  // ---------- IA ----------
-  L.cards(ctx, { title: "L'IA appliquée à React : trois réflexes", items: [
-    { h: "Dire ce qu'il ne voit pas", t: "Le symptôme, les fichiers, ce que « fini » veut dire, les commandes. Pas la structure : il la lit." },
-    { h: "Donner une vérification", t: "Une commande qui répond oui ou non : un test, un type-check, un build. Sinon, c'est vous le test." },
-    { h: "Demander des preuves", t: "La commande lancée et sa sortie, pas « tous les tests passent »." },
-  ], tip: "Source : la page « Best practices » de la documentation officielle de Claude Code.",
-    notes: "Page animée « L'IA dans la boucle », étapes 1 à 4. Les réflexes valent pour n'importe quel assistant." });
+  L.codeSlide(ctx, { title: "Charger une langue à la demande", bullets: [
+    "import() dynamique : Vite fait de en.ts un fichier séparé (1 kB au build).",
+    "addResourceBundle, puis changeLanguage : le sélecteur passe par cette fonction.",
+    "Intl.RelativeTimeFormat : « il y a 2 minutes » sans clé de traduction.",
+  ], label: "src/i18n/index.ts", code: "const loaders = {\n  en: () => import(\"./en\").then((m) => m.en),\n};\n\nexport async function changeLanguage(lng: Language) {\n  if (lng !== \"fr\" &&\n    !i18n.hasResourceBundle(lng, \"translation\")) {\n    i18n.addResourceBundle(lng, \"translation\",\n      await loaders[lng]());\n  }\n  await i18n.changeLanguage(lng);\n}", codeH: 4.2, split: 4.6,
+    notes: "Corrigé vérifié : 11 tests du TP10 et 6 du défi verts, build avec en-….js (1,00 kB) séparé, bundle principal 295 kB. Deux tests du TP10 cassent pendant le défi (ils supposaient l'anglais chargé) : c'est prévu. Démarrage avec l'anglais enregistré vérifié dans Chromium : main.tsx attend la promesse i18nReady avant le premier rendu." });
 
-  L.compare(ctx, { title: "Suggéré ou imposé",
-    left: { h: "Suggéré : l'assistant décide", items: ["Le prompt, CLAUDE.md, les skills", "Suivi presque toujours", "Pour les conventions et les préférences"] },
-    right: { h: "Imposé : l'outillage décide", items: ["Un hook Stop, des règles deny, la CI", "Appliqué à chaque fois", "Pour ce qui n'a aucune exception"] },
-    tip: "Une ligne de CLAUDE.md oubliée malgré l'emphase doit devenir un hook. Un hook pour une simple préférence est de trop.",
-    notes: "Exemple de hook Stop dans solutions/jour3-tp11-ia/.claude/settings.json : \"command\": \"npm run type-check --silent 1>&2 || exit 2\". Le code de sortie 2 renvoie l'assistant au travail." });
-
-  L.bulletsSlide(ctx, { title: "Juger le code produit", bullets: [
-    "Relecture par un regard neuf : pas de style, un scénario concret par problème.",
-    "Tester les pannes : bloquer une requête, /api/_chaos?rate=1.",
-    "Appliquer des mutants : un test doit échouer quand on casse le code.",
-    "Celui qui fusionne reste responsable du code.",
-  ], side: { big: "~10 s", label: "de panne réseau suffisaient à effacer l'écran d'une salle dans notre propre corrigé, pourtant vert" },
-    tip: "Histoire vraie : la solution du jour 3, écrite avec l'aide d'une IA, testait `isError` avant la donnée. Aucun test ne simulait une panne.",
-    notes: "C'est le fichier RoomDetail.a-relire.tsx de l'exercice B. Mesuré au jour 2 (défi D8.1) en bloquant /api/rooms." });
-
-  L.tp(ctx, { name: "TP11 : faire produire, puis juger", duration: "20 min", goal: "Avec l'assistant de votre choix : des tests générés passés aux mutants, une relecture contre-relue.",
-    steps: ["A : faire écrire les tests de useCountdown, puis appliquer deux mutants", "B : faire relire RoomDetail.a-relire.tsx : pas de style, un scénario par problème", "C : écrire un CLAUDE.md de 5 à 10 lignes, le comparer avec /init", "Livrable : trois lignes d'avis par exercice. Aide : fiches 70 et 71"],
-    notes: "Julien présente son contre-avis sur l'exercice B. Sans accès à Claude Code, l'exercice C se fait sur papier." });
+  L.tp(ctx, { name: "Défi 2 : l'anglais à la demande", duration: "15 min", goal: "Ne charger l'anglais qu'au premier passage en anglais, et dater les événements en relatif.",
+    steps: ["Projet : argus-defi-i18n (corrigé du TP10 + tests du défi)", "npm run test:defis : 4 tests rouges à passer au vert", "npm run build : un fichier en-….js doit apparaître", "Deux tests du TP10 vont casser : les adapter. Indices : fiche des défis"],
+    notes: "Débrief à 14h50 : combien pèse en-….js, et le gain vaut-il la complexité ici ?" });
 
   // ---------- Conventions ----------
   L.table(ctx, { title: "Conventions de code : qui vérifie ?", header: ["Convention", "Vérifiable par un outil"], colW: [7.2, 4.7], rows: [
@@ -250,7 +246,7 @@ const L = require("./lib");
     ["onX dans les props, handleX dans le composant", "non : relecture"],
     ["Pas de state dérivé, pas d'effet pour un événement", "non : relecture"],
   ], tip: "Ce qu'un outil peut vérifier, on le confie à l'outil : la relecture humaine garde la conception.",
-    notes: "Page animée « Conventions pas à pas », partie 1. Sur le composant d'exemple : 10 erreurs oxlint, 0 après correction. react/exhaustive-deps n'est pas activée dans la configuration d'Argus : c'est la règle à ajouter (voir la démo de la dépendance manquante dans useMemo)." });
+    notes: "Page animée « Conventions pas à pas », partie 1. Sur le composant d'exemple : 10 erreurs oxlint, 0 après correction. react/exhaustive-deps n'est pas dans .oxlintrc.json, mais oxlint l'active par défaut en avertissement : npm run lint signale bien useMemo(..., []). Un avertissement que personne ne lit : la passer en error." });
 
   L.table(ctx, { title: "Six défauts cachés dans du code qui marche", header: ["Défaut", "Conséquence", "Qui le voit"], colW: [3.7, 4.9, 3.3], rows: [
     ["Composant défini dans un composant", "remonté à chaque rendu : state perdu", "oxlint"],
@@ -276,7 +272,7 @@ const L = require("./lib");
     { h: "useEffect ou useMemo ?", t: "Pour une valeur calculée : useMemo, ou rien. Un effet ajoute un rendu, et ce rendu affiche l'ancienne valeur." },
     { h: "useMemo ou useCallback ?", t: "On mémoïse ce qu'on transmet. Une fonction appelée pendant le rendu : useMemo sur son résultat." },
     { h: "useRef ou useState ?", t: "L'écran doit-il changer quand la valeur change ? Oui : useState. Non : useRef." },
-  ], tip: "Une dépendance oubliée ne se voit pas : « Fin estimée » reste à 24 min au lieu de 16. La règle react/exhaustive-deps la signale.",
+  ], tip: "Une dépendance oubliée ne se voit pas : « Fin estimée » reste à 24 min au lieu de 16. Oxlint la signale en avertissement : à passer en erreur.",
     notes: "Les trois questions posées par le groupe pendant la formation. useMemo ou useCallback : mesuré au jour 2 sur 20 salles, la variante useCallback appelée dans le JSX donne 25 appels d'estimation contre 20 avec useMemo ; avec le React Compiler, les deux donnent 20. useEffect ou useMemo : vérifié, l'effet produit un rendu supplémentaire avec la valeur périmée." });
 
   L.cards(ctx, { title: "Organiser, concevoir, durcir", items: [
@@ -284,16 +280,39 @@ const L = require("./lib");
     { h: "Concevoir", t: "Composer avec `children` ; `ref` est une prop en React 19." },
     { h: "State et effets", t: "Chaque donnée à sa place ; `key` pour réinitialiser." },
     { h: "Robustesse", t: "Error Boundaries par zone ; `VITE_` est public." },
-  ], tip: "Détails et exemples : fiches take away 72 à 78. À appliquer dès la code review de 15h30.",
+  ], tip: "Détails et exemples : fiches take away 72 à 78. À garder sous la main pour les défis 3 et 4.",
     notes: "72 conventions, 73 organisation, 74 conception de composants, 75 state et effets, 76 TypeScript, 77 robustesse, 78 quel hook pour quel besoin." });
 
-  L.flow(ctx, { title: "La code review de 15h30", steps: [
-    { h: "Relever", t: "Trois écarts dans le code d'un autre stagiaire, avec la ligne." },
-    { h: "Corriger", t: "La correction proposée, en une phrase." },
-    { h: "Classer", t: "Vérifiable par un outil ? Si oui : une règle de lint ou un test." },
-    { h: "Formuler", t: "« J'ai vu X, donc Y, as-tu pensé à Z ? »" },
-  ], tip: "Une remarque qui revient trois fois en relecture devient une règle d'outil.",
-    notes: "Formule de la fiche 62. Chaque relecteur donne une remarque positive et au plus trois pistes." });
+  L.tp(ctx, { name: "Défi 3 : cinq hooks mal choisis", duration: "20 min", goal: "Un composant qui s'affiche bien, cinq hooks mal choisis, cinq tests qui les révèlent.",
+    steps: ["Fichier : src/expert/hooks/RoomInsights.tsx", "npm run test:defis -- hooks : un test à la fois, du rouge au vert", "Référence : slides 40 et 41, fiche take away 78", "Bonus : oxlint sur la version d'origine ; useOnlineStatus avec useSyncExternalStore"],
+    notes: "Les cinq tests échouent chacun pour sa propre raison (vérifié). Débrief à 15h40 : lesquels se voient à l'écran, lesquels seulement en mesurant, lesquels un outil aurait trouvés (un seul)." });
+
+  // ---------- IA ----------
+  L.cards(ctx, { title: "L'IA appliquée à React : trois réflexes", items: [
+    { h: "Dire ce qu'il ne voit pas", t: "Le symptôme, les fichiers, ce que « fini » veut dire, les commandes. Pas la structure : il la lit." },
+    { h: "Donner une vérification", t: "Une commande qui répond oui ou non : un test, un type-check, un build. Sinon, c'est vous le test." },
+    { h: "Demander des preuves", t: "La commande lancée et sa sortie, pas « tous les tests passent »." },
+  ], tip: "Source : la page « Best practices » de la documentation officielle de Claude Code.",
+    notes: "Page animée « L'IA dans la boucle », étapes 1 à 4. Les réflexes valent pour n'importe quel assistant." });
+
+  L.compare(ctx, { title: "Suggéré ou imposé",
+    left: { h: "Suggéré : l'assistant décide", items: ["Le prompt, CLAUDE.md, les skills", "Suivi presque toujours", "Pour les conventions et les préférences"] },
+    right: { h: "Imposé : l'outillage décide", items: ["Un hook Stop, des règles deny, la CI", "Appliqué à chaque fois", "Pour ce qui n'a aucune exception"] },
+    tip: "Une ligne de CLAUDE.md oubliée malgré l'emphase doit devenir un hook. Un hook pour une simple préférence est de trop.",
+    notes: "Exemple de hook Stop dans solutions/jour3-tp11-ia/.claude/settings.json : \"command\": \"npm run type-check --silent 1>&2 || exit 2\". Le code de sortie 2 renvoie l'assistant au travail." });
+
+  L.bulletsSlide(ctx, { title: "Juger le code produit", bullets: [
+    "Relecture par un regard neuf : pas de style, un scénario concret par problème.",
+    "Tester les pannes : bloquer une requête, /api/_chaos?rate=1.",
+    "Appliquer des mutants : un test doit échouer quand on casse le code.",
+    "Celui qui fusionne reste responsable du code.",
+  ], side: { big: "~10 s", label: "de panne réseau suffisaient à effacer l'écran d'une salle dans notre propre corrigé, pourtant vert" },
+    tip: "Histoire vraie : la solution du jour 3, écrite avec l'aide d'une IA, testait `isError` avant la donnée. Aucun test ne simulait une panne.",
+    notes: "C'est le fichier RoomDetail.a-relire.tsx de l'exercice B. Mesuré au jour 2 (défi D8.1) en bloquant /api/rooms." });
+
+  L.tp(ctx, { name: "Défi 4 : mesurer un relecteur IA", duration: "25 min", goal: "Vous connaissez les cinq problèmes de RoomInsights : notez un relecteur IA comme on évalue un modèle.",
+    steps: ["Fichier : src/expert/ia/RoomInsights.a-relire.tsx", "Version 1, consigne naïve ; version 2, avec une grille et un scénario par problème", "Version 3 : sous-agent, hook Stop sur les tests, deny sur les tests (ou allers-retours à la main)", "Tableau : vrais problèmes sur 5, fausses alertes, style. Débrief : chacun partage le sien"],
+    notes: "Oxlint, avec la configuration d'Argus, ne voit qu'un problème sur cinq (la dépendance manquante, en avertissement). Exemples de sous-agent et de settings.json dans le corrigé (dossier .claude). Ne pas annoncer de score attendu : il varie selon l'assistant et la consigne." });
 
   L.cards(ctx, { title: "Bilan des trois jours", items: [
     { h: "Concepts", t: "Hooks, Context, refs, réconciliation : le modèle mental de React." },

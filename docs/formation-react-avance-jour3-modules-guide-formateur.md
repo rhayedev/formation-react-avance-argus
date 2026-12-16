@@ -2,6 +2,56 @@
 
 Déroulé minuté, corrigés et chiffres mesurés pour les quatre sujets votés par le groupe : formulaires, i18n, IA appliquée à React, conventions.
 
+## Mise à jour du 16 décembre : après-midi expert
+
+Cours à distance, pas de dépôt partagé : la relecture croisée de 15h30 tombe. Tout l'après-midi (13h30-16h30) est refondu pour pousser les quatre sujets au niveau expert, avec le moins de prise de parole possible. **Le minutage et les phrases à dire sont dans les notes d'intervenant du jour 3** ; la consigne stagiaires est la fiche « défis experts de l'après-midi ». Le TP9 et le TP10 restent (15 min chacun), le TP11 et l'atelier conventions sont remplacés par les défis 4 et 3. Les sections plus bas (corrigés du TP9 et du TP10) restent valables.
+
+| Fichier | Contenu |
+|---|---|
+| `starters/jour3-expert` (`argus-starter-jour3-expert.zip`) | starter du créneau + `src/expert` (défis 1, 3, 4) ; `npm run test:run` 8 verts, `npm run test:defis` 10 rouges |
+| `starters/jour3-defi-i18n` (`argus-defi-i18n.zip`) | corrigé du TP10 + tests du défi 2 ; 11 verts, défi : 4 rouges et 2 verts |
+| `solutions/jour3-expert` (`argus-corrige-defis-experts.zip`) | défi 1 en react-hook-form et en TanStack Form, défi 3 corrigé, `.claude/` (sous-agent, hook Stop, deny) : 15 tests verts |
+| `solutions/jour3-defi-i18n` (`argus-corrige-defi-i18n.zip`) | défi 2 corrigé : 11 + 6 tests verts, build avec `en-….js` séparé |
+| page « Hooks pas à pas » | https://claude.ai/artifact/3gVGFqAoer9oNVykvvDtuh |
+
+### Défi 1 : programmer une série d'indices
+
+- Schéma : `z.object({ hints: z.array(ligne).min(1).max(3).superRefine(…) })`, issue avec `path: [i, "delayMinutes"]`. Champ nombre vide = `NaN`, refusé par `z.number({ error })`.
+- react-hook-form : `useFieldArray`, `register(…, { valueAsNumber: true })`, erreur `errors.hints?.[i]?.delayMinutes?.message`. TanStack Form : `form.Field name="hints" mode="array"`, `pushValue` / `removeValue`, sous-champs `hints[${i}].message`, erreurs lues par `form.Subscribe` sur `fieldMeta`, reparse dans `onSubmit`.
+- **Vérifié** : les deux versions passent les mêmes 5 tests. Avec react-hook-form, remplacer `key={field.id}` par `key={index}` **ne casse pas** le test de suppression : la bibliothèque resynchronise les champs enregistrés. Ne pas prétendre le contraire au débrief ; `field.id` reste exigé par la documentation et devient nécessaire dès qu'une ligne porte un state local.
+
+### Défi 2 : l'anglais à la demande
+
+- `loaders = { en: () => import("./en").then((m) => m.en) }`, `addResourceBundle`, puis `i18n.changeLanguage`. `LanguageSwitcher` appelle `changeLanguage`. `main.tsx` attend `i18nReady` avant le premier rendu.
+- `formatRelativeTime` : `Intl.RelativeTimeFormat(lng, { numeric: "auto" })`, unité heure, minute ou seconde selon l'écart. Sorties vérifiées : « maintenant », « il y a 30 secondes », « il y a 2 minutes », « 2 hours ago ».
+- Deux tests du TP10 cassent (ils lisaient `en` dans les ressources chargées) : le corrigé passe par `changeLanguage` et compare les clés de `fr.ts` et `en.ts` directement.
+- **Mesuré** : `en-….js` 1,00 kB, bundle principal 295 kB (296 kB après le TP10). Démarrage avec l'anglais enregistré vérifié dans Chromium : l'interface arrive directement en anglais.
+
+### Défi 3 : cinq hooks mal choisis
+
+| Test | Problème | Correction | Vu par oxlint ? |
+|---|---|---|---|
+| 1 | valeur calculable dans un `useState` + `useEffect` (2 commits au montage) | calcul pendant le rendu | non |
+| 2 | `useEffect` du titre avec `[]` | `[room.name]` | oui, en avertissement |
+| 3 | `useState(room.name)` | lire la prop | non |
+| 4 | `useRef` pour un compteur affiché | `useState` | non |
+| 5 | `useCallback` appelé pendant le rendu (recalcul à chaque rendu) | `useMemo` sur le résultat | non |
+
+Chaque test échoue pour sa propre raison sur la version d'origine (vérifié, message par message), et passe sur la version corrigée.
+
+**Correction d'une erreur des supports précédents** : `react/exhaustive-deps` n'est pas dans `.oxlintrc.json`, mais oxlint l'active par défaut **en avertissement** (vérifié sur `RoomCard` avec `[]`). `npm run lint` la signale donc déjà ; le conseil est de la passer en `error` (`"react-hooks/exhaustive-deps": "error"` ou `"react/exhaustive-deps": "error"`, les deux noms fonctionnent).
+
+### Défi 4 : mesurer un relecteur IA
+
+- Vérité terrain : les cinq problèmes du défi 3 ; le fichier `src/expert/ia/RoomInsights.a-relire.tsx` est la version d'origine, sans commentaire qui les annonce.
+- Référence outillage : oxlint en voit 1 sur 5.
+- Exemples Claude Code dans le corrigé : `.claude/agents/relecteur-hooks.md` (grille, « un scénario concret par problème, sinon ne le signale pas ») et `.claude/settings.json` (hook Stop `npm run test:defis --silent -- --run hooks 1>&2 || exit 2`, commande vérifiée ; `deny` sur `Edit(./src/expert/**/*.test.tsx)`).
+- Aucun score attendu à annoncer : il dépend de l'assistant. Le message du débrief porte sur l'écart entre les versions et sur le rôle de la vérification automatique.
+
+---
+
+## Version d'origine du créneau (13h30-15h15)
+
 **Ce qui a été vérifié** : les deux solutions (TP9, TP10) passent `tsc` strict, oxlint, Vitest et le build de production ; les parcours principaux ont été rejoués dans Chromium (envoi, erreur croisée, panne serveur ; bascule de langue, persistance, heure localisée). Versions installées : react-hook-form 7.93, @hookform/resolvers 7.0, zod 4.6, @tanstack/react-form 1.33, i18next 27.2, react-i18next 18.0.
 
 ## Fichiers fournis

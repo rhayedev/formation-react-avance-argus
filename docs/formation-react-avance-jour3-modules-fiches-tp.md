@@ -1,13 +1,15 @@
 # React Avancé, jour 3 après-midi : créneau à la carte (fiches de TP)
 
-Quatre sujets choisis par le groupe, de 13h30 à 15h15 :
+Quatre sujets choisis par le groupe. **L'après-midi a été refondu (cours à distance)** : le programme minuté et les défis experts sont dans la fiche « défis experts de l'après-midi ».
 
-| Horaire | Sujet | Format |
-|---|---|---|
-| 13h30-14h05 | Formulaires : react-hook-form ou TanStack Form, avec zod | TP9 |
-| 14h05-14h35 | Internationalisation sans framework : react-i18next | TP10 |
-| 14h35-15h00 | L'IA appliquée à React : déléguer, vérifier, juger | TP11 |
-| 15h00-15h15 | Bonnes pratiques et conventions, quel hook pour quel besoin | page animée en deux parties, fiches 72 à 78, appliquées à la code review de 15h30 |
+| Ce que contient cette fiche | Quand |
+|---|---|
+| TP9 : formulaires | 13h40, 15 min, avant le défi 1 |
+| TP10 : internationalisation | 14h20, 15 min, avant le défi 2 |
+| TP11 : l'IA appliquée à React | remplacé par le défi 4 ; à refaire après la formation |
+| Atelier conventions | remplacé par le défi 3 ; les fiches 72 à 78 restent la référence |
+
+**Point de départ** : le starter expert (`argus-starter-jour3-expert`), qui contient le starter ci-dessous et les défis dans `src/expert/`.
 
 ## Point de départ commun
 
@@ -34,7 +36,7 @@ Les TP9 et TP10 sont **indépendants** : faites un commit entre les deux, ou rep
 
 ## TP9 : Un vrai formulaire d'indice
 
-**Durée indicative** : 25 min, débrief compris
+**Durée indicative** : 15 min. Le débrief croisé (étape 4) se fait avec celui du défi expert 1.
 
 Deux bibliothèques, **au choix** : react-hook-form ou TanStack Form. Le schéma zod est le même pour les deux. Il faut au moins une personne sur chaque bibliothèque : le débrief compare les deux versions.
 
@@ -51,13 +53,13 @@ Le texte envoyé à l'API est construit ainsi : `[Direct · Ouvrir le coffre] Le
 
 ### Consigne
 
-**Étape 1 : le schéma (5 min)**
+**Étape 1 : le schéma (4 min)**
 
 1. Créer `src/forms/hintSchema.ts` avec un schéma zod pour `message`, `puzzleId` (chaîne vide pour « Indice général ») et `tone` (`"nudge"` ou `"direct"`).
 2. Ajouter la règle entre deux champs : un indice direct sans énigme est refusé, **et l'erreur s'affiche sous le champ Énigme**.
 3. Exporter deux types déduits du schéma : les valeurs du formulaire et l'indice validé. Pourquoi ne sont-ils pas forcément identiques ?
 
-**Étape 2 : le formulaire (12 min)**
+**Étape 2 : le formulaire (8 min)**
 
 4. Réécrire `HintForm` avec la bibliothèque choisie. Il reçoit maintenant `puzzles` en plus de `onSubmit`.
    - **react-hook-form** : `useForm` avec `resolver: zodResolver(hintSchema)` (import depuis `@hookform/resolvers/zod`), puis `register` sur chaque champ.
@@ -67,12 +69,12 @@ Le texte envoyé à l'API est construit ainsi : `[Direct · Ouvrir le coffre] Le
 7. Accessibilité : chaque champ a un label, un champ invalide porte `aria-invalid`, les erreurs sont annoncées (`role="alert"`).
 8. Le bouton (« Envoi… ») et le compteur « 23/140 » ne doivent faire re-rendre **qu'eux-mêmes**, pas tout le formulaire.
 
-**Étape 3 : vérifier (5 min)**
+**Étape 3 : vérifier (3 min)**
 
 9. Adapter `HintForm.test.tsx`. Cas à couvrir au minimum : envoi d'un message nettoyé puis formulaire vidé, message trop court, indice direct sans énigme, erreur du serveur. Les tests passent par les rôles et les textes : ils ne dépendent pas de la bibliothèque choisie.
 10. Dans l'application, simuler une panne : ouvrir `http://localhost:5173/api/_chaos?rate=1`, envoyer un indice, puis revenir à `rate=0`.
 
-**Étape 4 : débrief croisé (3 min)**
+**Étape 4 : débrief croisé (avec le débrief du défi 1)**
 
 11. Mettre les deux versions côte à côte (la vôtre et celle d'un voisin) et répondre ensemble :
     - champs non contrôlés (`register`) ou contrôlés (`field.state.value`) : qu'est-ce que ça change à l'écriture ?
@@ -108,7 +110,7 @@ Pour les deux : fiches take away 63 à 66 (la fiche 66 compare les deux biblioth
 
 ## TP10 : Argus en français et en anglais
 
-**Durée indicative** : 25 min
+**Durée indicative** : 15 min
 
 ### Contexte
 
@@ -116,21 +118,21 @@ Argus doit pouvoir être utilisé par une équipe anglophone. Les textes de l'in
 
 ### Consigne
 
-**Étape 1 : la configuration (8 min)**
+**Étape 1 : la configuration (5 min)**
 
 1. Créer `src/i18n/fr.ts` (langue de référence) et `src/i18n/en.ts`. Faire en sorte qu'**une clé oubliée ou en trop dans `en.ts` soit une erreur de compilation**.
 2. Créer `src/i18n/index.ts` : initialiser i18next avec react-i18next, le français par défaut, et la langue choisie retenue d'une visite à l'autre.
 3. Importer la configuration dans `main.tsx` **et** dans `src/test/setup.ts`.
 4. Typer les clés : `t("room.puzle")` (faute de frappe) doit être une erreur de compilation.
 
-**Étape 2 : traduire (12 min)**
+**Étape 2 : traduire (7 min)**
 
 5. Traduire l'en-tête, les onglets, `RoomCard`, `PuzzleList`, `EventFeed` et `HintForm`.
 6. Remplacer « énigme(s) » et « événement(s) » par de **vrais pluriels**. Que doit afficher une salle sans événement en français ? En anglais ?
 7. L'heure des événements doit suivre la langue de l'interface (14:05:12 ou 2:05:12 PM), pas celle du navigateur.
 8. Ajouter un sélecteur de langue dans l'en-tête. L'attribut `lang` de la page doit suivre.
 
-**Étape 3 : vérifier (5 min)**
+**Étape 3 : vérifier (3 min)**
 
 9. Lancer `npm run test:run` : un test casse. Pourquoi, et que faut-il en conclure sur ce test ?
 10. Écrire un test qui change de langue et vérifie un pluriel anglais.

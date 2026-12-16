@@ -73,7 +73,7 @@ Une seule question : **l'écran doit-il changer quand la valeur change ?** Oui :
 
 ## Les dépendances
 
-Toute valeur réactive lue dans `useEffect`, `useMemo` ou `useCallback` va dans le tableau de dépendances. Un `[]` qui ment ne fait pas d'erreur visible : il fige une valeur. Vérifié sur Argus : avec `useMemo(..., [])` dans `RoomCard`, « Fin estimée » reste à 24 min après une énigme résolue, au lieu de 16. La règle `react/exhaustive-deps` le signale ; elle n'est pas activée dans la configuration d'Argus, c'est la première à ajouter.
+Toute valeur réactive lue dans `useEffect`, `useMemo` ou `useCallback` va dans le tableau de dépendances. Un `[]` qui ment ne fait pas d'erreur visible : il fige une valeur. Vérifié sur Argus : avec `useMemo(..., [])` dans `RoomCard`, « Fin estimée » reste à 24 min après une énigme résolue, au lieu de 16. La règle `react/exhaustive-deps` le signale : oxlint l'active par défaut, mais en **avertissement**, que tout le monde laisse passer. Dans `.oxlintrc.json`, `"react-hooks/exhaustive-deps": "error"` en fait une erreur qui bloque.
 
 ## Avec le React Compiler
 
@@ -92,4 +92,4 @@ Il mémoïse automatiquement : `useMemo`, `useCallback` et `memo` deviennent sou
 - On mémoïse ce qu'on transmet : la fonction (`useCallback`) ou le résultat (`useMemo`)
 - L'écran doit suivre : `useState` ; sinon `useRef`
 - `useEffect` synchronise avec l'extérieur et nettoie toujours ; c'est le dernier recours
-- Des dépendances complètes, vérifiées par `react/exhaustive-deps`
+- Des dépendances complètes, vérifiées par `react/exhaustive-deps` passée en erreur
