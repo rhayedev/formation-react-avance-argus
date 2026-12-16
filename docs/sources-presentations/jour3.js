@@ -133,7 +133,7 @@ const L = require("./lib");
   L.section(ctx, { num: 3, title: "Créneau à la carte", sub: "Formulaires, internationalisation, IA appliquée à React, conventions et bonnes pratiques", time: "13h30 à 15h15" });
 
   L.table(ctx, { title: "Le programme du créneau", header: ["Horaire", "Sujet", "Format"], colW: [2.0, 6.6, 3.3], rows: [
-    ["13h30", "Formulaires : react-hook-form et zod", "TP9"],
+    ["13h30", "Formulaires : react-hook-form ou TanStack Form, avec zod", "TP9"],
     ["14h05", "Internationalisation : react-i18next", "TP10"],
     ["14h35", "L'IA appliquée à React", "TP11"],
     ["15h00", "Conventions et bonnes pratiques", "grille, puis code review"],
@@ -161,17 +161,25 @@ const L = require("./lib");
   ], label: "src/components/HintForm.tsx", code: "const { register, handleSubmit, reset, setError,\n  formState: { errors, isSubmitting } } = useForm({\n  resolver: zodResolver(hintSchema),\n  defaultValues: emptyHint,\n});\n\nconst submit = handleSubmit(async (hint) => {\n  try {\n    await onSubmit(formatHint(hint, puzzles));\n    reset();\n  } catch {\n    setError(\"root.server\",\n      { message: \"L'indice n'a pas pu être envoyé.\" });\n  }\n});", codeH: 4.9, split: 4.6,
     notes: "Piège 1 : mutate au lieu de mutateAsync, le formulaire se vide même si le serveur refuse. Piège 2 : setFocus passe par un setTimeout, le test du focus demande waitFor." });
 
+  L.codeSlide(ctx, { title: "Le même formulaire avec TanStack Form", bullets: [
+    "`validators` accepte le schéma zod tel quel (Standard Schema).",
+    "Champs contrôlés : `field.state.value` et `field.handleChange`, sans magie.",
+    "Le validateur vérifie sans transformer : on reparse pour obtenir la valeur nettoyée.",
+  ], label: "src/components/HintFormTanstack.tsx", code: "const form = useForm({\n  defaultValues: emptyHint,\n  validators: { onSubmit: hintSchema },\n  onSubmit: async ({ value, formApi }) => {\n    const hint = hintSchema.parse(value);\n    await onSubmit(formatHint(hint, puzzles));\n    formApi.reset();\n  },\n});\n\n<form.Field name=\"message\">\n  {(field) => (\n    <input value={field.state.value}\n    onChange={(e) => field.handleChange(e.target.value)}\n    onBlur={field.handleBlur} />\n  )}\n</form.Field>", codeH: 4.9, split: 4.6,
+    notes: "Code repris du corrigé vérifié (HintFormTanstack.tsx). Erreur serveur : un useState local, faute d'équivalent direct de setError(\"root\"). État d'envoi : form.Subscribe sur state.isSubmitting, qui ne fait re-rendre que le bouton. La règle croisée (path: [\"puzzleId\"]) s'affiche bien sous le champ Énigme, vérifié par test." });
+
   L.table(ctx, { title: "react-hook-form ou TanStack Form", header: ["", "react-hook-form", "TanStack Form"], colW: [3.3, 4.3, 4.3], rows: [
     ["Champs", "non contrôlés (register)", "contrôlés (field.state.value)"],
     ["Schéma", "via @hookform/resolvers", "Standard Schema, sans adaptateur"],
     ["Valeurs reçues à l'envoi", "sortie du schéma", "valeurs brutes : reparser"],
+    ["Erreur serveur", "setError(\"root.server\")", "un state local"],
     ["Écriture", "compacte", "plus explicite, abonnements fins"],
-  ], tip: "Même schéma pour les deux : les règles ne dépendent pas de la bibliothèque. Coût mesuré sur Argus : bundle principal de 236 à 358 kB.",
-    notes: "Bonus du TP9 : HintFormTanstack.tsx dans le corrigé, 2 tests." });
+  ], tip: "Même schéma pour les deux : les règles ne dépendent pas de la bibliothèque. Bundle mesuré sur Argus : 236 kB au départ, 358 kB avec react-hook-form, 378 kB avec TanStack Form (111 et 112 kB gzip).",
+    notes: "Au TP9, chacun choisit sa bibliothèque ; le débrief compare les deux versions côte à côte. Corrigé : HintForm.tsx (react-hook-form, 7 tests) et HintFormTanstack.tsx (TanStack Form, 4 tests). Les tests passent par les rôles et les textes : les mêmes scénarios valent pour les deux." });
 
-  L.tp(ctx, { name: "TP9 : un vrai formulaire d'indice", duration: "35 min", goal: "Les règles dans un schéma, un envoi qui attend le serveur, une erreur qui ne fait rien perdre.",
-    steps: ["Schéma zod : 5 à 140 caractères, énigme visée, ton, règle croisée", "HintForm avec useForm et zodResolver ; mutateAsync dans RoomDetail", "Erreur serveur avec /api/_chaos?rate=1, erreurs accessibles", "Tests : au moins 4 cas. Bonus : TanStack Form. Aide : fiches 63 à 66"],
-    notes: "Corrigé vérifié : 14 tests verts, parcours rejoué dans Chromium, panne serveur comprise." });
+  L.tp(ctx, { name: "TP9 : un vrai formulaire d'indice", duration: "35 min", goal: "Les règles dans un schéma, un envoi qui attend le serveur, une erreur qui ne fait rien perdre. Deux bibliothèques, un seul schéma.",
+    steps: ["Schéma zod : 5 à 140 caractères, énigme visée, ton, règle croisée", "HintForm avec react-hook-form OU TanStack Form, au choix ; mutateAsync dans RoomDetail", "Erreur serveur avec /api/_chaos?rate=1, erreurs accessibles, au moins 3 tests", "Débrief croisé : comparer les deux versions. Aide : fiches 63 à 66"],
+    notes: "Répartition conseillée : Julien (déjà sur TanStack Query) prend TanStack Form, Jordan et Antoine react-hook-form, ou l'inverse selon les envies. Il faut au moins une personne par bibliothèque pour le débrief. Corrigé vérifié : 14 tests verts, parcours rejoué dans Chromium, panne serveur comprise." });
 
   // ---------- i18n ----------
   L.bulletsSlide(ctx, { title: "Internationaliser sans framework", bullets: [

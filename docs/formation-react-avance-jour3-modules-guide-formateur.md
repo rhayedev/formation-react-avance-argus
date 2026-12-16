@@ -9,10 +9,10 @@ Déroulé minuté, corrigés et chiffres mesurés pour les quatre sujets votés 
 | Fichier | Rôle |
 |---|---|
 | `argus-starter-jour3-modules.zip` | starter commun : fin du TP8, dépendances du créneau installées, correctif `!room` dans `RoomDetail` |
-| `solutions/jour3-tp9-formulaires` | `src/forms/hintSchema.ts`, `HintForm.tsx` (react-hook-form), `HintFormTanstack.tsx` (bonus), 14 tests |
+| `solutions/jour3-tp9-formulaires` | `src/forms/hintSchema.ts`, `HintForm.tsx` (react-hook-form, 7 tests), `HintFormTanstack.tsx` (TanStack Form, 4 tests), 16 tests au total |
 | `solutions/jour3-tp10-i18n` | `src/i18n/` (fr, en, configuration, typage), `LanguageSwitcher.tsx`, composants traduits, 11 tests |
 | `solutions/jour3-tp11-ia` | `CLAUDE.md` de référence, `.claude/settings.json` (hook `Stop` et règles `deny`), `RoomDetail.a-relire.tsx` |
-| slides | deck du jour 3, slides 21 à 40 : annonce (21-22), formulaires (23-27), i18n (28-32), IA (33-36), conventions (37-40) |
+| slides | deck du jour 3, slides 21 à 41 : annonce (21-22), formulaires (23-28), i18n (29-33), IA (34-37), conventions (38-41) ; bilan du jour en 42 |
 | pages animées | à projeter en ouverture de chaque sujet (flèches ou Espace pour avancer, R pour rejouer) : [Formulaires pas à pas](https://claude.ai/artifact/Vx1cfh69PYgf2inLVbkfEn), [I18n pas à pas](https://claude.ai/artifact/SQQPVvjzxwQPyoW6JMFSYB), [L'IA dans la boucle](https://claude.ai/artifact/B1vEfspM3qT1xdzRWgWhZF), [Conventions pas à pas](https://claude.ai/artifact/SM4rtTdGjL7WyoZtTTJWzw). Sources HTML dans `docs/pages-animees/` |
 
 ## Déroulé
@@ -21,14 +21,16 @@ Déroulé minuté, corrigés et chiffres mesurés pour les quatre sujets votés 
 |---|---|---|
 | 13h30-13h35 | Annonce : 4 sujets, 2 TP pratiques, 1 exercice critique, 1 grille | distribuer le starter s'il n'est pas déjà installé |
 | 13h35-13h40 | Page animée « Formulaires » | le message : le DOM garde la valeur, React ne re-rend pas à chaque frappe |
-| 13h40-14h05 | **TP9** | 13h48 schéma fini ; 13h58 formulaire branché ; 14h05 tests |
+| 13h40-14h05 | **TP9**, react-hook-form ou TanStack Form au choix | 13h48 schéma fini ; 13h58 formulaire branché ; 14h02 tests ; 14h02-14h05 débrief croisé |
 | 14h05-14h10 | Page animée « i18n » | le message : une clé, une règle de pluriel, un format |
 | 14h10-14h35 | **TP10** | 14h18 configuration ; 14h30 composants traduits |
 | 14h35-14h40 | Page animée « L'IA dans la boucle » | le message : l'outil propose, la vérification décide |
 | 14h40-15h00 | **TP11**, exercices A et B | débrief de 5 min sur l'exercice B |
 | 15h00-15h15 | Page animée « Conventions » et grille | annoncer l'usage à 15h30 |
 
-**Si le temps manque** : le bonus TanStack Form passe en démonstration (2 min, la solution est fournie), le TP10 s'arrête après l'étape 2, l'exercice C du TP11 se fait en démonstration.
+**Si le temps manque** : le débrief croisé du TP9 se fait sur les deux corrigés projetés côte à côte (2 min), le TP10 s'arrête après l'étape 2, l'exercice C du TP11 se fait en démonstration.
+
+**Répartition du TP9.** Chacun choisit sa bibliothèque, avec au moins une personne sur chacune. Proposition : Julien, qui connaît déjà TanStack Query et zod, prend TanStack Form ; Jordan et Antoine prennent react-hook-form. Au débrief, Julien présente sa version face à l'une des deux autres.
 
 **Profils.** Julien connaît zod et veut « challenger les choix des LLM » : lui confier l'exercice B du TP11 et lui demander de présenter son contre-avis. Antoine (mémoïsation) : la question du compteur isolé avec `useWatch` est pour lui. Jordan (tests) : l'exercice A du TP11, et la question du test qui casse au TP10.
 
@@ -62,7 +64,7 @@ export type Hint = z.output<typeof hintSchema>;
 
 `path: ["puzzleId"]` est ce qui fait apparaître l'erreur de la règle croisée sous le bon champ. Sans `path`, elle remonte à la racine du formulaire.
 
-### Le formulaire
+### Le formulaire avec react-hook-form
 
 Les points à vérifier sur chaque poste :
 
@@ -74,9 +76,42 @@ Les points à vérifier sur chaque poste :
 - Compteur : un petit composant `CharCount` avec `useWatch({ control, name: "message" })`. Avec `watch("message")` dans `HintForm`, tout le formulaire re-rend à chaque frappe ; avec `useWatch` dans un enfant, seul l'enfant re-rend. C'est le TP5 appliqué aux formulaires.
 - `register` laisse la valeur dans le DOM (champ non contrôlé) : react-hook-form ne provoque pas de rendu à chaque frappe, contrairement au `useState` du `HintForm` d'origine.
 
-### Les tests (12 tests verts, 14 avec le bonus)
+### Le formulaire avec TanStack Form
 
-Sept tests pour `HintForm` : message nettoyé puis formulaire vidé, message trop court (`aria-invalid` vérifié), règle croisée puis envoi réussi après choix de l'énigme, seules les énigmes non résolues proposées, bouton désactivé pendant l'envoi (promesse résolue à la main), erreur serveur avec texte conservé, focus au montage.
+```tsx
+const form = useForm({
+  defaultValues: emptyHint,
+  validators: { onSubmit: hintSchema },
+  onSubmit: async ({ value, formApi }) => {
+    setServerError(null);
+    const hint = hintSchema.parse(value);
+    try {
+      await onSubmit(formatHint(hint, puzzles));
+      formApi.reset();
+    } catch {
+      setServerError("L'indice n'a pas pu être envoyé. Réessayez.");
+    }
+  },
+});
+```
+
+Les points à vérifier sur chaque poste :
+
+- `validators: { onSubmit: hintSchema }` accepte directement le schéma zod (Standard Schema), sans adaptateur.
+- **Le validateur vérifie mais ne transforme pas** : `onSubmit` reçoit les valeurs brutes (avec les espaces). Il faut reparser avec `hintSchema.parse(value)` pour obtenir le message nettoyé. C'est la différence à faire trouver au débrief : react-hook-form, lui, transmet la sortie du resolver.
+- Champs contrôlés explicites : `value={field.state.value}`, `onChange={(e) => field.handleChange(e.target.value)}`, `onBlur={field.handleBlur}`.
+- Erreurs : `field.state.meta.errors` contient des objets (issues zod), on affiche `errors[0]?.message`. La règle croisée (`path: ["puzzleId"]`) est bien rattachée au champ Énigme, vérifié par test.
+- Bouton : `<form.Subscribe selector={(state) => state.isSubmitting}>` ne fait re-rendre que le bouton. Même logique pour isoler un compteur.
+- Erreur serveur : pas d'équivalent direct de `setError("root.server")` utilisé ici, un `useState` local la porte.
+- `form.handleSubmit()` est appelé à la main dans le `onSubmit` du `<form>`, après `e.preventDefault()`.
+
+### Les tests (16 tests verts)
+
+Les tests passent par les rôles et les textes : les mêmes scénarios s'écrivent à l'identique pour les deux bibliothèques, ce qui est un bon argument au débrief.
+
+Sept tests pour `HintForm` (react-hook-form) : message nettoyé puis formulaire vidé, message trop court (`aria-invalid` vérifié), règle croisée puis envoi réussi après choix de l'énigme, seules les énigmes non résolues proposées, bouton désactivé pendant l'envoi (promesse résolue à la main), erreur serveur avec texte conservé, focus au montage.
+
+Quatre tests pour `HintFormTanstack` : message nettoyé puis champ vidé, message trop court (`aria-invalid` vérifié), règle croisée, erreur serveur avec texte conservé.
 
 **Piège constaté en écrivant le corrigé.** `setFocus` de react-hook-form passe par un `setTimeout` : `expect(input).toHaveFocus()` juste après le rendu échoue. Il faut `await waitFor(() => expect(input).toHaveFocus())`.
 
@@ -84,13 +119,22 @@ Sept tests pour `HintForm` : message nettoyé puis formulaire vidé, message tro
 
 Envoi d'un message entouré d'espaces : l'événement affiche « Indice : Regardez sous le tapis » et le champ se vide. Indice direct sans énigme : erreur sous le champ Énigme. Après choix de l'énigme : « Indice : [Direct · Réparer la barre] Le code est 1234 ». Avec `/api/_chaos?rate=1` : le bouton passe à « Envoi… », puis l'erreur s'affiche et le texte reste dans le champ. Le test e2e du TP8 sur l'envoi d'indice reste compatible (même placeholder, même bouton, message sans préfixe par défaut).
 
-### Bonus TanStack Form
+### Débrief croisé (3 min)
 
-`validators: { onSubmit: hintSchema }` accepte directement le schéma zod (Standard Schema). Différence à faire trouver : **le validateur vérifie mais ne transforme pas**. La fonction `onSubmit` reçoit les valeurs brutes (avec les espaces) ; le corrigé reparse avec `hintSchema.parse(value)`. react-hook-form, lui, transmet la sortie du resolver. Autres différences : champs contrôlés explicites (`field.state.value`, `field.handleChange`), abonnements fins avec `form.Subscribe`, pas d'équivalent direct de `setError("root…")` utilisé ici (un `useState` local porte l'erreur serveur). La règle croisée (`path: ["puzzleId"]`) est bien rattachée au champ, vérifiée par test.
+| | react-hook-form | TanStack Form |
+|---|---|---|
+| Champs | non contrôlés (`register`), la valeur reste dans le DOM | contrôlés (`field.state.value`) |
+| Schéma | via `@hookform/resolvers` | Standard Schema, sans adaptateur |
+| Valeurs reçues à l'envoi | sortie du schéma (nettoyée) | valeurs brutes : reparser |
+| Erreur serveur | `setError("root.server")` | un state local |
+| Re-rendus fins | `useWatch` dans un enfant | `form.Subscribe` avec un `selector` |
+| Écriture | compacte | plus explicite, plus verbeuse |
+
+Les questions de la fiche, avec les réponses attendues : l'écriture (compacte contre explicite), les valeurs reçues (le piège du `trim`), la place de l'erreur serveur. Pour « lequel garder », pas de bonne réponse : react-hook-form est plus répandu et plus compact ; TanStack Form est typé de bout en bout et cohérent avec TanStack Query, que le groupe utilise déjà.
 
 ### Coût mesuré
 
-Bundle principal en production : **236 kB** pour le starter, **358 kB** après le TP9 (react-hook-form, resolvers, zod). La variante TanStack Form n'étant pas importée par l'application, elle n'est pas dans le bundle. Question au groupe : « 120 kB pour un formulaire, est-ce raisonnable ? » Pistes : le schéma sert aussi côté serveur, `zod/mini` existe pour réduire la taille (non mesuré ici), ou un découpage du formulaire s'il n'est pas sur l'écran principal.
+Bundle principal en production : **236 kB** pour le starter, **358 kB** (111 kB gzip) après le TP9 avec react-hook-form, resolvers et zod, **378 kB** (112 kB gzip) avec TanStack Form et zod branché à la place dans `RoomDetail`. Mesuré en remplaçant l'import, puis en revenant à la version react-hook-form du corrigé. Écart négligeable une fois compressé : ce n'est pas un critère de choix. Question au groupe : « 120 kB pour un formulaire, est-ce raisonnable ? » Pistes : le schéma sert aussi côté serveur, `zod/mini` existe pour réduire la taille (non mesuré ici), ou un découpage du formulaire s'il n'est pas sur l'écran principal.
 
 ---
 

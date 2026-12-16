@@ -1,5 +1,5 @@
 # Formation React Avancé : Jour 3
-## Notes d'intervenant (présentation `formation-react-avance-jour3.pptx`, 22 slides)
+## Notes d'intervenant (présentation `formation-react-avance-jour3.pptx`, 42 slides)
 
 Document réservé au formateur. Il accompagne la présentation du jour 3 slide par slide et couvre aussi le TP8, le créneau à la carte, la finalisation du fil rouge et le bilan, pour tenir le minutage de la grille horaire.
 
@@ -34,7 +34,7 @@ Les budgets incluent questions et démos : compter environ 90 à 110 mots dits p
 | 10h15-10h30 | 15 min | Pause | | |
 | 10h30-12h30 | 2 h | **TP8** | 20 | |
 | 12h30-13h30 | 1 h | Déjeuner | | |
-| 13h30-15h15 | 1 h 45 | **Créneau à la carte** : formulaires, i18n, IA, conventions | 21 à 40 | Slide 28 à 14h05, 33 à 14h35, 37 à 15h00 |
+| 13h30-15h15 | 1 h 45 | **Créneau à la carte** : formulaires, i18n, IA, conventions | 21 à 41 | Slide 29 à 14h05, 34 à 14h35, 38 à 15h00 |
 | 15h15-15h30 | 15 min | Pause | | |
 | 15h30-16h30 | 1 h | Finalisation du fil rouge, code reviews croisées | | |
 | 16h30-17h00 | 30 min | Synthèse, bilan, certificat | 41 | |
@@ -363,10 +363,12 @@ Le groupe a choisi quatre sujets : formulaires, internationalisation, IA appliqu
 | Horaire | Sujet | Slides | Page animée à projeter d'abord |
 |---|---|---|---|
 | 13h30-13h35 | Annonce du créneau | 21 à 22 | |
-| 13h35-14h05 | Formulaires, **TP9** | 23 à 27 | Formulaires pas à pas |
-| 14h05-14h35 | Internationalisation, **TP10** | 28 à 32 | I18n pas à pas |
-| 14h35-15h00 | IA appliquée à React, **TP11** | 33 à 36 | L'IA dans la boucle |
-| 15h00-15h15 | Conventions et bonnes pratiques | 37 à 40 | Conventions pas à pas (deux parties) |
+| 13h35-14h05 | Formulaires, **TP9** (react-hook-form ou TanStack Form, au choix) | 23 à 28 | Formulaires pas à pas |
+| 14h05-14h35 | Internationalisation, **TP10** | 29 à 33 | I18n pas à pas |
+| 14h35-15h00 | IA appliquée à React, **TP11** | 34 à 37 | L'IA dans la boucle |
+| 15h00-15h15 | Conventions et bonnes pratiques | 38 à 41 | Conventions pas à pas (deux parties) |
+
+**TP9 : deux bibliothèques à égalité.** Slide 25 pour react-hook-form, slide 26 pour TanStack Form, slide 27 pour les comparer, slide 28 pour lancer le TP. Chacun choisit, avec au moins une personne par bibliothèque : proposer TanStack Form à Julien (déjà sur TanStack Query et zod). Les 3 dernières minutes servent au débrief croisé : le piège à faire trouver est que TanStack Form transmet les valeurs brutes (il faut reparser pour le `trim`), react-hook-form la sortie du schéma.
 
 **Ordre conseillé pour chaque sujet** : la page animée (5 minutes), deux ou trois slides pour fixer le vocabulaire, puis la slide de TP qui lance la pratique. Les slides de code reprennent le corrigé vérifié.
 
@@ -443,7 +445,7 @@ Chacun partage **une** chose apprise en relisant le code d'un autre. Cette consi
 
 ## 16h30 à 17h00 : Synthèse, bilan, certificat (30 min)
 
-### Slide 41, Bilan des trois jours (10 min)
+### Slide 42, Bilan des trois jours (10 min)
 
 **À dire.** "Trois jours, trois niveaux. Les concepts : hooks, Context, refs, réconciliation. Le modèle mental de React. Les pratiques : mesurer, mémoïser avec discernement, découper le code, tester. Et l'écosystème : séparer le state client du state serveur, TanStack Query pour le second. Argus est maintenant mesuré, testé, découpé et branché à une API : le fil rouge complet. La phrase à retenir de la formation : on ne devine pas, on mesure. Et quand on lit un code généré par une IA, on pose toujours la même question : qu'est-ce qui rend ce code correct, et qu'est-ce qui le casserait ?"
 

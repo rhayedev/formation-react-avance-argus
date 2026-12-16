@@ -8,7 +8,7 @@ interface HintFormProps {
   onSubmit: (message: string) => Promise<unknown>;
 }
 
-/** Bonus du TP9 : le même formulaire avec TanStack Form et le même schéma zod. */
+/** TP9, version TanStack Form : le même formulaire, le même schéma zod. */
 export const HintFormTanstack = memo(function HintFormTanstack({ puzzles, onSubmit }: HintFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
 

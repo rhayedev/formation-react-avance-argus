@@ -45,8 +45,11 @@ STAGE = r"""
 STEPS = r"""
 const P=["p0","p1","p2","p3","p4"];
 let renders=0,counts=0;
+const L0=["Saisie<small>le DOM</small>","handleSubmit<small>empêche l'envoi</small>","zodResolver<small>le schéma</small>","onSubmit<small>mutateAsync</small>","Serveur<small>POST hints</small>"];
+function labels(a){P.forEach((id,k)=>{$(id).innerHTML=a[k]})}
+const LT=["Saisie<small>field.state</small>","handleSubmit<small>empêche l'envoi</small>","validators<small>le schéma</small>","onSubmit<small>parse + mutateAsync</small>","Serveur<small>POST hints</small>"];
 function reset(){
-  nodes(P,null);
+  nodes(P,null);labels(L0);
   $("f-txt").textContent="";$("f-cnt").textContent="0/140";
   ["f-e1","f-e2","f-e3"].forEach((id)=>$(id).textContent="");
   $("f-in").classList.remove("bad");$("f-sel").classList.remove("bad");
@@ -107,7 +110,7 @@ function CharCount({ control }) {
 export type Hint = z.output<typeof hintSchema>;
 
 !const submit = handleSubmit(async (hint) => { /* hint : sortie du schéma */ });`,
-  w:`Avec TanStack Form, le validateur vérifie mais ne transforme pas : la fonction d'envoi reçoit les valeurs brutes. Le corrigé reparse avec <code>hintSchema.parse(value)</code>.`,
+  w:`Ce n'est pas le cas avec TanStack Form : on le verra dans la deuxième partie de la page.`,
   run(){const d=type("  Regardez sous le tapis  ",45);at(d,()=>{vals("  Regardez sous le tapis  ","","nudge");const e=submitTo(2,true);at(e,()=>out(`"Regardez sous le tapis"`))})}},
  {t:"Le formulaire attend le serveur",
   x:`<p>La fonction d'envoi est <b>asynchrone</b> et renvoie la promesse de <code>mutateAsync</code>. Tant qu'elle n'est pas terminée, <code>isSubmitting</code> est vrai : le bouton passe à « Envoi… » et se désactive.</p><p>Avec <code>mutate</code>, qui ne renvoie rien, le formulaire croirait avoir fini tout de suite.</p>`,
@@ -128,16 +131,47 @@ export type Hint = z.output<typeof hintSchema>;
 }`,
   w:`Pour le provoquer en direct : <code>/api/_chaos?rate=1</code>, puis <code>rate=0</code> pour revenir à la normale.`,
   run(){const d=type("Regardez sous le tapis",40);at(d,()=>{vals("Regardez sous le tapis","","nudge");out(`"Regardez sous le tapis"`);at(400*3,()=>{$("f-btn").textContent="Envoi…";$("f-btn").classList.add("busy")});const e=submitTo(4,false);at(e+300,()=>{$("f-btn").textContent="Envoyer";$("f-btn").classList.remove("busy");$("f-e3").textContent="L'indice n'a pas pu être envoyé. Réessayez.";setN(2,1)})})}},
+ {t:"Le même formulaire avec TanStack Form",
+  x:`<p>Deuxième bibliothèque, <b>même schéma</b>. TanStack Form accepte zod tel quel dans <code>validators</code> (Standard Schema), sans adaptateur.</p><p>Les champs sont <b>contrôlés</b> : la valeur vit dans <code>field.state.value</code>. Mais chaque <code>&lt;form.Field&gt;</code> s'abonne à son seul champ : à la frappe, <b>seul ce champ re-rend</b>, pas le composant du formulaire ni les autres champs. Mesuré sur le corrigé : 8 frappes, 0 rendu du formulaire, 8 rendus du champ.</p>`,
+  code:`const form = useForm({
+  defaultValues: emptyHint,
+!  validators: { onSubmit: hintSchema },
+  onSubmit: async ({ value }) => { /* … */ },
+});
+
+<form.Field name="message">
+!  {(field) => <input value={field.state.value}
+    onChange={(e) => field.handleChange(e.target.value)} />}
+</form.Field>`,
+  w:`Le compteur 23/140 est dans le rendu du champ : il suit la frappe sans rien ajouter. Le bouton « Envoi… » s'abonne avec <code>&lt;form.Subscribe selector={(s) =&gt; s.isSubmitting}&gt;</code>.`,
+  run(){labels(LT);setN(0,0);setN(1,0);setN(2,0);type("Regardez",150,()=>{counts++;setN(1,counts)})}},
+ {t:"TanStack Form : vérifier n'est pas transformer",
+  x:`<p>Le schéma <b>valide</b> les valeurs, mais <code>onSubmit</code> reçoit les <b>valeurs brutes</b> : <code>"  Regardez sous le tapis  "</code>, espaces compris. Avec react-hook-form, on recevait la sortie du schéma.</p><p>Le corrigé reparse donc dans <code>onSubmit</code> pour obtenir l'indice nettoyé. L'erreur serveur, faute d'équivalent à <code>setError("root")</code>, vit dans un <code>useState</code> local.</p>`,
+  code:`onSubmit: async ({ value, formApi }) => {
+!  const hint = hintSchema.parse(value);   // brut → validé
+  try {
+    await onSubmit(formatHint(hint, puzzles));
+    formApi.reset();
+  } catch {
+    setServerError("L'indice n'a pas pu être envoyé. Réessayez.");
+  }
+}`,
+  w:`C'est la question du débrief croisé du TP9. Les tests, écrits avec les rôles et les textes, sont les mêmes pour les deux versions.`,
+  run(){labels(LT);const d=type("  Regardez sous le tapis  ",45);at(d,()=>{vals("  Regardez sous le tapis  ","","nudge");const e=submitTo(2,true);at(e,()=>out(`"  Regardez sous le tapis  "  (brut)`));at(e+900,()=>{$(P[3]).classList.add("on");out(`"Regardez sous le tapis"  (après parse)`)});at(e+1500,()=>{$(P[3]).classList.remove("on");$(P[3]).classList.add("ok")})})}},
  {t:"À retenir",
-  x:`<p><b>Une seule source de vérité</b> : les règles vivent dans le schéma, testable sans React.</p><p><b>Moins de rendus</b> : <code>register</code> laisse la valeur au DOM, <code>useWatch</code> isole ce qui doit suivre la frappe.</p><p><b>Le serveur fait partie du formulaire</b> : une promesse, un état d'envoi, une erreur qui ne fait rien perdre.</p>`,
-  code:`useForm({ resolver: zodResolver(hintSchema), defaultValues: emptyHint })`,
+  x:`<p><b>Une seule source de vérité</b> : les règles vivent dans le schéma, testable sans React, et partagé par les deux bibliothèques.</p><p><b>Moins de rendus</b> : <code>register</code> laisse la valeur au DOM et <code>useWatch</code> isole ce qui suit la frappe ; <code>form.Field</code> et <code>form.Subscribe</code> font de même avec des champs contrôlés.</p><p><b>Le serveur fait partie du formulaire</b> : une promesse, un état d'envoi, une erreur qui ne fait rien perdre.</p><p><b>La différence qui piège</b> : react-hook-form transmet la sortie du schéma, TanStack Form les valeurs brutes.</p>`,
+  code:`// react-hook-form
+useForm({ resolver: zodResolver(hintSchema), defaultValues });
+
+// TanStack Form
+useForm({ validators: { onSubmit: hintSchema }, defaultValues });`,
   run(){setN(0,"0");setN(1,"8");setN(2,"3")},
   w:`Les trois chiffres ci-dessus résument la page : 0 rendu du formulaire pendant la frappe, 8 rendus du seul compteur, 3 erreurs différentes (champ, règle croisée, serveur).`}
 ];
 """
 build("formulaires.html",
   TITLE="Formulaires pas à pas",
-  SEARCH="Leçon animée pas à pas sur les formulaires React avec react-hook-form et zod, appliquée au formulaire d'indice de la console Argus. On avance avec Suivant : la saisie, le nombre de rendus, le trajet d'une soumission jusqu'au serveur, les erreurs de champ, la règle entre deux champs et l'erreur serveur. Cours interactif sur fond sombre de console.",
-  H1="Formulaires pas à pas", LEAD="Le formulaire d'indice d'Argus, de la frappe au serveur : ce que React re-rend, où vivent les règles, et comment ne rien perdre quand l'envoi échoue.",
+  SEARCH="Leçon animée pas à pas sur les formulaires React avec react-hook-form, TanStack Form et zod, appliquée au formulaire d'indice de la console Argus. On avance avec Suivant : la saisie, le nombre de rendus, le trajet d'une soumission jusqu'au serveur, les erreurs de champ, la règle entre deux champs, l'erreur serveur, puis le même formulaire avec TanStack Form. Cours interactif sur fond sombre de console.",
+  H1="Formulaires pas à pas", LEAD="Le formulaire d'indice d'Argus, de la frappe au serveur, avec react-hook-form puis TanStack Form : ce que React re-rend, où vivent les règles, et comment ne rien perdre quand l'envoi échoue.",
   N0="rendus de HintForm", N1="rendus du compteur", N2="erreurs affichées",
   CSS=CSS, STAGE=STAGE, STEPS=STEPS)

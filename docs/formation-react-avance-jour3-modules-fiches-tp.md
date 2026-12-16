@@ -4,7 +4,7 @@ Quatre sujets choisis par le groupe, de 13h30 à 15h15 :
 
 | Horaire | Sujet | Format |
 |---|---|---|
-| 13h30-14h05 | Formulaires : react-hook-form et zod (TanStack Form en bonus) | TP9 |
+| 13h30-14h05 | Formulaires : react-hook-form ou TanStack Form, avec zod | TP9 |
 | 14h05-14h35 | Internationalisation sans framework : react-i18next | TP10 |
 | 14h35-15h00 | L'IA appliquée à React : déléguer, vérifier, juger | TP11 |
 | 15h00-15h15 | Bonnes pratiques et conventions | page animée en deux parties, fiches 72 à 77, appliquées à la code review de 15h30 |
@@ -34,7 +34,9 @@ Les TP9 et TP10 sont **indépendants** : faites un commit entre les deux, ou rep
 
 ## TP9 : Un vrai formulaire d'indice
 
-**Durée indicative** : 30 min
+**Durée indicative** : 35 min
+
+Deux bibliothèques, **au choix** : react-hook-form ou TanStack Form. Le schéma zod est le même pour les deux. Il faut au moins une personne sur chaque bibliothèque : le débrief compare les deux versions.
 
 ### Contexte
 
@@ -57,20 +59,27 @@ Le texte envoyé à l'API est construit ainsi : `[Direct · Ouvrir le coffre] Le
 
 **Étape 2 : le formulaire (15 min)**
 
-4. Réécrire `HintForm` avec `useForm` et `zodResolver`. Il reçoit maintenant `puzzles` en plus de `onSubmit`.
+4. Réécrire `HintForm` avec la bibliothèque choisie. Il reçoit maintenant `puzzles` en plus de `onSubmit`.
+   - **react-hook-form** : `useForm` avec `resolver: zodResolver(hintSchema)` (import depuis `@hookform/resolvers/zod`), puis `register` sur chaque champ.
+   - **TanStack Form** : `useForm` de `@tanstack/react-form` avec `validators: { onSubmit: hintSchema }` (zod est accepté tel quel, sans adaptateur), puis un `<form.Field name="…">` par champ.
 5. `onSubmit` doit renvoyer une **promesse** : dans `RoomDetail`, utiliser `mutateAsync` au lieu de `mutate`. Pendant l'attente, le bouton est désactivé.
-6. Si la promesse échoue, afficher une erreur globale au formulaire et **garder** le texte saisi. Si elle réussit, vider le formulaire.
+6. Si la promesse échoue, afficher une erreur globale au formulaire et **garder** le texte saisi. Si elle réussit, vider le formulaire (`reset`).
 7. Accessibilité : chaque champ a un label, un champ invalide porte `aria-invalid`, les erreurs sont annoncées (`role="alert"`).
-8. Le compteur « 23/140 » ne doit faire re-rendre **que lui** à chaque frappe, pas tout le formulaire.
+8. Le bouton (« Envoi… ») et le compteur « 23/140 » ne doivent faire re-rendre **qu'eux-mêmes**, pas tout le formulaire.
 
 **Étape 3 : vérifier (7 min)**
 
-9. Adapter `HintForm.test.tsx`. Cas à couvrir au minimum : envoi d'un message nettoyé puis formulaire vidé, message trop court, indice direct sans énigme, erreur du serveur.
+9. Adapter `HintForm.test.tsx`. Cas à couvrir au minimum : envoi d'un message nettoyé puis formulaire vidé, message trop court, indice direct sans énigme, erreur du serveur. Les tests passent par les rôles et les textes : ils ne dépendent pas de la bibliothèque choisie.
 10. Dans l'application, simuler une panne : ouvrir `http://localhost:5173/api/_chaos?rate=1`, envoyer un indice, puis revenir à `rate=0`.
 
-**Bonus : TanStack Form**
+**Étape 4 : débrief croisé (5 min)**
 
-11. Écrire `HintFormTanstack.tsx`, avec le **même schéma**. Comparer : qu'est-ce qui est plus explicite, qu'est-ce qui est plus verbeux, et que reçoit votre fonction d'envoi (valeurs brutes ou valeurs transformées par le schéma) ?
+11. Mettre les deux versions côte à côte (la vôtre et celle d'un voisin) et répondre ensemble :
+    - champs non contrôlés (`register`) ou contrôlés (`field.state.value`) : qu'est-ce que ça change à l'écriture ?
+    - que reçoit votre fonction d'envoi : la sortie du schéma (message nettoyé) ou les valeurs brutes ?
+    - où vit l'erreur du serveur ?
+    - lequel garderiez-vous sur un projet avec beaucoup de formulaires, et pourquoi ?
+12. Si vous avez fini en avance : écrire l'autre version avec le même schéma, et vérifier que **les mêmes tests** passent dessus.
 
 ### Résultat attendu
 
@@ -78,10 +87,22 @@ Toutes les règles vivent dans le schéma, le formulaire attend le serveur, une 
 
 ### En cas de blocage
 
-- Le focus initial ne passe pas en test : `setFocus` de react-hook-form est asynchrone, utilisez `waitFor`.
+Avec react-hook-form :
+
+- Le focus initial ne passe pas en test : `setFocus` est asynchrone, utilisez `waitFor`.
 - `useForm<MonType>()` se plaint avec le resolver : laissez TypeScript déduire les types à partir du resolver.
 - Le compteur fait tout re-rendre : regardez la différence entre `watch` et `useWatch`.
-- Fiches take away 63 à 66.
+- L'erreur serveur : `setError("root.server", { message })`, lue dans `errors.root?.server`.
+
+Avec TanStack Form :
+
+- Le message arrive avec ses espaces : le validateur **vérifie** sans **transformer**. Reparsez dans `onSubmit` : `const hint = hintSchema.parse(value)`.
+- Les erreurs d'un champ sont des objets : affichez `field.state.meta.errors[0]?.message`.
+- Le bouton ne passe pas à « Envoi… » : abonnez-le avec `<form.Subscribe selector={(state) => state.isSubmitting}>`.
+- L'erreur serveur n'a pas d'emplacement dédié : un `useState` local dans le composant suffit.
+- Rien ne se passe à l'envoi : appelez `form.handleSubmit()` dans le `onSubmit` du `<form>`, après `e.preventDefault()`.
+
+Pour les deux : fiches take away 63 à 66 (la fiche 66 compare les deux bibliothèques).
 
 ---
 
